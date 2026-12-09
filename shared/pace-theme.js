@@ -98,7 +98,10 @@
   if (lab) {
     root.setAttribute('data-pace-lab', lab.id);
     // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
-    set('--lab-bg', 'url("../../shared/img/lab-' + lab.id + '.jpg?v=2")');
+    // Absolute address, built from this script's own location: a relative url() in a CSS variable is
+    // resolved against the stylesheet that uses it, which breaks when PACE is opened as a file.
+    var base = (document.currentScript && document.currentScript.src) || location.href;
+    set('--lab-bg', 'url("' + new URL('img/lab-' + lab.id + '.jpg?v=2', base).href + '")');
   }
 
   // For the hub's theme picker
