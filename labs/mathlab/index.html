@@ -94,11 +94,12 @@
     /* Drill */
     .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
-    .progress { display: flex; gap: 3px; margin-top: 14px; }
+    .progress { display: flex; gap: 3px; margin-top: 8px; }
+    .progress i { height: 6px !important; }
     .progress i { flex: 1; height: 4px; background: var(--bg-card-hover); }
     .progress i.fast { background: var(--accent); } .progress i.slow { background: var(--warn); } .progress i.miss { background: var(--danger); }
     .progress i.now { background: var(--text-muted); }
-    .timer { position: relative; height: 3px; background: var(--border); margin: 40px 0 8px; }
+    .timer { position: relative; height: 3px; background: var(--border); margin: 28px 0 8px; }
     .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
     .timer.over i { background: var(--warn); }
     .timer .mark { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--text-muted); left: 50%; }
@@ -110,7 +111,7 @@
     .stage input:focus { border-color: var(--accent); }
     .stage input.bad { border-color: var(--danger); color: var(--danger); }
     .verdict { min-height: 1.4em; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .14em; }
-    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
 
     /* Summary */
     .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
@@ -279,7 +280,6 @@
       const L = LEVELS[lv];
       $('#view').innerHTML = `
         <div class="drill-head"><h2><span class="eyebrow">L${pad2(lv + 1)} //</span> ${L.name}</h2><span class="label mono" id="count"></span></div>
-        <div class="progress" id="prog">${S.qs.map(() => '<i></i>').join('')}</div>
         <div class="timer" id="timer"><i id="tbar"></i><span class="mark" title="Time budget"></span></div>
         <div class="timer-row mono"><span id="tleft"></span><span>BUDGET ${L.budget} S · ENDS AT ${L.budget * 2} S</span></div>
         <div class="stage">
@@ -287,6 +287,7 @@
           <input id="ans" autocomplete="off" inputmode="numeric" aria-label="Your answer" />
           <div class="verdict" id="verdict"></div>
         </div>
+        <div class="progress" id="prog">${S.qs.map(() => '<i></i>').join('')}</div>
         <div class="drill-foot"><span>ACCEPTED AS SOON AS IT IS RIGHT · ENTER = SUBMIT A WRONG GUESS</span><button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
       ask();
     }
