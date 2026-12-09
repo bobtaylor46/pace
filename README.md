@@ -31,7 +31,7 @@ Labs are grouped by category on the hub:
 |---|---|---|---|
 | MIND: cognitive training | NEUROPACE: speed & attention | `labs/neuropace` | `neuropace_telemetry_v1` |
 | MIND | LOGICLAB: relational & working memory | `labs/logiclab` | `logiclab_v1` |
-| MIND | ESTIMATELAB: estimation & calibration | `labs/estimatelab` | `pace_estimatelab_v1` |
+| MIND | MATHLAB: timed mental arithmetic, easy to pro | `labs/mathlab` | `pace_mathlab_v1` |
 | CAREER: career plan | CODEPACE: programming | `labs/codepace` | `codepace.v1` |
 | CAREER | CAREERPACE: portfolio & applications | `labs/careerpace` | `careerpace.v1` |
 | CAREER | CPEPACE: CPE past problems, most repeated first | `labs/cpepace` | `cpepace.v1` |

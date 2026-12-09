@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MATHLAB // MENTAL ARITHMETIC</title>
+  <!-- MATHLAB: timed mental arithmetic for PACE (01 // MIND), 8 levels from easy to pro.
+       Self-contained: all styles and logic live in this file. Shared PACE files only add the theme colors,
+       the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_mathlab_v1'. -->
+  <style>
+    :root {
+      /* Fallbacks; shared/pace-theme.js sets the live values on <html> from the chosen PACE theme. */
+      --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
+      --border: #25314f; --border-strong: #4a5a84;
+      --text: #edf1ff; --text-muted: #a6b1d0; --text-dim: #707c9e;
+      --accent: #8B5CF6; --signal-ink: #0a0a0b; --danger: #ff5a4f; --warn: #f5b942;
+      --font-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; }
+    button, input { font: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Top bar */
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
+    .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
+    .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
+    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
+
+    /* 1px-rule grid */
+    .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .cell { background: var(--bg); padding: 18px 20px; }
+    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
+    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--signal-ink); }
+    .btn.primary:hover { background: transparent; color: var(--accent); }
+    .btn.ghost { border-color: var(--border); color: var(--text-dim); }
+    .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+
+    /* Index */
+    .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: .95; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 16px; }
+    .hero p { color: var(--text-muted); line-height: 1.6; max-width: 56ch; font-size: .95rem; }
+    .hero .cta { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
+    .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+    .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv b { color: var(--text); }
+
+    .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lv { display: flex; flex-direction: column; gap: 10px; min-height: 230px; }
+    .lv:hover:not(.locked) { background: var(--bg-elevated); }
+    .lv .top { display: flex; justify-content: space-between; align-items: baseline; }
+    .lv h3 { font-size: 1.1rem; font-weight: 800; letter-spacing: .02em; }
+    .lv .ex { font-family: var(--font-mono); font-size: .9rem; color: var(--text-muted); }
+    .lv .rows { margin-top: auto; border-top: 1px solid var(--border); }
+    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; color: var(--text-dim); }
+    .lv .row b { color: var(--text); }
+    .lv .btn { width: 100%; }
+    .lv.locked > * { opacity: .4; }
+    .lv .state { font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .14em; }
+    .lv .state.cleared { color: var(--accent); }
+    .lv .state.open { color: var(--text); }
+    .lv .state.locked { color: var(--text-dim); }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .04em; }
+    th { text-align: left; font-weight: 700; font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    td.n, th.n { text-align: right; }
+    .fast { color: var(--accent) !important; font-weight: 700; } .slow { color: var(--warn) !important; font-weight: 700; } .miss { color: var(--danger) !important; font-weight: 700; }
+    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-dim); border: 1px dashed var(--border); }
+    .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .how h4 { font-size: .78rem; letter-spacing: .1em; margin: 8px 0 6px; }
+    .how p { font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
+
+    /* Drill */
+    .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
+    .progress { display: flex; gap: 3px; margin-top: 14px; }
+    .progress i { flex: 1; height: 4px; background: var(--bg-card-hover); }
+    .progress i.fast { background: var(--accent); } .progress i.slow { background: var(--warn); } .progress i.miss { background: var(--danger); }
+    .progress i.now { background: var(--text-muted); }
+    .timer { position: relative; height: 3px; background: var(--border); margin: 40px 0 8px; }
+    .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .timer.over i { background: var(--warn); }
+    .timer .mark { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--text-muted); left: 50%; }
+    .timer-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+    .stage { display: grid; place-items: center; gap: 22px; padding: 64px 0 40px; text-align: center; }
+    .problem { font-family: var(--font-mono); font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+    .stage input { width: min(360px, 90vw); padding: 14px 18px; text-align: center; font-family: var(--font-mono); font-size: 2rem; font-weight: 700;
+      background: var(--bg-inset, var(--bg)); border: 1px solid var(--border-strong); outline: none; }
+    .stage input:focus { border-color: var(--accent); }
+    .stage input.bad { border-color: var(--danger); color: var(--danger); }
+    .verdict { min-height: 1.4em; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .14em; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+
+    /* Summary */
+    .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
+    .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
+
+    @media (max-width: 960px) {
+      .hero, .how { grid-template-columns: 1fr; }
+      .levels { grid-template-columns: 1fr 1fr; }
+      .sum { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+  </style>
+  <script src="../../shared/labs.js?v=10"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-go="index" title="Lab index">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><span class="brand-name">MATHLAB // MENTAL ARITHMETIC</span><span class="brand-sub">03 // MIND · EASY → PRO · V2</span></span>
+      </button>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const KEY = 'pace_mathlab_v1';
+    const PER_RUN = 20, TO_CLEAR = 18; // 18 of 20 answered right within the time budget clears a level
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const sec = (ms) => (ms / 1000).toFixed(1);
+
+    /* ═══ Levels: easy → pro. Each generator returns { q, a } with a whole-number answer. budget = seconds per question. ═══ */
+    const add = (x, y) => ({ q: `${x} + ${y}`, a: x + y });
+    const sub = (x, y) => (x < y ? sub(y, x) : { q: `${x} − ${y}`, a: x - y });
+    const mul = (x, y) => ({ q: `${x} × ${y}`, a: x * y });
+    const div = (q, d) => ({ q: `${q * d} ÷ ${d}`, a: q });            // built from the answer, so it is always exact
+    const sq = (x) => ({ q: `${x}²`, a: x * x });
+    const pct = (p, n) => ({ q: `${p}% of ${n}`, a: (p * n) / 100 });
+    const LEVELS = [
+      { name: 'WARM-UP', budget: 3, ex: '7 + 8 · 14 − 6', gen: () => pick([() => add(r(1, 9), r(1, 9)), () => { const a = r(6, 18); return sub(a, r(1, Math.min(9, a))); }])() },
+      { name: 'BASICS', budget: 4, ex: '6 × 7 · 47 + 8', gen: () => pick([() => mul(r(2, 9), r(2, 9)), () => add(r(11, 89), r(2, 9)), () => sub(r(20, 99), r(2, 9))])() },
+      { name: 'TWO-DIGIT', budget: 5, ex: '38 + 47 · 72 ÷ 8', gen: () => pick([() => add(r(11, 89), r(11, 89)), () => sub(r(30, 99), r(11, 69)), () => mul(r(2, 12), r(2, 12)), () => div(r(2, 12), r(2, 9))])() },
+      { name: 'MULTIPLY', budget: 7, ex: '46 × 7 · 412 ÷ 4', gen: () => pick([() => mul(r(12, 99), r(3, 9)), () => add(r(101, 899), r(11, 99)), () => div(r(13, 99), r(3, 9))])() },
+      { name: 'MIXED', budget: 9, ex: '14 × 17 · 23² · 25% of 360', gen: () => pick([() => add(r(101, 899), r(101, 899)), () => sub(r(300, 999), r(101, 699)), () => mul(r(11, 19), r(11, 19)), () => sq(r(11, 25)), () => pct(pick([10, 20, 25, 50, 75]), r(2, 40) * 20)])() },
+      { name: 'ADVANCED', budget: 12, ex: '37 × 48 · 46² · 864 ÷ 18', gen: () => pick([() => mul(r(12, 59), r(12, 59)), () => sq(r(26, 60)), () => div(r(12, 60), r(11, 25)), () => pct(r(1, 19) * 5, r(2, 30) * 20)])() },
+      { name: 'EXPERT', budget: 15, ex: '678 × 7 · 87² · 64 × 39 + 128', gen: () => pick([() => mul(r(101, 999), r(3, 9)), () => mul(r(12, 99), r(12, 99)), () => sq(r(61, 99)), () => { const a = r(12, 89), b = r(3, 9), c = r(11, 199); return { q: `${a} × ${b} + ${c}`, a: a * b + c }; }, () => sub(r(2000, 9999), r(101, 999))])() },
+      { name: 'PRO', budget: 20, ex: '347 × 26 · 118² · 7 452 − 3 869', gen: () => pick([() => mul(r(101, 999), r(12, 99)), () => add(r(1000, 9999), r(1000, 9999)), () => sub(r(3000, 9999), r(1000, 2999)), () => sq(r(101, 130)), () => div(r(101, 499), r(12, 29)), () => { const a = r(12, 49), b = r(12, 49), c = r(3, 9), d = r(12, 99); return a * b > c * d ? { q: `${a} × ${b} − ${c} × ${d}`, a: a * b - c * d } : { q: `${c} × ${d} − ${a} × ${b}`, a: c * d - a * b }; }])() }
+    ];
+    const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); // thin-space thousands
+
+    /* ═══ Storage ═══ */
+    function blank() { return { version: 2, levels: {}, runs: [], answers: [], stats: {} }; }
+    function load() {
+      try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.levels && Array.isArray(d.runs)) return d; } catch (e) { /* fresh */ }
+      return blank();
+    }
+    let D = load();
+    const lvData = (i) => D.levels[i + 1] || { runs: 0, cleared: false, bestFast: 0, bestAvg: null };
+    const cleared = () => LEVELS.filter((_, i) => lvData(i).cleared).length;
+    const unlockedUpTo = () => { let k = 0; while (k < LEVELS.length - 1 && lvData(k).cleared) k++; return k; }; // first level not yet cleared
+
+    /* Score 0–100 for the PACE hub: each cleared level = 12.5; the next level adds partial credit from its best run. */
+    function compute() {
+      const c = cleared();
+      const nextBest = c < LEVELS.length ? lvData(c).bestFast : 0;
+      const ans = D.answers.slice(-100);
+      const ok = ans.filter((a) => a.ok);
+      return {
+        runs: D.runs.length, cleared: c,
+        score: D.runs.length ? Math.round(((c + (c < LEVELS.length ? Math.min(nextBest / TO_CLEAR, 1) * 0.5 : 0)) / LEVELS.length) * 100) : null,
+        accuracy: ans.length ? Math.round((ok.length / ans.length) * 100) : null,
+        avgTime: ok.length ? mean(ok.map((a) => a.ms)) / 1000 : null
+      };
+    }
+    function save() {
+      D.answers = D.answers.slice(-400);
+      D.runs = D.runs.slice(-300);
+      D.stats = compute();
+      try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* storage blocked */ }
+    }
+
+    /* ═══ Index ═══ */
+    let view = 'index';
+    function renderIndex() {
+      view = 'index';
+      document.querySelector('.app-shell').classList.remove('focus-mode');
+      const st = compute(), next = unlockedUpTo();
+      const recent = D.runs.slice(-8).reverse();
+      $('#view').innerHTML = `
+        <section class="grid hero">
+          <div class="cell">
+            <div class="eyebrow">01 // MIND · 03 // MENTAL ARITHMETIC</div>
+            <h1>MENTAL<br />ARITHMETIC</h1>
+            <p>Eight levels, from single-digit sums to three-digit products. Every question has a time budget:
+              answer right inside it and it counts. Get ${TO_CLEAR} of ${PER_RUN} right in time to clear a level and open the next.</p>
+            <div class="cta">
+              <button class="btn primary" data-level="${next}">${cleared() === LEVELS.length ? 'PLAY' : 'CONTINUE'} // L${pad2(next + 1)} ${LEVELS[next].name} <span class="kbd">ENTER</span></button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="label">LAB SCORE</div>
+            <div class="score-big"><strong class="mono">${st.score == null ? '—' : st.score}</strong><span>/ 100</span></div>
+            <div class="kv"><span>LEVELS CLEARED</span><b>${st.cleared} / ${LEVELS.length}</b></div>
+            <div class="kv"><span>ACCURACY · LAST 100</span><b>${st.accuracy == null ? '—' : st.accuracy + '%'}</b></div>
+            <div class="kv"><span>AVG TIME · CORRECT ANSWERS</span><b>${st.avgTime == null ? '—' : st.avgTime.toFixed(1) + ' S'}</b></div>
+            <div class="kv"><span>RUNS</span><b>${st.runs}</b></div>
+          </div>
+        </section>
+
+        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>KEYS 1–8 START AN OPEN LEVEL · EASY → PRO</span></div>
+        <section class="grid levels">
+          ${LEVELS.map((L, i) => {
+            const d = lvData(i), open = i <= next, state = d.cleared ? 'cleared' : open ? 'open' : 'locked';
+            return `<div class="cell lv ${open ? '' : 'locked'}">
+              <div class="top"><span class="eyebrow">L${pad2(i + 1)}</span><span class="state ${state}">${state.toUpperCase()}</span></div>
+              <h3>${L.name}</h3>
+              <div class="ex">${L.ex}</div>
+              <div class="rows">
+                <div class="row"><span>TIME PER QUESTION</span><b>${L.budget} S</b></div>
+                <div class="row"><span>BEST IN TIME</span><b>${d.runs ? `${d.bestFast}/${PER_RUN}` : '—'}</b></div>
+                <div class="row"><span>BEST AVG TIME</span><b>${d.bestAvg == null ? '—' : sec(d.bestAvg) + ' S'}</b></div>
+              </div>
+              <button class="btn" data-level="${i}" ${open ? '' : 'disabled'}>${open ? `START L${pad2(i + 1)}` : 'LOCKED'} ${open ? `<span class="kbd">${i + 1}</span>` : ''}</button>
+            </div>`;
+          }).join('')}
+        </section>
+
+        <div class="sec-head"><h2>RECENT RUNS</h2><span>LAST 8</span></div>
+        ${recent.length ? `<table><thead><tr><th>WHEN</th><th>LEVEL</th><th class="n">IN TIME</th><th class="n">SLOW</th><th class="n">WRONG</th><th class="n">AVG TIME</th><th class="n">RESULT</th></tr></thead><tbody>
+          ${recent.map((x) => `<tr><td>${new Date(x.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase()}</td>
+            <td>L${pad2(x.lv)} ${LEVELS[x.lv - 1].name}</td><td class="n fast">${x.fast}</td><td class="n slow">${x.slow}</td><td class="n miss">${x.miss}</td>
+            <td class="n">${x.avg == null ? '—' : sec(x.avg) + ' S'}</td><td class="n ${x.fast >= TO_CLEAR ? 'fast' : ''}">${x.fast >= TO_CLEAR ? 'CLEARED' : '—'}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="empty">NO RUNS YET · PRESS ENTER TO START LEVEL 01</div>'}
+
+        <div class="sec-head"><h2>RULES</h2><span>${PER_RUN} QUESTIONS PER RUN</span></div>
+        <section class="grid how">
+          <div class="cell"><span class="eyebrow fast">IN TIME</span><h4>RIGHT, INSIDE THE BUDGET</h4><p>Type the answer; it is accepted the moment it is right, no Enter needed. Inside the level's time budget it counts toward clearing.</p></div>
+          <div class="cell"><span class="eyebrow slow">SLOW</span><h4>RIGHT, BUT OVER TIME</h4><p>Still right, but after the budget (past the white mark on the timer). It does not count toward clearing. At twice the budget the question ends.</p></div>
+          <div class="cell"><span class="eyebrow miss">WRONG</span><h4>WRONG OR OUT OF TIME</h4><p>Enter on a wrong answer, or running out the full timer, shows the right answer and moves on. No scratchpad, no calculator.</p></div>
+        </section>
+
+        <div class="foot"><span class="label">SAVED IN THIS BROWSER · KEY ${KEY}</span>
+          <button class="btn ghost danger" id="reset" type="button">RESET LAB DATA</button></div>`;
+    }
+
+    /* ═══ Run ═══ */
+    let S = null; // { lv, qs, i, res, t0, locked }
+    const T = { raf: 0 };
+
+    function start(lv) {
+      if (lv > unlockedUpTo()) return;
+      S = { lv, qs: Array.from({ length: PER_RUN }, () => LEVELS[lv].gen()), i: 0, res: [], locked: false };
+      view = 'drill';
+      document.querySelector('.app-shell').classList.add('focus-mode');
+      const L = LEVELS[lv];
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">L${pad2(lv + 1)} //</span> ${L.name}</h2><span class="label mono" id="count"></span></div>
+        <div class="progress" id="prog">${S.qs.map(() => '<i></i>').join('')}</div>
+        <div class="timer" id="timer"><i id="tbar"></i><span class="mark" title="Time budget"></span></div>
+        <div class="timer-row mono"><span id="tleft"></span><span>BUDGET ${L.budget} S · ENDS AT ${L.budget * 2} S</span></div>
+        <div class="stage">
+          <div class="problem" id="problem"></div>
+          <input id="ans" autocomplete="off" inputmode="numeric" aria-label="Your answer" />
+          <div class="verdict" id="verdict"></div>
+        </div>
+        <div class="drill-foot"><span>ACCEPTED AS SOON AS IT IS RIGHT · ENTER = SUBMIT A WRONG GUESS</span><button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
+      ask();
+    }
+
+    function ask() {
+      const L = LEVELS[S.lv], q = S.qs[S.i];
+      S.locked = false;
+      $('#count').textContent = `QUESTION ${pad2(S.i + 1)} / ${PER_RUN}`;
+      $('#problem').textContent = q.q;
+      const inp = $('#ans'); inp.value = ''; inp.disabled = false; inp.classList.remove('bad'); inp.focus();
+      $('#verdict').textContent = '';
+      document.querySelectorAll('#prog i').forEach((el, k) => { if (k === S.i) el.className = 'now'; });
+      S.t0 = performance.now();
+      const limit = L.budget * 2000;
+      cancelAnimationFrame(T.raf);
+      const tick = () => {
+        const el = performance.now() - S.t0;
+        $('#tbar').style.width = `${Math.min(1, el / limit) * 100}%`;
+        $('#timer').classList.toggle('over', el > L.budget * 1000);
+        $('#tleft').textContent = `${sec(el)} S`;
+        if (el >= limit) { done('miss', el, null); return; }
+        T.raf = requestAnimationFrame(tick);
+      };
+      T.raf = requestAnimationFrame(tick);
+    }
+
+    function done(kind, ms, given) {
+      if (S.locked) return;
+      S.locked = true;
+      cancelAnimationFrame(T.raf);
+      const q = S.qs[S.i];
+      S.res.push({ kind, ms, given });
+      D.answers.push({ lv: S.lv + 1, ok: kind !== 'miss', ms: Math.round(ms) });
+      const cell = document.querySelectorAll('#prog i')[S.i]; if (cell) cell.className = kind;
+      const v = $('#verdict'), inp = $('#ans');
+      inp.disabled = true;
+      if (kind === 'miss') {
+        inp.classList.add('bad');
+        v.className = 'verdict miss';
+        v.textContent = `${given == null ? 'TIME' : 'WRONG'} · ${q.q} = ${fmtN(q.a)}`;
+      } else {
+        v.className = `verdict ${kind}`;
+        v.textContent = `${kind === 'fast' ? 'IN TIME' : 'SLOW'} · ${sec(ms)} S`;
+      }
+      setTimeout(() => { S.i++; if (S.i < PER_RUN) ask(); else finish(); }, kind === 'miss' ? 1400 : kind === 'slow' ? 550 : 250);
+    }
+
+    function finish() {
+      view = 'summary';
+      document.querySelector('.app-shell').classList.remove('focus-mode');
+      const L = LEVELS[S.lv], lvKey = S.lv + 1;
+      const fast = S.res.filter((x) => x.kind === 'fast').length, slow = S.res.filter((x) => x.kind === 'slow').length, miss = S.res.filter((x) => x.kind === 'miss').length;
+      const okTimes = S.res.filter((x) => x.kind !== 'miss').map((x) => x.ms);
+      const avg = okTimes.length ? mean(okTimes) : null;
+      const before = compute();
+      const d = Object.assign({ runs: 0, cleared: false, bestFast: 0, bestAvg: null }, D.levels[lvKey]);
+      const firstClear = !d.cleared && fast >= TO_CLEAR;
+      d.runs++; d.cleared = d.cleared || fast >= TO_CLEAR; d.bestFast = Math.max(d.bestFast, fast);
+      if (avg != null && (d.bestAvg == null || avg < d.bestAvg)) d.bestAvg = Math.round(avg);
+      D.levels[lvKey] = d;
+      D.runs.push({ lv: lvKey, t: Date.now(), fast, slow, miss, avg: avg == null ? null : Math.round(avg) });
+      save();
+      const st = D.stats;
+      const slowest = S.res.map((x, k) => Object.assign({ k, q: S.qs[k] }, x)).sort((a, b) => (a.kind === 'miss') - (b.kind === 'miss') || b.ms - a.ms);
+      const nextLv = Math.min(S.lv + 1, LEVELS.length - 1);
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">L${pad2(lvKey)} //</span> RUN COMPLETE</h2><span class="label">${L.name} · BUDGET ${L.budget} S</span></div>
+        <section class="grid sum">
+          <div class="cell"><div class="label">IN TIME</div><strong class="mono fast">${fast}/${PER_RUN}</strong></div>
+          <div class="cell"><div class="label">SLOW</div><strong class="mono slow">${slow}</strong></div>
+          <div class="cell"><div class="label">WRONG / TIME</div><strong class="mono miss">${miss}</strong></div>
+          <div class="cell"><div class="label">AVG TIME (RIGHT)</div><strong class="mono">${avg == null ? '—' : sec(avg) + ' S'}</strong></div>
+          <div class="cell"><div class="label">LAB SCORE</div><strong class="mono">${st.score}${before.score != null && st.score !== before.score ? ` <span class="label">${st.score > before.score ? '+' : ''}${st.score - before.score}</span>` : ''}</strong></div>
+        </section>
+        ${firstClear ? `<div class="banner">LEVEL ${pad2(lvKey)} CLEARED${S.lv + 1 < LEVELS.length ? ` · L${pad2(lvKey + 1)} ${LEVELS[S.lv + 1].name} IS OPEN` : ' · ALL LEVELS CLEARED'}</div>`
+          : d.cleared ? `<div class="banner">LEVEL ${pad2(lvKey)} ALREADY CLEARED · BEST ${d.bestFast}/${PER_RUN} IN TIME</div>`
+          : `<div class="banner no">${TO_CLEAR - fast} MORE IN TIME TO CLEAR · NEED ${TO_CLEAR} OF ${PER_RUN} INSIDE ${L.budget} S</div>`}
+        <div class="sec-head"><h2>QUESTION BY QUESTION</h2><span>WRONG FIRST, THEN SLOWEST</span></div>
+        <table><thead><tr><th>#</th><th>QUESTION</th><th class="n">ANSWER</th><th class="n">YOU</th><th class="n">TIME</th><th class="n">RESULT</th></tr></thead><tbody>
+          ${slowest.sort((a, b) => (b.kind === 'miss') - (a.kind === 'miss') || b.ms - a.ms).map((x) => `<tr><td>${pad2(x.k + 1)}</td><td>${esc(x.q.q)}</td><td class="n">${fmtN(x.q.a)}</td>
+            <td class="n">${x.kind === 'miss' ? (x.given == null ? '—' : esc(fmtN(x.given))) : fmtN(x.q.a)}</td><td class="n">${sec(x.ms)} S</td>
+            <td class="n ${x.kind}">${x.kind === 'fast' ? 'IN TIME' : x.kind === 'slow' ? 'SLOW' : x.given == null ? 'TIME' : 'WRONG'}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="foot">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="again" data-level="${firstClear ? nextLv : S.lv}">${firstClear && S.lv + 1 < LEVELS.length ? `NEXT // L${pad2(nextLv + 1)}` : 'RUN AGAIN'} <span class="kbd">ENTER</span></button>
+            <button class="btn" data-go="index">ALL LEVELS <span class="kbd">ESC</span></button>
+          </div>
+        </div>`;
+      $('#again').focus();
+    }
+
+    function quit() { cancelAnimationFrame(T.raf); S = null; renderIndex(); }
+
+    /* ═══ Input: accepted the moment it equals the answer ═══ */
+    document.addEventListener('input', (e) => {
+      if (e.target.id !== 'ans' || !S || S.locked) return;
+      e.target.value = e.target.value.replace(/[^\d-]/g, '');
+      const v = e.target.value, q = S.qs[S.i];
+      if (v !== '' && Number(v) === q.a) {
+        const ms = performance.now() - S.t0;
+        done(ms <= LEVELS[S.lv].budget * 1000 ? 'fast' : 'slow', ms, Number(v));
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      const lv = e.target.closest('[data-level]'); if (lv && !lv.disabled) { start(Number(lv.dataset.level)); return; }
+      if (e.target.closest('[data-go="index"]') && view !== 'drill') { renderIndex(); return; }
+      if (e.target.closest('[data-quit]')) { quit(); return; }
+      if (e.target.closest('#reset') && confirm('Delete every MATHLAB run and level saved in this browser? This cannot be undone.')) { D = blank(); save(); renderIndex(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (view === 'drill') {
+        if (e.key === 'Escape') { e.preventDefault(); quit(); return; }
+        if (e.key === 'Enter' && S && !S.locked) {
+          e.preventDefault();
+          const v = $('#ans').value;
+          if (v === '') return;
+          done('miss', performance.now() - S.t0, Number(v)); // a right answer would already have been accepted
+        }
+        return;
+      }
+      if (view === 'summary') { if (e.key === 'Escape') renderIndex(); return; }
+      if (view === 'index') {
+        const n = Number(e.key);
+        if (n >= 1 && n <= LEVELS.length && n - 1 <= unlockedUpTo()) { start(n - 1); return; }
+        if (e.key === 'Enter' && document.activeElement === document.body) { const b = document.querySelector('.hero .btn.primary'); if (b) b.click(); }
+      }
+    });
+
+    renderIndex();
+  })();
+  </script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>
