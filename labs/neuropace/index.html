@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEUROPACE // VISUAL TELEMETRY</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="../../shared/labs.js?v=8"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-skin.css?v=3" />
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" id="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="Return to Index">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="pulse-dot"></span>
+        </div>
+        <div>
+          <div class="brand-name">NEUROPACE</div>
+          <div class="brand-sub">SYS // TELEMETRY</div>
+        </div>
+      </div>
+
+      <nav class="topbar-nav" aria-label="Primary Navigation">
+        <button class="nav-pill active" data-view="dashboard">00 INDEX</button>
+        <button class="nav-pill" data-view="schulte">01 SCHULTE</button>
+        <button class="nav-pill" data-view="symbol">02 DECODE</button>
+        <button class="nav-pill" data-view="stroop">03 STROOP</button>
+        <button class="nav-pill" data-view="pulse">04 PULSE</button>
+        <button class="nav-pill" data-view="search">05 SEARCH</button>
+        <button class="nav-pill" data-view="trail">06 SPATIAL</button>
+        <button class="nav-pill" data-view="flanker">07 FLANKER</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="toggle-sound" title="Toggle audio feedback" aria-pressed="true">
+          <span class="icon-glyph" id="sound-icon">🔊</span>
+          <span class="btn-label">AUDIO</span>
+        </button>
+        <button class="icon-btn" id="toggle-fixation" title="Toggle central fixation guide" aria-pressed="true">
+          <span class="btn-label">FIXATION</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Viewport -->
+    <main class="main-viewport" id="main-viewport">
+      <!-- Dashboard View -->
+      <section class="view active" id="view-dashboard">
+        <!-- Hero / Circuit Control Grid -->
+        <div class="hero-card">
+          <div class="hero-copy">
+            <div class="eyebrow">00 // PROTOCOL LAUNCHER</div>
+            <h1>SPEED &amp; ATTENTION LAB</h1>
+            <p class="hero-desc tabular">
+              7 PARADIGMS · SUB-MS RT · ADAPTIVE PACING · LOCAL TELEMETRY
+            </p>
+            <div class="hero-cta-row">
+              <button class="btn btn-primary btn-lg" id="start-circuit-btn">
+                01 / CORE CIRCUIT [4M]
+              </button>
+              <button class="btn btn-secondary btn-lg" id="start-gauntlet-btn">
+                02 / FULL GAUNTLET [7D]
+              </button>
+              <div class="circuit-meta" id="circuit-streak-badge">
+                <span class="meta-dot"></span>
+                <span id="daily-status-text" class="tabular">TODAY: 0/4 · STANDBY</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-index-card">
+            <div class="index-header">
+              <span>COMPOSITE INDEX</span>
+              <span class="badge badge-subtle tabular" id="index-sample-count">RUNS: 0 · DOM: 0/7</span>
+            </div>
+            <div class="index-score-row">
+              <div class="index-score tabular" id="overall-index-score">—</div>
+              <div class="index-delta tabular" id="overall-index-delta">STATUS: UNCALIBRATED</div>
+            </div>
+            <div class="domain-bars" id="domain-bars">
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>01 SCANNING</span><span class="tabular" id="score-schulte">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-schulte" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>02 ENCODING</span><span class="tabular" id="score-symbol">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-symbol" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>03 INHIBITION</span><span class="tabular" id="score-stroop">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-stroop" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>04 VIGILANCE</span><span class="tabular" id="score-pulse">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-pulse" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>05 SEARCH</span><span class="tabular" id="score-search">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-search" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>06 SPATIAL</span><span class="tabular" id="score-trail">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-trail" style="width: 0%"></div></div>
+              </div>
+              <div class="domain-bar-item">
+                <div class="domain-bar-label"><span>07 FLANKER</span><span class="tabular" id="score-flanker">—</span></div>
+                <div class="bar-track"><div class="bar-fill" id="fill-flanker" style="width: 0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Drill Modules Grid -->
+        <div class="section-head">
+          <h2>MODULES // 01–07</h2>
+          <span class="section-hint tabular">INPUT: KEYBOARD + POINTER · ABORT: ESC</span>
+        </div>
+
+        <div class="modules-grid">
+          <!-- 01 // Schulte Grid -->
+          <article class="module-card" data-drill="schulte">
+            <div class="module-top">
+              <span class="module-tag">01 // SCHULTE</span>
+              <span class="module-best tabular" id="best-schulte">BEST: —</span>
+            </div>
+            <h3>PERIPHERAL SCAN</h3>
+            <p class="tabular">PAR: 950MS/CELL · MODES: ASC / REV / DUAL-COLOR</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>GRID</span>
+                <select id="opt-schulte-size">
+                  <option value="4">4 × 4 (16)</option>
+                  <option value="5" selected>5 × 5 (25)</option>
+                  <option value="6">6 × 6 (36)</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>SEQUENCE</span>
+                <select id="opt-schulte-mode">
+                  <option value="asc" selected>Ascending</option>
+                  <option value="desc">Reverse</option>
+                  <option value="dual">Dual Color</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="schulte">RUN 01</button>
+          </article>
+
+          <!-- 02 // Symbol Decode -->
+          <article class="module-card" data-drill="symbol">
+            <div class="module-top">
+              <span class="module-tag">02 // DECODE</span>
+              <span class="module-best tabular" id="best-symbol">BEST: —</span>
+            </div>
+            <h3>SYMBOL ENCODING</h3>
+            <p class="tabular">PAR: 58–72/MIN · KEYS: 1–6 · LOOKAHEAD: +1</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>DURATION</span>
+                <select id="opt-symbol-duration">
+                  <option value="30">30s Sprint</option>
+                  <option value="45" selected>45s Standard</option>
+                  <option value="60">60s Endurance</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>KEY SET</span>
+                <select id="opt-symbol-keys">
+                  <option value="4">4 Symbols (1–4)</option>
+                  <option value="6" selected>6 Symbols (1–6)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="symbol">RUN 02</button>
+          </article>
+
+          <!-- 03 // Stroop Shift -->
+          <article class="module-card" data-drill="stroop">
+            <div class="module-top">
+              <span class="module-tag">03 // STROOP</span>
+              <span class="module-best tabular" id="best-stroop">BEST: —</span>
+            </div>
+            <h3>INTERFERENCE CONTROL</h3>
+            <p class="tabular">PAR: 680–820MS · INCONGRUENT COST (MS)</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>TRIALS</span>
+                <select id="opt-stroop-trials">
+                  <option value="24">24 Trials</option>
+                  <option value="36" selected>36 Trials</option>
+                  <option value="50">50 Trials</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>RULE</span>
+                <select id="opt-stroop-rule">
+                  <option value="ink" selected>Match Ink Color</option>
+                  <option value="switch">Task Switch (Ink / Word)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="stroop">RUN 03</button>
+          </article>
+
+          <!-- 04 // Rapid Pulse -->
+          <article class="module-card" data-drill="pulse">
+            <div class="module-top">
+              <span class="module-tag">04 // PULSE</span>
+              <span class="module-best tabular" id="best-pulse">BEST: —</span>
+            </div>
+            <h3>VIGILANCE STREAM</h3>
+            <p class="tabular">34 TRIALS · ISI: 330–900MS ADAPTIVE · SPACE</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>PARADIGM</span>
+                <select id="opt-pulse-mode">
+                  <option value="gonogo" selected>Go / No-Go Stream</option>
+                  <option value="oneback">1-Back Repeat Match</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>BASE ISI</span>
+                <select id="opt-pulse-tempo">
+                  <option value="750">750 ms (Steady)</option>
+                  <option value="600" selected>600 ms (Brisk)</option>
+                  <option value="480">480 ms (Hyper)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="pulse">RUN 04</button>
+          </article>
+
+          <!-- 05 // Visual Search -->
+          <article class="module-card" data-drill="search">
+            <div class="module-top">
+              <span class="module-tag">05 // SEARCH</span>
+              <span class="module-best tabular" id="best-search">BEST: —</span>
+            </div>
+            <h3>CONJUNCTION SCAN</h3>
+            <p class="tabular">14 ROUNDS · FEATURE / CONJUNCTION · 16–36 CELLS</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>FIELD</span>
+                <select id="opt-search-size">
+                  <option value="4">4 × 4 (16)</option>
+                  <option value="5" selected>5 × 5 (25)</option>
+                  <option value="6">6 × 6 (36)</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>TYPE</span>
+                <select id="opt-search-mode">
+                  <option value="conjunction" selected>Conjunction</option>
+                  <option value="feature">Feature Pop-Out</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="search">RUN 05</button>
+          </article>
+
+          <!-- 06 // Spatial Span -->
+          <article class="module-card" data-drill="trail">
+            <div class="module-top">
+              <span class="module-tag">06 // SPATIAL</span>
+              <span class="module-best tabular" id="best-trail">BEST: —</span>
+            </div>
+            <h3>FLASH RECALL</h3>
+            <p class="tabular">6 ROUNDS · SPAN: 4–9 ADAPTIVE · 5×4 MATRIX</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>FLASH</span>
+                <select id="opt-trail-flash">
+                  <option value="950">950 ms (Steady)</option>
+                  <option value="750" selected>750 ms (Standard)</option>
+                  <option value="500">500 ms (Snap)</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>SPAN</span>
+                <select disabled>
+                  <option selected>Adaptive (4–9)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="trail">RUN 06</button>
+          </article>
+
+          <!-- 07 // Flanker Arrow -->
+          <article class="module-card" data-drill="flanker">
+            <div class="module-top">
+              <span class="module-tag">07 // FLANKER</span>
+              <span class="module-best tabular" id="best-flanker">BEST: —</span>
+            </div>
+            <h3>SPATIAL CONFLICT</h3>
+            <p class="tabular">PAR: 450–560MS · FLANKER COST (MS) · ARROWS/WASD</p>
+            <div class="module-controls">
+              <label class="mini-select">
+                <span>TRIALS</span>
+                <select id="opt-flanker-trials">
+                  <option value="30">30 Trials</option>
+                  <option value="40" selected>40 Trials</option>
+                  <option value="56">56 Trials</option>
+                </select>
+              </label>
+              <label class="mini-select">
+                <span>AXES</span>
+                <select id="opt-flanker-dirs">
+                  <option value="2way" selected>2-Way (← / →)</option>
+                  <option value="4way">4-Way (← ↑ ↓ →)</option>
+                </select>
+              </label>
+            </div>
+            <button class="btn btn-secondary btn-full launch-drill" data-drill="flanker">RUN 07</button>
+          </article>
+
+          <!-- 08 // Telemetry Meta -->
+          <article class="module-card module-card-meta">
+            <div class="module-top">
+              <span class="module-tag">08 // TELEMETRY META</span>
+              <span class="module-best tabular">SCHEMA V1</span>
+            </div>
+            <h3>SYSTEM STATUS</h3>
+            <div class="meta-list tabular">
+              <div class="meta-row"><span>TOTAL RUNS</span><strong id="meta-total-runs">0</strong></div>
+              <div class="meta-row"><span>DAILY QUOTA</span><strong id="meta-quota">0/4 · STANDBY</strong></div>
+              <div class="meta-row"><span>CALIBRATED</span><strong id="meta-calibrated">0/7 DOMAINS</strong></div>
+              <div class="meta-row"><span>KEYS</span><strong>1–6 · ↑↓←→ · SPC · ESC</strong></div>
+            </div>
+            <button class="btn btn-secondary btn-full" id="meta-export-btn" type="button">EXPORT JSON</button>
+          </article>
+        </div>
+
+        <!-- Telemetry & Session History -->
+        <div class="telemetry-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>08 // PROCESSING MATRIX</h3>
+                <p class="panel-sub tabular">7-AXIS POLAR PROFILE · SCORE VS ACC</p>
+              </div>
+              <div class="trend-legend tabular">
+                <span class="legend-item"><i class="dot-cyan"></i>SCORE</span>
+                <span class="legend-item"><i class="dot-emerald"></i>ACC %</span>
+              </div>
+            </div>
+            <div class="chart-container" id="matrix-chart-container">
+              <div class="empty-state">CALIBRATING MATRIX</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>09 // TREND TRAJECTORY</h3>
+                <p class="panel-sub tabular">LAST 18 SESSIONS · COMPOSITE VS ACCURACY</p>
+              </div>
+              <div class="trend-legend tabular">
+                <span class="legend-item"><i class="dot-cyan"></i>SCORE</span>
+                <span class="legend-item"><i class="dot-emerald"></i>ACC %</span>
+              </div>
+            </div>
+            <div class="chart-container" id="trend-chart-container">
+              <div class="empty-state">RUN 2+ DRILLS TO PLOT TRAJECTORY</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>10 // SESSION LOG</h3>
+                <p class="panel-sub tabular">LOCALSTORAGE · SCHEMA V1</p>
+              </div>
+              <div class="panel-actions">
+                <input type="file" id="import-file-input" accept=".json,application/json" hidden />
+                <button class="btn btn-ghost btn-sm" id="import-data-btn">IMPORT</button>
+                <button class="btn btn-ghost btn-sm" id="export-data-btn">EXPORT</button>
+                <button class="btn btn-ghost btn-sm text-danger" id="reset-data-btn">RESET</button>
+              </div>
+            </div>
+            <div class="storage-feedback hidden" id="storage-feedback" role="status" aria-live="polite"></div>
+            <div class="history-list" id="history-list">
+              <div class="empty-state">NO SESSIONS RECORDED</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Overall trajectory & weakest link -->
+        <div class="telemetry-grid telemetry-grid-pair">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>11 // INDEX TRAJECTORY</h3>
+                <p class="panel-sub tabular">00 INDEX AFTER EACH BENCHMARK RUN · LAST 40 · FITTED TREND</p>
+              </div>
+              <div class="trend-legend tabular">
+                <span class="legend-item"><i class="dot-cyan"></i>INDEX</span>
+                <span class="legend-item"><i class="dot-trend"></i>TREND</span>
+              </div>
+            </div>
+            <div class="chart-container" id="index-trend-container">
+              <div class="empty-state">RUN 2+ BENCHMARK DRILLS TO PLOT INDEX</div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>12 // WEAKEST LINK</h3>
+                <p class="panel-sub tabular">LOWEST DOMAIN · LIMITER · NEXT DRILL</p>
+              </div>
+            </div>
+            <div id="weakest-link-container">
+              <div class="empty-state">CALIBRATING</div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Active Drill Stage View -->
+      <section class="view" id="view-stage">
+        <div class="stage-shell">
+          <!-- Circuit Progress Banner -->
+          <div class="circuit-banner hidden" id="circuit-banner">
+            <div class="circuit-banner-left">
+              <div class="circuit-banner-title">CIRCUIT</div>
+              <span class="circuit-timer tabular" id="circuit-timer">00:00</span>
+            </div>
+            <div class="circuit-steps" id="circuit-steps-indicator"></div>
+          </div>
+
+          <!-- Stage Telemetry HUD -->
+          <div class="stage-hud">
+            <div class="hud-left">
+              <button class="btn btn-ghost btn-sm" id="stage-back-btn">← EXIT [ESC]</button>
+              <button class="btn btn-ghost btn-sm" id="stage-restart-btn" title="Restart current drill">↻ RESTART</button>
+              <div class="hud-title-group">
+                <h2 id="stage-drill-title">DRILL</h2>
+                <span class="hud-subtitle tabular" id="stage-drill-subtitle">READY</span>
+                <div class="submode-bar hidden" id="submode-bar" role="group" aria-label="Neural transfer sub-mode"></div>
+              </div>
+            </div>
+            <div class="hud-metrics">
+              <div class="hud-stat">
+                <span class="hud-label" id="hud-stat1-label">TIME</span>
+                <span class="hud-val tabular" id="hud-stat1-val">0.0s</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label" id="hud-stat2-label">ACCURACY</span>
+                <span class="hud-val tabular" id="hud-stat2-val">100%</span>
+              </div>
+              <div class="hud-stat">
+                <span class="hud-label" id="hud-stat3-label">PACE</span>
+                <span class="hud-val tabular" id="hud-stat3-val">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Central Interactive Arena -->
+          <div class="stage-arena" id="stage-arena"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scripts (Classic defer for full file:// & http:// compatibility) -->
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/drills/schulte.js"></script>
+  <script defer src="js/drills/symbolDecode.js"></script>
+  <script defer src="js/drills/stroop.js"></script>
+  <script defer src="js/drills/rapidPulse.js"></script>
+  <script defer src="js/drills/visualSearch.js"></script>
+  <script defer src="js/drills/spatialSpan.js"></script>
+  <script defer src="js/drills/flanker.js"></script>
+  <script defer src="js/drills/transfer.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>

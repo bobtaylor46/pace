@@ -1,0 +1,45 @@
+/* CPEPACE // lab styles on top of ../../shared/pace-base.css */
+.dim { color: var(--text-dim); }
+.small { font-size: 0.8rem; }
+.index-of { font-size: 0.4em; color: var(--text-dim); margin-left: 6px; }
+.cpe-hero { grid-template-columns: 1fr; }
+.cpe-hero a { color: var(--text); }
+
+.toolbar { display: flex; gap: 16px; align-items: center; margin: 20px 0 8px; flex-wrap: wrap; }
+.search {
+  flex: 1; min-width: 220px; padding: 10px 12px;
+  background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text);
+  font-family: var(--font-mono); font-size: 0.85rem;
+}
+.search:focus { outline: none; border-color: var(--border-strong); }
+.toggle { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; color: var(--text-muted); display: flex; gap: 6px; align-items: center; cursor: pointer; }
+
+.tier { margin-top: 28px; }
+.tier .bar-track { margin: 6px 0 10px; }
+.empty { font-family: var(--font-mono); font-size: 0.8rem; }
+
+.prob-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.prob {
+  display: grid; grid-template-columns: 40px 28px 1fr auto auto; gap: 12px; align-items: center;
+  padding: 10px 4px; border-bottom: 1px solid var(--border);
+}
+.prob:hover { background: var(--bg-card-hover); }
+.prob.solved .prob-title { color: var(--text-dim); text-decoration: line-through; }
+.rank { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-dim); }
+.check {
+  width: 22px; height: 22px; border: 1px solid var(--border-strong); background: transparent;
+  color: var(--signal-ink); font-weight: 700; cursor: pointer; padding: 0; line-height: 20px;
+}
+.check[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); }
+.prob-title { font-size: 0.95rem; }
+.uva { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); margin-right: 6px; }
+.prob-dates { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; }
+.d-unv { text-decoration: underline dotted; text-underline-offset: 3px; }
+.count { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border: 1px solid var(--border-strong); color: var(--text-muted); }
+.count.c3 { border-color: var(--signal); color: var(--signal); }
+.count.c2 { border-color: var(--amber); color: var(--amber); }
+
+@media (max-width: 640px) {
+  .prob { grid-template-columns: 28px 1fr auto; }
+  .rank, .prob .btn { display: none; }
+}

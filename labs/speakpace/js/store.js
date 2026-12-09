@@ -1,0 +1,64 @@
+/* SPEAKPACE // STORAGE  (localStorage key "speakpace.v1", schema v1)
+ * {
+ *   version: 1, answerMode: 'mic' | 'self' | 'type', pinyin: true, freeRoam: false,
+ *   ui: { view: 'index' | 'level', level, phase: 'learn' | 'recognize' | 'produce' | 'sprint', pattern },
+ *   levels: { L1: { seen: { patternId: true }, recog: { best, runs }, sprint: { best, runs, cleared } } },
+ *   items: { 'L1:shi-de:0': { n, ok, last: [bool ≤ 5], ms: [latency ≤ 5], box: 0–5, due: 'YYYY-MM-DD' } },
+ *     box/due = spaced review: right → next box (3, 7, 14, 30, 60 days), wrong → box 0 (back tomorrow).
+ *     Items saved before review existed have no due date and count as due now.
+ *   log: [{ t, kind, level, label }], activity: { 'YYYY-MM-DD': { reps, ok } }
+ * }
+ */
+(function () {
+  const KEY = 'speakpace.v1';
+  const fresh = () => ({ version: 1, answerMode: null, pinyin: true, freeRoam: false, ui: { view: 'index' }, levels: {}, items: {}, log: [], activity: {} });
+  const valid = (s) => s && typeof s === 'object' && s.version === 1 && typeof s.items === 'object' && Array.isArray(s.log);
+
+  let state;
+  try { const raw = JSON.parse(localStorage.getItem(KEY) || 'null'); state = valid(raw) ? Object.assign(fresh(), raw) : fresh(); } catch (e) { state = fresh(); }
+
+  const dayKey = (t) => { const d = new Date(t == null ? Date.now() : t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+  const INTERVALS = [1, 3, 7, 14, 30, 60]; // days until the next review, by box
+  const addDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return dayKey(d.getTime()); };
+
+  const Store = {
+    get state() { return state; },
+    dayKey,
+    INTERVALS,
+    isDue(it) { return !!it && it.n > 0 && (!it.due || it.due <= dayKey()); },
+    save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { console.warn('save failed', e); } },
+    level(id) {
+      const l = (state.levels[id] = state.levels[id] || {});
+      l.seen = l.seen || {};
+      l.recog = l.recog || { best: null, runs: 0 };
+      l.sprint = l.sprint || { best: null, runs: 0, cleared: false };
+      return l;
+    },
+    item(key) { return (state.items[key] = state.items[key] || { n: 0, ok: 0, last: [], ms: [] }); },
+    record(key, ok, ms) {
+      const it = Store.item(key);
+      it.n++; if (ok) it.ok++;
+      it.last = it.last.concat(ok).slice(-5);
+      if (ms != null) it.ms = it.ms.concat(Math.round(ms)).slice(-5);
+      it.box = ok ? Math.min((it.box || 0) + 1, INTERVALS.length - 1) : 0;
+      it.due = addDays(INTERVALS[it.box]);
+      const a = (state.activity[dayKey()] = state.activity[dayKey()] || { reps: 0, ok: 0 });
+      a.reps++; if (ok) a.ok++;
+    },
+    log(kind, level, label) {
+      state.log.unshift({ t: Date.now(), kind, level, label });
+      if (state.log.length > 300) state.log.length = 300;
+    },
+    exportJSON() { return JSON.stringify(Object.assign({ app: 'SPEAKPACE', exportedAt: new Date().toISOString() }, state), null, 2); },
+    importJSON(text) {
+      const d = JSON.parse(text);
+      if (!valid(d)) throw new Error('not a SPEAKPACE v1 export');
+      delete d.app; delete d.exportedAt;
+      state = Object.assign(fresh(), d);
+      Store.save();
+    },
+    reset() { state = fresh(); Store.save(); }
+  };
+  window.SPStore = Store;
+})();

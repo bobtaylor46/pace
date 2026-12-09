@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STCK // SUBJECT STACKS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink-white: #ffffff;
+      --ink-offwhite: #fafafa;
+      --ink-black: #1d1d1d;
+      --ink-charcoal: #262626;
+      --ink-muted-light: #6b6b6b;
+      --ink-muted-dark: #a3a3a3;
+      --fuego-orange: #ff3b1d;
+      --fuego-orange-hover: #e0301a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--ink-white);
+      color: var(--ink-black);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 0.16em;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Editorial Sharp Inputs & Buttons */
+    .fuego-input {
+      background: #ffffff;
+      border: 1px solid #1d1d1d;
+      border-radius: 0px;
+      color: #1d1d1d;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fuego-input::placeholder {
+      color: #888888;
+    }
+    .fuego-input:focus {
+      outline: none;
+      border-color: var(--fuego-orange);
+      box-shadow: inset 0 0 0 1px var(--fuego-orange);
+    }
+
+    .btn-fuego-outline {
+      background: transparent;
+      border: 1px solid #1d1d1d;
+      border-radius: 0px;
+      color: #1d1d1d;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-fuego-outline:hover {
+      background: #1d1d1d;
+      color: #ffffff;
+    }
+
+    .btn-fuego-outline-light {
+      background: transparent;
+      border: 1px solid #ffffff;
+      border-radius: 0px;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-fuego-outline-light:hover {
+      background: #ffffff;
+      color: #1d1d1d;
+    }
+
+    .btn-fuego-solid {
+      background: #1d1d1d;
+      border: 1px solid #1d1d1d;
+      border-radius: 0px;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+    .btn-fuego-solid:hover {
+      background: var(--fuego-orange);
+      border-color: var(--fuego-orange);
+      color: #ffffff;
+    }
+
+    /* Alternating Full-Bleed Bands (Light / Dark / Light / Dark) */
+    .band-light {
+      background-color: #ffffff;
+      color: #1d1d1d;
+      border-bottom: 1px solid rgba(29, 29, 29, 0.08);
+    }
+    .band-dark {
+      background-color: #1d1d1d;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Open-Top Physical Piling Container in Editorial Ink Style */
+    .ink-stack-box {
+      border-top: none;
+      border-left: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 3px solid var(--fuego-orange);
+      border-radius: 0px 0px 8px 8px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 24px 14px 14px 14px;
+      min-height: 290px;
+      position: relative;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .band-light .ink-stack-box {
+      background: linear-gradient(180deg, rgba(29, 29, 29, 0.015) 0%, rgba(29, 29, 29, 0.04) 100%);
+      border-left-color: rgba(29, 29, 29, 0.35);
+      border-right-color: rgba(29, 29, 29, 0.35);
+    }
+    .band-dark .ink-stack-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, rgba(255, 255, 255, 0.05) 100%);
+      border-left-color: rgba(255, 255, 255, 0.35);
+      border-right-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Open-Top Rim Caps */
+    .ink-stack-box::before,
+    .ink-stack-box::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 12px;
+      height: 1.5px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+    .ink-stack-box::before { left: 0; }
+    .ink-stack-box::after { right: 0; }
+
+    .ink-stack-box.drag-over {
+      box-shadow: inset 0 -24px 34px -16px rgba(255, 59, 29, 0.35);
+      border-left-color: var(--fuego-orange);
+      border-right-color: var(--fuego-orange);
+    }
+
+    /* Drop-in physics animation */
+    @keyframes dropOntoPile {
+      0% {
+        opacity: 0;
+        transform: translateY(-48px);
+      }
+      75% {
+        opacity: 1;
+        transform: translateY(3px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .block-drop-in {
+      animation: dropOntoPile 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Subject Slab with Custom Ink Illustration */
+    .ink-slab {
+      border-radius: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .band-light .ink-slab {
+      background: #ffffff;
+      border: 1px solid rgba(29, 29, 29, 0.22);
+      color: #1d1d1d;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    .band-light .ink-slab:hover {
+      border-color: var(--fuego-orange);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.09);
+    }
+
+    .band-dark .ink-slab {
+      background: #252525;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .band-dark .ink-slab:hover {
+      border-color: var(--fuego-orange);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .ink-slab.dragging {
+      opacity: 0.4;
+      border-style: dashed;
+    }
+
+    /* Slab controls visibility */
+    .slab-controls {
+      opacity: 0;
+      transition: opacity 0.14s ease;
+    }
+    .ink-slab:hover .slab-controls,
+    .ink-slab:focus-within .slab-controls {
+      opacity: 1;
+    }
+    @media (hover: none) {
+      .slab-controls { opacity: 1; }
+    }
+
+    /* Due / Overdue status indicator on slabs */
+    .ink-slab.is-due {
+      border-left: 3.5px solid var(--fuego-orange) !important;
+    }
+
+    /* Floating orange scroll-to-top button from reference bottom-right */
+    .fuego-top-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 34px;
+      height: 34px;
+      background: var(--fuego-orange);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(255, 59, 29, 0.4);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .fuego-top-btn:hover {
+      background: var(--fuego-orange-hover);
+      transform: translateY(-2px);
+    }
+
+    /* =========================================================================
+       DARK THEME OVERRIDES (EDITORIAL NOIR MODE)
+       ========================================================================= */
+    body.dark-theme {
+      background-color: #121212;
+      color: #f5f5f5;
+    }
+
+    body.dark-theme header {
+      background-color: #161616;
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+
+    body.dark-theme header a,
+    body.dark-theme header nav a {
+      color: #f5f5f5;
+    }
+    body.dark-theme header nav a:hover {
+      color: var(--fuego-orange);
+    }
+
+    body.dark-theme .fuego-input {
+      background: #1d1d1d;
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+    body.dark-theme .fuego-input::placeholder {
+      color: #8a8a8a;
+    }
+    body.dark-theme .fuego-input:focus {
+      border-color: var(--fuego-orange);
+      box-shadow: inset 0 0 0 1px var(--fuego-orange);
+    }
+
+    body.dark-theme .btn-fuego-outline {
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+    body.dark-theme .btn-fuego-outline:hover {
+      background: #ffffff;
+      color: #121212;
+      border-color: #ffffff;
+    }
+
+    body.dark-theme .btn-fuego-solid {
+      background: var(--fuego-orange);
+      border-color: var(--fuego-orange);
+      color: #ffffff;
+    }
+    body.dark-theme .btn-fuego-solid:hover {
+      background: var(--fuego-orange-hover);
+      border-color: var(--fuego-orange-hover);
+    }
+
+    /* Syllabus Section in Dark Mode */
+    body.dark-theme #syllabusSection {
+      background-color: #181818;
+      border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+    body.dark-theme #syllabusSection h2,
+    body.dark-theme #syllabusSection strong {
+      color: #ffffff;
+    }
+    body.dark-theme #syllabusSection p {
+      color: #a3a3a3;
+    }
+    body.dark-theme #syllabusProgressPill {
+      background-color: #222222;
+      border-color: rgba(255, 255, 255, 0.2);
+      color: var(--fuego-orange);
+    }
+    body.dark-theme .syllabus-card {
+      background-color: #1d1d1d;
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    body.dark-theme .syllabus-card h3 {
+      color: #ffffff;
+    }
+    body.dark-theme .syllabus-chapter-row {
+      background-color: #252525;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    body.dark-theme .syllabus-chapter-row:hover {
+      border-color: var(--fuego-orange);
+    }
+    body.dark-theme .syllabus-thumb {
+      background-color: #161616;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Alternating Deep Charcoal & Obsidian Bands in Dark Mode */
+    body.dark-theme .band-light {
+      background-color: #161616;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.dark-theme .band-light h2 {
+      color: #ffffff;
+    }
+    body.dark-theme .band-light p,
+    body.dark-theme .band-light span {
+      color: #a3a3a3;
+    }
+    body.dark-theme .band-light .ink-stack-box {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-left-color: rgba(255, 255, 255, 0.3);
+      border-right-color: rgba(255, 255, 255, 0.3);
+    }
+    body.dark-theme .band-light .ink-slab {
+      background: #222222;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    body.dark-theme .band-light .ink-slab:hover {
+      border-color: var(--fuego-orange);
+    }
+
+    body.dark-theme .band-dark {
+      background-color: #0e0e0e;
+      color: #ffffff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Modal in Dark Mode */
+    body.dark-theme .modal-card {
+      background-color: #1a1a1a;
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+    }
+    body.dark-theme .modal-header {
+      background-color: #141414;
+      border-bottom-color: rgba(255, 255, 255, 0.15);
+    }
+    body.dark-theme .modal-preview-box {
+      background-color: #222222;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    body.dark-theme .modal-artwork-frame {
+      background-color: #141414;
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+  <link rel="stylesheet" href="pace-skin.css?v=4" />
+  <script src="../../shared/labs.js?v=8"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body class="flex flex-col">
+
+  <!-- TOP MINIMAL EDITORIAL NAVIGATION BAR -->
+  <header class="bg-white border-b border-black/10 sticky top-0 z-30 transition-colors">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-4 flex flex-col gap-4">
+      
+      <!-- Brand + Nav Links -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <a href="#top" class="font-editorial text-base sm:text-lg font-extrabold tracking-[0.22em] text-[#1d1d1d] flex items-center">
+          <span>STACKS<span style="color: var(--fuego-orange);">.</span><span class="pace-brand-sub">SYS // SPACED REVIEW</span></span>
+        </a>
+
+        <!-- Center Editorial Links -->
+        <nav class="hidden md:flex items-center gap-7 font-editorial text-[10px] font-bold text-[#1d1d1d]/75">
+          <a href="#stage-0" class="hover:text-[var(--fuego-orange)] transition-colors">01 LEARNED</a>
+          <a href="#stage-1" class="hover:text-[var(--fuego-orange)] transition-colors">02 PASS ONE</a>
+          <a href="#stage-2" class="hover:text-[var(--fuego-orange)] transition-colors">03 PASS TWO</a>
+          <a href="#stage-3" class="hover:text-[var(--fuego-orange)] transition-colors">04 MASTERED</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div id="cloudSyncStatus" class="font-mono-tech text-[10px] px-2.5 py-2 border border-black/15 flex items-center gap-1.5 select-none" title="Real-time cloud sync status">
+            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-[var(--fuego-orange)] animate-pulse"></span>
+            <span id="cloudSyncText">SYNCING...</span>
+          </div>
+          <button 
+            type="button" 
+            id="themeToggleBtn"
+            onclick="toggleDarkTheme()" 
+            class="btn-fuego-outline px-3 py-2 text-[10px] inline-flex items-center gap-1.5"
+            title="Switch between Light and Dark Ink Theme"
+          >
+            <span id="themeToggleIcon">◐</span>
+            <span id="themeToggleLabel">DARK</span>
+          </button>
+          <button 
+            type="button" 
+            id="syllabusToggleBtn"
+            onclick="toggleSyllabusDrawer()" 
+            class="btn-fuego-outline px-3.5 py-2 text-[10px] inline-flex items-center gap-2"
+          >
+            <span>SYLLABUS</span>
+            <span id="syllabusBadge" class="font-mono-tech text-[10px] px-1.5 py-0.2 bg-[var(--fuego-orange)] text-white">0</span>
+          </button>
+          <button type="button" onclick="exportBackupFile()" class="btn-fuego-outline px-3 py-2 text-[10px]" title="Download portable backup JSON">BACKUP</button>
+          <button type="button" onclick="triggerImportBackup()" class="btn-fuego-outline px-3 py-2 text-[10px]" title="Restore from backup JSON">RESTORE</button>
+          <input type="file" id="importBackupInput" accept=".json,application/json" class="hidden" onchange="handleImportBackup(event)" />
+          <button type="button" onclick="resetSampleData()" class="btn-fuego-outline px-3 py-2 text-[10px]">RESET</button>
+          <button type="button" onclick="clearAllStacks()" class="btn-fuego-outline px-3 py-2 text-[10px] hover:!bg-[var(--fuego-orange)] hover:!border-[var(--fuego-orange)]">CLEAR</button>
+        </div>
+      </div>
+
+      <!-- Quick Add Subject Form -->
+      <form id="quickAddForm" onsubmit="handleQuickAdd(event)" class="flex flex-col sm:flex-row items-stretch gap-2.5">
+        <input 
+          type="text" 
+          id="subjectInput" 
+          required
+          placeholder="Add a learned subject to drop into Stack 1 (e.g., Eigenvalues & Eigenvectors)..." 
+          class="fuego-input flex-1 px-3.5 py-2.5 text-xs sm:text-sm"
+        />
+        <div class="flex items-stretch gap-2.5">
+          <input 
+            type="text" 
+            id="tagInput" 
+            placeholder="Course (e.g. MATH 240)" 
+            class="fuego-input w-40 sm:w-44 px-3.5 py-2.5 font-mono-tech text-xs"
+          />
+          <button 
+            type="submit" 
+            class="btn-fuego-solid px-5 py-2.5 text-[10px] sm:text-[11px] whitespace-nowrap"
+          >
+            + STACK SUBJECT
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </header>
+
+  <!-- COLLAPSIBLE YEAR SYLLABUS & PREDETERMINED CHAPTERS -->
+  <section id="syllabusSection" class="bg-[#fafafa] border-b border-black/15">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-7">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-black/10">
+        <div>
+          <div class="flex items-center gap-3">
+            <h2 class="font-editorial text-sm sm:text-base font-extrabold text-[#1d1d1d]">
+              YEAR SYLLABUS &amp; CHAPTERS
+            </h2>
+            <span id="syllabusProgressPill" class="font-mono-tech text-[11px] px-2.5 py-0.5 border border-black/20 bg-white text-[var(--fuego-orange)] font-semibold">
+              0 / 0 stacked
+            </span>
+          </div>
+          <p class="font-mono-tech text-xs text-[#6b6b6b] mt-1.5">
+            Pre-load your predetermined chapters per class. Click <strong class="text-[#1d1d1d]">+ ADD</strong> when learned to generate its illustration and drop it into Stack 1.
+          </p>
+        </div>
+
+        <!-- Add Class Form -->
+        <form onsubmit="handleAddClass(event)" class="flex items-stretch gap-2">
+          <input 
+            type="text" 
+            id="newClassInput" 
+            required
+            placeholder="New class (e.g. PHYS 101)..." 
+            class="fuego-input px-3.5 py-2 text-xs w-44 sm:w-52"
+          />
+          <button type="submit" class="btn-fuego-solid px-4 py-2 text-[10px] whitespace-nowrap">
+            + CLASS
+          </button>
+        </form>
+      </div>
+
+      <!-- Syllabus Classes Grid -->
+      <div id="syllabusGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pt-6"></div>
+    </div>
+  </section>
+
+  <!-- MAIN EDITORIAL ALTERNATING BANDS (4 OPEN-TOP PILING BOXES) -->
+  <main id="top" class="flex-1 flex flex-col">
+
+    <!-- BAND 1 (WHITE): STACK 1 — LEARNED (0x Reviewed) -->
+    <section id="stage-0" class="band-light py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left: Open-Top Piling Container -->
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div 
+            id="stack-box-0"
+            class="ink-stack-box"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event, 0)"
+          ></div>
+        </div>
+        <!-- Right: Editorial Title, Description & Action -->
+        <div class="lg:col-span-5 order-1 lg:order-2 flex flex-col items-start lg:pl-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--fuego-orange);"></span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#6b6b6b]">STAGE 01 // DAY 0 → STEP 1</span>
+          </div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-extrabold text-[#1d1d1d] mb-3">
+            LEARNED
+          </h2>
+          <p class="font-mono-tech text-xs leading-relaxed text-[#6b6b6b] mb-6 max-w-sm">
+            Newly learned chapters start on Day 0 and enter Step 1 (due Day 1). Mark your first review Solid or Shaky to advance along the ladder.
+          </p>
+          <div class="flex items-center gap-4">
+            <span id="count-0" class="btn-fuego-outline px-5 py-2.5 text-[10px] pointer-events-none">0 SUBJECTS</span>
+            <span class="font-mono-tech text-[11px] text-[#6b6b6b]">Drop onto open top ↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 2 (CHARCOAL DARK): STACK 2 — STEP 2 (DAY 3) -->
+    <section id="stage-1" class="band-dark py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left: Editorial Title, Description & Action -->
+        <div class="lg:col-span-5 flex flex-col items-start lg:pr-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--fuego-orange);"></span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#a3a3a3]">STAGE 02 // STEP 2 (DAY 3)</span>
+          </div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-extrabold text-white mb-3">
+            REVIEWED 1X
+          </h2>
+          <p class="font-mono-tech text-xs leading-relaxed text-[#a3a3a3] mb-6 max-w-sm">
+            Step 2 on the review ladder (+3 days from last review). Solid advances to Step 3; Shaky drops back to Step 1.
+          </p>
+          <div class="flex items-center gap-4">
+            <span id="count-1" class="btn-fuego-outline-light px-5 py-2.5 text-[10px] pointer-events-none">0 SUBJECTS</span>
+            <span class="font-mono-tech text-[11px] text-[#a3a3a3]">Drop onto open top ↓</span>
+          </div>
+        </div>
+        <!-- Right: Open-Top Piling Container -->
+        <div class="lg:col-span-7">
+          <div 
+            id="stack-box-1"
+            class="ink-stack-box"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event, 1)"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 3 (WHITE): STACK 3 — STEP 3 (DAY 7) -->
+    <section id="stage-2" class="band-light py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left: Open-Top Piling Container -->
+        <div class="lg:col-span-7 order-2 lg:order-1">
+          <div 
+            id="stack-box-2"
+            class="ink-stack-box"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event, 2)"
+          ></div>
+        </div>
+        <!-- Right: Editorial Title, Description & Action -->
+        <div class="lg:col-span-5 order-1 lg:order-2 flex flex-col items-start lg:pl-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--fuego-orange);"></span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#6b6b6b]">STAGE 03 // STEP 3 (DAY 7)</span>
+          </div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-extrabold text-[#1d1d1d] mb-3">
+            REVIEWED 2X
+          </h2>
+          <p class="font-mono-tech text-xs leading-relaxed text-[#6b6b6b] mb-6 max-w-sm">
+            Step 3 on the review ladder (+7 days from last review). Solid advances into the long-term cycle (Steps 4–6+).
+          </p>
+          <div class="flex items-center gap-4">
+            <span id="count-2" class="btn-fuego-outline px-5 py-2.5 text-[10px] pointer-events-none">0 SUBJECTS</span>
+            <span class="font-mono-tech text-[11px] text-[#6b6b6b]">Drop onto open top ↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BAND 4 (CHARCOAL DARK): STACK 4 — STEPS 4, 5 & 6+ (DAY 16 / DAY 30 / MONTHLY) -->
+    <section id="stage-3" class="band-dark py-12 sm:py-16">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left: Editorial Title, Description & Action -->
+        <div class="lg:col-span-5 flex flex-col items-start lg:pr-4">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="w-2.5 h-2.5 rounded-full" style="background: var(--fuego-orange);"></span>
+            <span class="font-mono-tech text-[11px] uppercase tracking-widest text-[#a3a3a3]">STAGE 04 // STEPS 4–6+ (16D → 30D → MONTHLY)</span>
+          </div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-extrabold text-white mb-3">
+            REVIEWED 3X+
+          </h2>
+          <p class="font-mono-tech text-xs leading-relaxed text-[#a3a3a3] mb-6 max-w-sm">
+            Deep retention ladder: Step 4 (+16d), Step 5 (+30d), and Step 6+ (every 30 days until exam). Marking Shaky steps back one rung.
+          </p>
+          <div class="flex items-center gap-4">
+            <span id="count-3" class="btn-fuego-outline-light px-5 py-2.5 text-[10px] pointer-events-none">0 SUBJECTS</span>
+            <span class="font-mono-tech text-[11px] text-[#a3a3a3]">Drop onto open top ↓</span>
+          </div>
+        </div>
+        <!-- Right: Open-Top Piling Container -->
+        <div class="lg:col-span-7">
+          <div 
+            id="stack-box-3"
+            class="ink-stack-box"
+            ondragover="handleDragOver(event)"
+            ondragleave="handleDragLeave(event)"
+            ondrop="handleDrop(event, 3)"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING ORANGE SCROLL-TO-TOP BUTTON (MATCHING TEMPLATE CORNER ACCENT) -->
+  <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="Back to top" class="fuego-top-btn">
+    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- TOAST NOTIFICATION BANNER -->
+  <div id="toastBanner" class="fixed bottom-5 left-5 z-50 hidden bg-[#1d1d1d] text-white border border-[var(--fuego-orange)] px-4 py-2.5 font-mono-tech text-xs shadow-xl"></div>
+
+  <!-- EDITORIAL INK EDIT / SPACED-REPETITION INSPECTOR MODAL -->
+  <div id="editModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="modal-card w-full max-w-md bg-white border-2 border-[#1d1d1d] shadow-2xl overflow-hidden text-[#1d1d1d]">
+      <div class="modal-header border-b border-[#1d1d1d] px-5 py-3.5 flex items-center justify-between bg-[#fafafa]">
+        <span class="font-editorial text-xs font-extrabold">CHAPTER // REVIEW LADDER</span>
+        <button type="button" onclick="closeEditModal()" class="font-mono-tech text-xs px-2 py-1 border border-current/25 hover:bg-[var(--fuego-orange)] hover:border-[var(--fuego-orange)] hover:text-white cursor-pointer">ESC</button>
+      </div>
+      <form onsubmit="saveEditModal(event)" class="p-5 flex flex-col gap-4">
+        <input type="hidden" id="editItemId" />
+        
+        <!-- Live Ink Illustration + Schedule Status Preview -->
+        <div class="modal-preview-box flex items-center gap-4 p-3 border border-black/15 bg-[#fafafa]">
+          <div id="modalArtworkPreview" class="modal-artwork-frame w-20 h-20 shrink-0 flex items-center justify-center bg-white border border-black/15 p-1.5"></div>
+          <div id="modalScheduleMeta" class="text-[11px] font-mono-tech leading-relaxed flex-1"></div>
+        </div>
+
+        <!-- Log Review Outcome Directly in Inspector -->
+        <div class="border border-current/15 p-3">
+          <div class="font-editorial text-[10px] font-bold mb-2">LOG REVIEW TODAY (RECALCULATES NEXT DUE DATE)</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="reviewFromModal('solid')" class="btn-fuego-solid py-2 px-3 text-[10px] text-center">
+              ✓ SOLID (+1 STEP)
+            </button>
+            <button type="button" onclick="reviewFromModal('shaky')" class="btn-fuego-outline py-2 px-3 text-[10px] text-center hover:!bg-[var(--fuego-orange)] hover:!border-[var(--fuego-orange)] hover:!text-white">
+              ↺ SHAKY (-1 STEP)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-editorial text-[10px] font-bold mb-1.5">SUBJECT / CHAPTER NAME</label>
+          <input type="text" id="editTitleInput" required oninput="updateModalIllustrationPreview()" class="fuego-input w-full px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block font-editorial text-[10px] font-bold mb-1.5">COURSE TAG</label>
+          <input type="text" id="editTagInput" oninput="updateModalIllustrationPreview()" class="fuego-input w-full px-3.5 py-2 font-mono-tech text-xs" />
+        </div>
+        <div>
+          <label class="block font-editorial text-[10px] font-bold mb-1.5">KEY NOTE / FORMULA</label>
+          <textarea id="editNoteInput" rows="2" placeholder="Key formula, concept, or page reference..." class="fuego-input w-full px-3.5 py-2 font-mono-tech text-xs leading-relaxed"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-black/15">
+          <button type="button" onclick="deleteFromModal()" class="px-3.5 py-2 border border-[#ff3b1d] text-[#ff3b1d] hover:bg-[#ff3b1d] hover:text-white font-editorial text-[10px] font-bold cursor-pointer">DELETE</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeEditModal()" class="btn-fuego-outline px-3.5 py-2 text-[10px]">CANCEL</button>
+            <button type="submit" class="btn-fuego-solid px-4 py-2 text-[10px]">SAVE</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    let initializeApp, getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, getFirestore, doc, setDoc, onSnapshot;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudReady = false;
+    let suppressNextSnapshot = false;
+
+    let items = [];
+    let syllabus = [];
+    let isSyllabusOpen = true;
+    let isDarkTheme = true; // PACE default; the saved preference still wins
+    let draggedItemId = null;
+    let lastDroppedId = null;
+
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    const LOCAL_KEY = 'subject-stacks-v1';
+    let localOk = true;
+
+    function saveLocal(stamp = true) {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({
+          items, syllabus, isSyllabusOpen, isDarkTheme,
+          updatedAt: stamp ? new Date().toISOString() : ''
+        }));
+        localOk = true;
+      } catch (err) {
+        localOk = false;
+      }
+      return localOk;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.items) || !Array.isArray(data.syllabus)) return false;
+        items = data.items.map(normalizeItemSchedule);
+        syllabus = data.syllabus;
+        if (typeof data.isSyllabusOpen === 'boolean') isSyllabusOpen = data.isSyllabusOpen;
+        if (typeof data.isDarkTheme === 'boolean') isDarkTheme = data.isDarkTheme;
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function setSyncBadge(state, label) {
+      const dot = document.getElementById('cloudSyncDot');
+      const text = document.getElementById('cloudSyncText');
+      if (!dot || !text) return;
+      text.textContent = label;
+      dot.className = 'w-2 h-2 rounded-full';
+      if (state === 'synced') {
+        dot.style.backgroundColor = '#16a34a';
+      } else if (state === 'saving') {
+        dot.style.backgroundColor = 'var(--fuego-orange)';
+        dot.classList.add('animate-pulse');
+      } else {
+        dot.style.backgroundColor = 'var(--fuego-orange)';
+      }
+    }
+
+    // =========================================================================
+    // SPACED-REPETITION LADDER ENGINE (DAY 0 LEARNED -> STEPS 1..6+)
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(isoDate, days) {
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      const ny = dt.getFullYear();
+      const nm = String(dt.getMonth() + 1).padStart(2, '0');
+      const nd = String(dt.getDate()).padStart(2, '0');
+      return `${ny}-${nm}-${nd}`;
+    }
+
+    function diffDaysFromToday(targetISO) {
+      const todayISO = getTodayISO();
+      const [ty, tm, td] = todayISO.split('-').map(Number);
+      const [gy, gm, gd] = targetISO.split('-').map(Number);
+      const tMs = Date.UTC(ty, tm - 1, td);
+      const gMs = Date.UTC(gy, gm - 1, gd);
+      return Math.round((gMs - tMs) / (1000 * 60 * 60 * 24));
+    }
+
+    function getGapForStep(step) {
+      const s = Math.max(1, Number(step) || 1);
+      if (s === 1) return 1;
+      if (s === 2) return 3;
+      if (s === 3) return 7;
+      if (s === 4) return 16;
+      if (s === 5) return 30;
+      return 30; // Step 6 and after: every 30 days (monthly)
+    }
+
+    function stageFromStep(step) {
+      const s = Math.max(1, Number(step) || 1);
+      if (s === 1) return 0; // Stack 1: Learned (Day 0 -> Step 1)
+      if (s === 2) return 1; // Stack 2: Reviewed 1x (Step 2)
+      if (s === 3) return 2; // Stack 3: Reviewed 2x (Step 3)
+      return 3;              // Stack 4: Reviewed 3x+ (Steps 4, 5, 6+)
+    }
+
+    function normalizeItemSchedule(item) {
+      const today = getTodayISO();
+      const step = item.step ? Math.max(1, Number(item.step)) : (Number(item.stage || 0) + 1);
+      const learnedDate = item.learnedDate || today;
+      const lastReviewedDate = item.lastReviewedDate || learnedDate;
+      const gap = getGapForStep(step);
+      const nextReviewDate = item.nextReviewDate || addDaysISO(lastReviewedDate, gap);
+      return {
+        ...item,
+        step,
+        stage: stageFromStep(step),
+        learnedDate,
+        lastReviewedDate,
+        nextReviewDate,
+        reviewCount: typeof item.reviewCount === 'number' ? item.reviewCount : Math.max(0, step - 1)
+      };
+    }
+
+    function getDueBadgeInfo(item) {
+      const diff = diffDaysFromToday(item.nextReviewDate);
+      if (diff < 0) {
+        const overdueDays = Math.abs(diff);
+        return {
+          isDue: true,
+          label: `OVERDUE ${overdueDays}D`,
+          css: 'bg-[#ff3b1d] text-white border-[#ff3b1d]'
+        };
+      }
+      if (diff === 0) {
+        return {
+          isDue: true,
+          label: 'DUE TODAY',
+          css: 'bg-[var(--fuego-orange)] text-white border-[var(--fuego-orange)]'
+        };
+      }
+      return {
+        isDue: false,
+        label: `IN ${diff}D (${item.nextReviewDate.slice(5)})`,
+        css: 'border-current/25 opacity-75'
+      };
+    }
+
+    async function init() {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        isDarkTheme = true;
+      }
+      const hadLocal = loadLocal();
+      if (!hadLocal) {
+        items = getDefaultItems();
+        syllabus = getDefaultSyllabus();
+        saveLocal(false);
+      }
+      applyTheme();
+      syncSyllabusVisibility();
+      render();
+
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          setSyncBadge(localOk ? 'synced' : 'offline', localOk ? 'SAVED IN BROWSER' : 'NOT SAVING');
+          return;
+        }
+
+        ({ initializeApp } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"));
+        ({ getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"));
+        ({ getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"));
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+          subscribeToCloudState(user.uid);
+        });
+      } catch (err) {
+        setSyncBadge('offline', 'SYNC UNAVAILABLE');
+      }
+    }
+
+    function getUserStateDocRef(userId) {
+      return doc(db, 'artifacts', appId, 'users', userId, 'appState', 'main');
+    }
+
+    function subscribeToCloudState(userId) {
+      const stateRef = getUserStateDocRef(userId);
+      onSnapshot(
+        stateRef,
+        (snap) => {
+          isCloudReady = true;
+          setSyncBadge('synced', 'CLOUD SYNCED');
+
+          if (suppressNextSnapshot) {
+            suppressNextSnapshot = false;
+            return;
+          }
+
+          if (!snap.exists()) {
+            persistCloudState();
+            return;
+          }
+          const localStamp = (() => { try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}').updatedAt || ''; } catch (e) { return ''; } })();
+          const cloudStamp = (snap.data() || {}).updatedAt || '';
+          if (localStamp && localStamp > cloudStamp) {
+            persistCloudState();
+            return;
+          }
+
+          const data = snap.data() || {};
+          if (Array.isArray(data.items)) {
+            items = data.items.map(normalizeItemSchedule);
+          }
+          if (Array.isArray(data.syllabus)) {
+            syllabus = data.syllabus;
+          }
+          if (typeof data.isSyllabusOpen === 'boolean') {
+            isSyllabusOpen = data.isSyllabusOpen;
+          }
+          if (typeof data.isDarkTheme === 'boolean') {
+            isDarkTheme = data.isDarkTheme;
+          }
+
+          applyTheme();
+          syncSyllabusVisibility();
+          render();
+          saveLocal();
+        },
+        () => {
+          setSyncBadge('offline', 'SYNC ERROR');
+        }
+      );
+    }
+
+    async function persistCloudState() {
+      const ok = saveLocal();
+      if (!db || !currentUser) {
+        setSyncBadge(ok ? 'synced' : 'offline', ok ? 'SAVED IN BROWSER' : 'NOT SAVING');
+        if (!ok) showToast('This browser is blocking storage, so changes will not be kept.');
+        return;
+      }
+      try {
+        setSyncBadge('saving', 'SAVING...');
+        suppressNextSnapshot = true;
+        const stateRef = getUserStateDocRef(currentUser.uid);
+        await setDoc(stateRef, {
+          items,
+          syllabus,
+          isSyllabusOpen,
+          isDarkTheme,
+          updatedAt: new Date().toISOString()
+        });
+        setSyncBadge('synced', 'CLOUD SYNCED');
+      } catch (err) {
+        suppressNextSnapshot = false;
+        setSyncBadge('offline', 'SAVE FAILED');
+      }
+    }
+
+    function toggleDarkTheme() {
+      isDarkTheme = !isDarkTheme;
+      applyTheme();
+      syncSyllabusVisibility();
+      render();
+      persistCloudState();
+    }
+
+    function applyTheme() {
+      const label = document.getElementById('themeToggleLabel');
+      const icon = document.getElementById('themeToggleIcon');
+      const syncBox = document.getElementById('cloudSyncStatus');
+      // Under a light PACE theme (shared/pace-theme.js), STCK uses its own light look.
+      const paceLight = document.documentElement.getAttribute('data-pace-mode') === 'light';
+      if (isDarkTheme && !paceLight) {
+        document.body.classList.add('dark-theme');
+        if (label) label.textContent = 'LIGHT';
+        if (icon) icon.textContent = '☀';
+        if (syncBox) syncBox.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+      } else {
+        document.body.classList.remove('dark-theme');
+        if (label) label.textContent = 'DARK';
+        if (icon) icon.textContent = '◐';
+        if (syncBox) syncBox.style.borderColor = 'rgba(29, 29, 29, 0.2)';
+      }
+    }
+
+    function save() {
+      persistCloudState();
+    }
+
+    function saveSyllabus() {
+      persistCloudState();
+    }
+
+    function exportBackupFile() {
+      const payload = {
+        app: 'SUBJECT STACKS — Editorial Ink Edition',
+        exportedAt: new Date().toISOString(),
+        items,
+        syllabus,
+        isSyllabusOpen,
+        isDarkTheme
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `subject-stacks-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Portable backup file downloaded.');
+    }
+
+    function triggerImportBackup() {
+      const input = document.getElementById('importBackupInput');
+      if (input) input.click();
+    }
+
+    function handleImportBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (!parsed || !Array.isArray(parsed.items) || !Array.isArray(parsed.syllabus)) {
+            showToast('Invalid backup file format.');
+            return;
+          }
+          items = parsed.items.map(normalizeItemSchedule);
+          syllabus = parsed.syllabus;
+          if (typeof parsed.isSyllabusOpen === 'boolean') isSyllabusOpen = parsed.isSyllabusOpen;
+          if (typeof parsed.isDarkTheme === 'boolean') isDarkTheme = parsed.isDarkTheme;
+
+          applyTheme();
+          syncSyllabusVisibility();
+          render();
+          persistCloudState();
+          showToast('Backup restored and synced to cloud.');
+        } catch (err) {
+          showToast('Could not read backup JSON file.');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function generateId(prefix = 'subj') {
+      return prefix + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    // =========================================================================
+    // CUSTOM INK-ENGRAVED ILLUSTRATION ENGINE FOR EVERY SUBJECT
+    // =========================================================================
+    function hashTitle(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return Math.abs(h);
+    }
+
+    function detectArchetype(title, tag) {
+      const text = `${title} ${tag}`.toLowerCase();
+      if (/(math|calc|algebra|eigen|matrix|integral|geometry|stat|prob|vector|number)/.test(text)) return 'math';
+      if (/(cs|code|algo|data|graph|tree|program|system|net|ai|ml|software|db|sql|os)/.test(text)) return 'cs';
+      if (/(bio|cell|dna|gene|anat|eco|neuro|organ|plant|marine|evol|life)/.test(text)) return 'bio';
+      if (/(phys|quantum|wave|mech|thermo|optic|astro|force|energy|circuit|electr)/.test(text)) return 'physics';
+      if (/(chem|mol|atom|react|acid|bond|periodic|lab|synth|polymer)/.test(text)) return 'chem';
+      if (/(hist|lit|phil|art|lang|write|essay|world|soc|psych|law|politic)/.test(text)) return 'humanities';
+      if (/(econ|fin|market|trade|biz|account|macro|micro|money)/.test(text)) return 'econ';
+      const fallbackTypes = ['math', 'cs', 'bio', 'physics', 'chem', 'humanities', 'econ', 'compass'];
+      return fallbackTypes[hashTitle(text) % fallbackTypes.length];
+    }
+
+    function getSubjectInkSVG(title, tag, isDarkBg) {
+      const archetype = detectArchetype(title, tag);
+      const stroke = isDarkBg ? '#ffffff' : '#1d1d1d';
+      const dot = getComputedStyle(document.documentElement).getPropertyValue('--fuego-orange').trim() || '#ff3b1d'; // STCK's accent, set by PACE
+      const h = hashTitle(`${title}-${tag}`);
+      const rot = (h % 5) * 8 - 16;
+
+      let art = '';
+      switch (archetype) {
+        case 'math':
+          art = `
+            <g transform="rotate(${rot} 40 40)">
+              <polygon points="40,10 66,26 66,54 40,70 14,54 14,26" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+              <line x1="40" y1="10" x2="40" y2="70" stroke="${stroke}" stroke-width="1" stroke-dasharray="2 2"/>
+              <line x1="14" y1="26" x2="66" y2="54" stroke="${stroke}" stroke-width="1"/>
+              <line x1="66" y1="26" x2="14" y2="54" stroke="${stroke}" stroke-width="1"/>
+              <circle cx="40" cy="40" r="11" fill="none" stroke="${stroke}" stroke-width="1.2"/>
+            </g>
+            <circle cx="64" cy="16" r="3" fill="${dot}"/>
+            <circle cx="15" cy="62" r="2.2" fill="${dot}"/>
+            <circle cx="68" cy="44" r="1.8" fill="${dot}"/>
+          `;
+          break;
+        case 'cs':
+          art = `
+            <circle cx="40" cy="16" r="5" fill="none" stroke="${stroke}" stroke-width="1.5"/>
+            <circle cx="22" cy="40" r="4.5" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="58" cy="40" r="4.5" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="14" cy="64" r="3.5" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <circle cx="31" cy="64" r="3.5" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <circle cx="49" cy="64" r="3.5" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <circle cx="66" cy="64" r="3.5" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <path d="M37 20 L25 36 M43 20 L55 36 M20 44 L15 60 M24 44 L30 60 M56 44 L50 60 M60 44 L65 60" stroke="${stroke}" stroke-width="1.2"/>
+            <circle cx="40" cy="16" r="2" fill="${dot}"/>
+            <circle cx="68" cy="22" r="2.5" fill="${dot}"/>
+            <circle cx="12" cy="30" r="2" fill="${dot}"/>
+          `;
+          break;
+        case 'bio':
+          art = `
+            <path d="M42,42 C42,38 46,36 49,39 C53,43 50,51 44,53 C35,56 26,48 26,39 C26,26 38,16 51,18 C66,20 72,36 67,51 C61,68 41,73 25,64 C11,56 9,36 18,22" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="42" y1="42" x2="67" y2="51" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <line x1="42" y1="42" x2="51" y2="18" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <line x1="42" y1="42" x2="25" y2="64" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <circle cx="18" cy="16" r="3" fill="${dot}"/>
+            <circle cx="69" cy="20" r="2.2" fill="${dot}"/>
+            <circle cx="64" cy="66" r="2.6" fill="${dot}"/>
+          `;
+          break;
+        case 'physics':
+          art = `
+            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(-28 40 40)" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(28 40 40)" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <ellipse cx="40" cy="40" rx="28" ry="11" transform="rotate(90 40 40)" fill="none" stroke="${stroke}" stroke-width="1.1" stroke-dasharray="3 2"/>
+            <circle cx="40" cy="40" r="4" fill="${dot}"/>
+            <circle cx="63" cy="26" r="2.5" fill="${dot}"/>
+            <circle cx="17" cy="54" r="2.2" fill="${dot}"/>
+          `;
+          break;
+        case 'chem':
+          art = `
+            <path d="M33 14 H47 M36 14 V28 L20 60 C19 63 21 66 24 66 H56 C59 66 61 63 60 60 L44 28 V14" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M25 50 Q33 46 40 50 T55 50" fill="none" stroke="${stroke}" stroke-width="1.2"/>
+            <line x1="28" y1="57" x2="52" y2="57" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <circle cx="38" cy="39" r="2.5" fill="${dot}"/>
+            <circle cx="43" cy="31" r="2" fill="${dot}"/>
+            <circle cx="58" cy="20" r="2.8" fill="${dot}"/>
+          `;
+          break;
+        case 'humanities':
+          art = `
+            <path d="M20 64 C24 44 38 22 62 14 C58 32 46 46 28 52 L20 64 Z" fill="none" stroke="${stroke}" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M20 64 C32 48 45 33 62 14" fill="none" stroke="${stroke}" stroke-width="1.1"/>
+            <line x1="34" y1="36" x2="43" y2="38" stroke="${stroke}" stroke-width="1"/>
+            <line x1="41" y1="28" x2="50" y2="30" stroke="${stroke}" stroke-width="1"/>
+            <circle cx="16" cy="22" r="2.6" fill="${dot}"/>
+            <circle cx="64" cy="54" r="3" fill="${dot}"/>
+            <circle cx="52" cy="64" r="1.8" fill="${dot}"/>
+          `;
+          break;
+        case 'econ':
+          art = `
+            <polyline points="14,62 14,16" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+            <polyline points="14,62 66,62" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+            <polyline points="18,52 30,42 40,47 54,24 64,28" fill="none" stroke="${stroke}" stroke-width="1.6"/>
+            <line x1="30" y1="42" x2="30" y2="62" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <line x1="54" y1="24" x2="54" y2="62" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 2"/>
+            <circle cx="54" cy="24" r="3" fill="${dot}"/>
+            <circle cx="30" cy="42" r="2.2" fill="${dot}"/>
+            <circle cx="64" cy="14" r="2" fill="${dot}"/>
+          `;
+          break;
+        default:
+          art = `
+            <circle cx="40" cy="40" r="26" fill="none" stroke="${stroke}" stroke-width="1.4"/>
+            <circle cx="40" cy="40" r="20" fill="none" stroke="${stroke}" stroke-width="0.9" stroke-dasharray="2 3"/>
+            <polygon points="40,16 46,36 64,40 46,44 40,64 34,44 16,40 34,36" fill="none" stroke="${stroke}" stroke-width="1.3"/>
+            <circle cx="40" cy="40" r="3" fill="${dot}"/>
+            <circle cx="66" cy="16" r="2.5" fill="${dot}"/>
+            <circle cx="15" cy="63" r="2.2" fill="${dot}"/>
+          `;
+      }
+
+      return `<svg viewBox="0 0 80 80" class="w-full h-full" aria-hidden="true">${art}</svg>`;
+    }
+
+    function getDefaultItems() {
+      const today = getTodayISO();
+      return [
+        {
+          id: 'subj_1',
+          title: 'Eigenvalues & Eigenvectors',
+          tag: 'MATH 240',
+          note: 'det(A - λI) = 0; check geometric vs algebraic multiplicity.',
+          step: 1,
+          stage: 0,
+          learnedDate: addDaysISO(today, -1),
+          lastReviewedDate: addDaysISO(today, -1),
+          nextReviewDate: today,
+          reviewCount: 0,
+          createdAt: Date.now() - 400000
+        },
+        {
+          id: 'subj_2',
+          title: 'Dijkstra Shortest Path',
+          tag: 'CS 350',
+          note: 'Greedy min-heap relaxation; requires non-negative edge weights.',
+          step: 1,
+          stage: 0,
+          learnedDate: today,
+          lastReviewedDate: today,
+          nextReviewDate: addDaysISO(today, 1),
+          reviewCount: 0,
+          createdAt: Date.now() - 300000
+        },
+        {
+          id: 'subj_3',
+          title: 'Glycolysis & ATP Yield',
+          tag: 'BIO 105',
+          note: 'Net 2 ATP + 2 NADH per glucose molecule in cytosol.',
+          step: 2,
+          stage: 1,
+          learnedDate: addDaysISO(today, -4),
+          lastReviewedDate: addDaysISO(today, -3),
+          nextReviewDate: today,
+          reviewCount: 1,
+          createdAt: Date.now() - 200000
+        },
+        {
+          id: 'subj_4',
+          title: 'Bayes Theorem & Priors',
+          tag: 'STAT 201',
+          note: 'P(A|B) = P(B|A)P(A) / P(B).',
+          step: 3,
+          stage: 2,
+          learnedDate: addDaysISO(today, -9),
+          lastReviewedDate: addDaysISO(today, -5),
+          nextReviewDate: addDaysISO(today, 2),
+          reviewCount: 2,
+          createdAt: Date.now() - 100000
+        }
+      ];
+    }
+
+    function getDefaultSyllabus() {
+      return [
+        {
+          id: 'cls_math240',
+          name: 'MATH 240',
+          chapters: [
+            { id: 'ch_m1', title: 'Systems of Linear Equations' },
+            { id: 'ch_m2', title: 'Matrix Inverses & Determinants' },
+            { id: 'ch_m3', title: 'Eigenvalues & Eigenvectors' },
+            { id: 'ch_m4', title: 'Orthogonality & Least Squares' }
+          ]
+        },
+        {
+          id: 'cls_cs350',
+          name: 'CS 350',
+          chapters: [
+            { id: 'ch_c1', title: 'Asymptotic Complexity (Big-O)' },
+            { id: 'ch_c2', title: 'Divide & Conquer Recurrences' },
+            { id: 'ch_c3', title: 'Dijkstra Shortest Path' },
+            { id: 'ch_c4', title: 'Dynamic Programming Memoization' }
+          ]
+        },
+        {
+          id: 'cls_bio105',
+          name: 'BIO 105',
+          chapters: [
+            { id: 'ch_b1', title: 'Eukaryotic Cell Organelles' },
+            { id: 'ch_b2', title: 'Glycolysis & ATP Yield' },
+            { id: 'ch_b3', title: 'DNA Replication & Polymerase' }
+          ]
+        }
+      ];
+    }
+
+    // =========================================================================
+    // COURSE SYLLABUS & PREDETERMINED CHAPTERS HANDLERS
+    // =========================================================================
+    function toggleSyllabusDrawer() {
+      isSyllabusOpen = !isSyllabusOpen;
+      syncSyllabusVisibility();
+      persistCloudState();
+    }
+
+    function syncSyllabusVisibility() {
+      const sec = document.getElementById('syllabusSection');
+      const btn = document.getElementById('syllabusToggleBtn');
+      if (isSyllabusOpen) {
+        sec.classList.remove('hidden');
+        btn.style.background = isDarkTheme ? '#ffffff' : '#1d1d1d';
+        btn.style.color = isDarkTheme ? '#121212' : '#ffffff';
+      } else {
+        sec.classList.add('hidden');
+        btn.style.background = 'transparent';
+        btn.style.color = isDarkTheme ? '#ffffff' : '#1d1d1d';
+      }
+    }
+
+    function handleAddClass(e) {
+      e.preventDefault();
+      const input = document.getElementById('newClassInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      syllabus.unshift({
+        id: generateId('cls'),
+        name: name.toUpperCase(),
+        chapters: []
+      });
+
+      input.value = '';
+      saveSyllabus();
+      renderSyllabus();
+    }
+
+    function deleteClass(classId) {
+      syllabus = syllabus.filter(c => c.id !== classId);
+      saveSyllabus();
+      renderSyllabus();
+    }
+
+    function handleAddChapter(e, classId) {
+      e.preventDefault();
+      const input = e.target.querySelector('input');
+      const title = input.value.trim();
+      if (!title) return;
+
+      const cls = syllabus.find(c => c.id === classId);
+      if (!cls) return;
+
+      cls.chapters.push({
+        id: generateId('ch'),
+        title
+      });
+
+      input.value = '';
+      saveSyllabus();
+      renderSyllabus();
+    }
+
+    function deleteChapter(classId, chapterId) {
+      const cls = syllabus.find(c => c.id === classId);
+      if (!cls) return;
+      cls.chapters = cls.chapters.filter(ch => ch.id !== chapterId);
+      saveSyllabus();
+      renderSyllabus();
+    }
+
+    function findMatchingStackItem(chapterTitle, className) {
+      const normTitle = chapterTitle.trim().toLowerCase();
+      const normClass = className.trim().toLowerCase();
+      return items.find(item => {
+        const sameTitle = item.title.trim().toLowerCase() === normTitle;
+        const itemTag = (item.tag || '').trim().toLowerCase();
+        return sameTitle && (!normClass || !itemTag || itemTag === normClass);
+      });
+    }
+
+    function addChapterToStack1(classId, chapterId) {
+      const cls = syllabus.find(c => c.id === classId);
+      if (!cls) return;
+      const ch = cls.chapters.find(c => c.id === chapterId);
+      if (!ch) return;
+
+      const today = getTodayISO();
+      const newItem = {
+        id: generateId('subj'),
+        title: ch.title,
+        tag: cls.name,
+        note: '',
+        step: 1,
+        stage: 0,
+        learnedDate: today,
+        lastReviewedDate: today,
+        nextReviewDate: addDaysISO(today, 1),
+        reviewCount: 0,
+        createdAt: Date.now()
+      };
+
+      lastDroppedId = newItem.id;
+      items.push(newItem);
+      save();
+      render();
+    }
+
+    function renderSyllabus() {
+      const grid = document.getElementById('syllabusGrid');
+      const badge = document.getElementById('syllabusBadge');
+      const progressPill = document.getElementById('syllabusProgressPill');
+
+      let totalChapters = 0;
+      let stackedChapters = 0;
+
+      syllabus.forEach(cls => {
+        cls.chapters.forEach(ch => {
+          totalChapters++;
+          if (findMatchingStackItem(ch.title, cls.name)) {
+            stackedChapters++;
+          }
+        });
+      });
+
+      const unstackedCount = totalChapters - stackedChapters;
+      badge.textContent = unstackedCount;
+      progressPill.textContent = `${stackedChapters} / ${totalChapters} stacked`;
+
+      if (syllabus.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full border border-dashed border-current/25 p-8 text-center">
+            <p class="font-mono-tech text-xs opacity-65">No classes added yet. Enter a class name above to pre-load your chapters for the year.</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = syllabus.map(cls => {
+        const clsStackedCount = cls.chapters.filter(ch => findMatchingStackItem(ch.title, cls.name)).length;
+
+        const chaptersHtml = cls.chapters.length === 0
+          ? `<div class="text-[11px] font-mono-tech opacity-60 py-3 text-center border border-dashed border-current/20">No chapters listed yet</div>`
+          : cls.chapters.map((ch, idx) => {
+              const matched = findMatchingStackItem(ch.title, cls.name);
+              const thumbSvg = getSubjectInkSVG(ch.title, cls.name, isDarkTheme);
+              const statusAction = matched
+                ? `<span class="font-mono-tech text-[10px] px-2 py-1 border border-[var(--fuego-orange)] text-[var(--fuego-orange)] font-semibold shrink-0">✓ STEP ${matched.step}</span>`
+                : `<button 
+                    type="button" 
+                    onclick="addChapterToStack1('${cls.id}', '${ch.id}')" 
+                    class="btn-fuego-solid px-2.5 py-1 text-[10px] shrink-0"
+                  >+ ADD</button>`;
+
+              return `
+                <div class="syllabus-chapter-row group flex items-center justify-between gap-2.5 p-2 bg-[#fafafa] border border-black/10 hover:border-[#1d1d1d] transition-colors">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="syllabus-thumb w-8 h-8 shrink-0 bg-white border border-black/15 p-0.5">${thumbSvg}</div>
+                    <div class="min-w-0">
+                      <div class="font-mono-tech text-[10px] opacity-55">CH ${String(idx + 1).padStart(2, '0')}</div>
+                      <div class="text-xs font-medium truncate ${matched ? 'opacity-50 line-through' : ''}" title="${escapeHtml(ch.title)}">
+                        ${escapeHtml(ch.title)}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    ${statusAction}
+                    <button 
+                      type="button" 
+                      onclick="deleteChapter('${cls.id}', '${ch.id}')" 
+                      title="Remove chapter"
+                      class="opacity-0 group-hover:opacity-100 focus:opacity-100 w-6 h-6 text-xs opacity-60 hover:text-[var(--fuego-orange)] cursor-pointer transition-opacity"
+                    >×</button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+        return `
+          <div class="syllabus-card bg-white border border-[#1d1d1d] p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-current/15">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-[var(--fuego-orange)] shrink-0"></span>
+                  <h3 class="font-editorial text-xs font-extrabold text-[#1d1d1d] truncate">${escapeHtml(cls.name)}</h3>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono-tech text-[10px] opacity-65">${clsStackedCount}/${cls.chapters.length}</span>
+                  <button 
+                    type="button" 
+                    onclick="deleteClass('${cls.id}')" 
+                    title="Delete class"
+                    class="opacity-55 hover:text-[var(--fuego-orange)] text-xs px-1 cursor-pointer"
+                  >×</button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-0.5">
+                ${chaptersHtml}
+              </div>
+            </div>
+
+            <form onsubmit="handleAddChapter(event, '${cls.id}')" class="flex items-stretch gap-1.5 pt-2.5 border-t border-current/15">
+              <input 
+                type="text" 
+                required
+                placeholder="Add chapter..." 
+                class="fuego-input flex-1 px-2.5 py-1.5 text-xs"
+              />
+              <button 
+                type="submit" 
+                class="btn-fuego-outline px-2.5 py-1.5 text-[10px]"
+              >+ CH</button>
+            </form>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SPACED-REPETITION REVIEW & ADD/DELETE ACTIONS
+    // =========================================================================
+    function handleQuickAdd(e) {
+      e.preventDefault();
+      const titleInput = document.getElementById('subjectInput');
+      const tagInput = document.getElementById('tagInput');
+      const title = titleInput.value.trim();
+      const tag = tagInput.value.trim();
+      if (!title) return;
+
+      const today = getTodayISO();
+      const newItem = {
+        id: generateId('subj'),
+        title,
+        tag,
+        note: '',
+        step: 1,
+        stage: 0,
+        learnedDate: today,
+        lastReviewedDate: today,
+        nextReviewDate: addDaysISO(today, 1),
+        reviewCount: 0,
+        createdAt: Date.now()
+      };
+
+      lastDroppedId = newItem.id;
+      items.push(newItem);
+      save();
+      render();
+
+      titleInput.value = '';
+      tagInput.value = '';
+      titleInput.focus();
+    }
+
+    function reviewChapter(id, outcome, e) {
+      if (e) e.stopPropagation();
+      const idx = items.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const current = normalizeItemSchedule(items[idx]);
+      const today = getTodayISO();
+      const nextStep = outcome === 'solid'
+        ? current.step + 1
+        : Math.max(1, current.step - 1);
+
+      const gap = getGapForStep(nextStep);
+      const updated = {
+        ...current,
+        step: nextStep,
+        stage: stageFromStep(nextStep),
+        lastReviewedDate: today,
+        nextReviewDate: addDaysISO(today, gap),
+        reviewCount: (current.reviewCount || 0) + 1
+      };
+
+      items.splice(idx, 1);
+      lastDroppedId = id;
+      items.push(updated);
+      save();
+      render();
+    }
+
+    function moveItemToStage(id, targetStage) {
+      const idx = items.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const current = normalizeItemSchedule(items[idx]);
+      const clampedStage = Math.max(0, Math.min(3, targetStage));
+      const targetStep = clampedStage === 0 ? 1 : clampedStage === 1 ? 2 : clampedStage === 2 ? 3 : Math.max(4, current.step);
+      const today = getTodayISO();
+      const updated = {
+        ...current,
+        step: targetStep,
+        stage: clampedStage,
+        lastReviewedDate: today,
+        nextReviewDate: addDaysISO(today, getGapForStep(targetStep))
+      };
+
+      items.splice(idx, 1);
+      lastDroppedId = id;
+      items.push(updated);
+      save();
+      render();
+    }
+
+    function deleteItem(id, e) {
+      if (e) e.stopPropagation();
+      items = items.filter(item => item.id !== id);
+      save();
+      render();
+    }
+
+    function resetSampleData() {
+      items = getDefaultItems();
+      syllabus = getDefaultSyllabus();
+      lastDroppedId = null;
+      save();
+      saveSyllabus();
+      render();
+    }
+
+    function clearAllStacks() {
+      items = [];
+      lastDroppedId = null;
+      save();
+      render();
+    }
+
+    // =========================================================================
+    // DRAG & DROP HANDLERS
+    // =========================================================================
+    function handleDragStart(e, id) {
+      draggedItemId = id;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', id);
+      setTimeout(() => {
+        const el = document.getElementById('block-' + id);
+        if (el) el.classList.add('dragging');
+      }, 0);
+    }
+
+    function handleDragEnd() {
+      draggedItemId = null;
+      document.querySelectorAll('.ink-slab').forEach(el => el.classList.remove('dragging'));
+      document.querySelectorAll('.ink-stack-box').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, targetStage) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain') || draggedItemId;
+      if (id) {
+        moveItemToStage(id, targetStage);
+      }
+    }
+
+    // =========================================================================
+    // EDIT / SPACED-REPETITION INSPECTOR MODAL
+    // =========================================================================
+    function openEditModal(id) {
+      const raw = items.find(i => i.id === id);
+      if (!raw) return;
+      const item = normalizeItemSchedule(raw);
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editTitleInput').value = item.title;
+      document.getElementById('editTagInput').value = item.tag || '';
+      document.getElementById('editNoteInput').value = item.note || '';
+
+      const dueInfo = getDueBadgeInfo(item);
+      document.getElementById('modalScheduleMeta').innerHTML = `
+        <div><strong>LADDER:</strong> STEP ${item.step} (+${getGapForStep(item.step)}D GAP)</div>
+        <div><strong>LEARNED (DAY 0):</strong> ${item.learnedDate}</div>
+        <div><strong>LAST REVIEW:</strong> ${item.lastReviewedDate} (${item.reviewCount}x)</div>
+        <div class="mt-1"><span class="px-1.5 py-0.5 border ${dueInfo.css}">${dueInfo.label}</span></div>
+      `;
+
+      updateModalIllustrationPreview();
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('editTitleInput').focus();
+    }
+
+    function updateModalIllustrationPreview() {
+      const title = document.getElementById('editTitleInput').value || 'Subject';
+      const tag = document.getElementById('editTagInput').value || '';
+      document.getElementById('modalArtworkPreview').innerHTML = getSubjectInkSVG(title, tag, isDarkTheme);
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function reviewFromModal(outcome) {
+      const id = document.getElementById('editItemId').value;
+      if (!id) return;
+      reviewChapter(id, outcome);
+      openEditModal(id);
+    }
+
+    function saveEditModal(e) {
+      e.preventDefault();
+      const id = document.getElementById('editItemId').value;
+      const title = document.getElementById('editTitleInput').value.trim();
+      const tag = document.getElementById('editTagInput').value.trim();
+      const note = document.getElementById('editNoteInput').value.trim();
+      if (!title) return;
+
+      items = items.map(item => item.id === id ? { ...item, title, tag, note } : item);
+      save();
+      render();
+      closeEditModal();
+    }
+
+    function deleteFromModal() {
+      const id = document.getElementById('editItemId').value;
+      deleteItem(id);
+      closeEditModal();
+    }
+
+    // =========================================================================
+    // RENDERING PILES & ILLUSTRATIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function render() {
+      renderSyllabus();
+
+      for (let stage = 0; stage < 4; stage++) {
+        const container = document.getElementById(`stack-box-${stage}`);
+        const countEl = document.getElementById(`count-${stage}`);
+        const stageItems = items.filter(item => item.stage === stage);
+        const isDarkBand = isDarkTheme || (stage === 1 || stage === 3);
+
+        countEl.textContent = `${stageItems.length} SUBJECT${stageItems.length === 1 ? '' : 'S'}`;
+
+        if (stageItems.length === 0) {
+          container.innerHTML = `
+            <div class="w-full py-12 text-center border border-dashed border-current/25">
+              <div class="font-editorial text-[11px] font-bold opacity-60">EMPTY CONTAINER</div>
+              <div class="font-mono-tech text-[11px] opacity-45 mt-1">Drop subjects onto the open top to build this pile</div>
+            </div>
+          `;
+          continue;
+        }
+
+        container.innerHTML = stageItems.map((rawItem, idx) => {
+          const item = normalizeItemSchedule(rawItem);
+          const isTopOfPile = idx === stageItems.length - 1;
+          const dropClass = item.id === lastDroppedId ? 'block-drop-in' : '';
+          const svgIllustration = getSubjectInkSVG(item.title, item.tag, isDarkBand);
+          const dueInfo = getDueBadgeInfo(item);
+          const gapDays = getGapForStep(item.step);
+
+          const tagBadge = item.tag
+            ? `<span class="font-mono-tech text-[10px] px-2 py-0.5 border border-current/25 uppercase tracking-wider shrink-0">${escapeHtml(item.tag)}</span>`
+            : '';
+
+          const stepBadge = `<span class="font-mono-tech text-[10px] px-2 py-0.5 border border-current/25 uppercase tracking-wider shrink-0">STEP ${item.step} (+${gapDays}D)</span>`;
+          const dueBadge = `<span class="font-mono-tech text-[10px] px-2 py-0.5 border ${dueInfo.css} uppercase tracking-wider shrink-0">${dueInfo.label}</span>`;
+
+          const topDot = isTopOfPile
+            ? `<span class="w-2 h-2 rounded-full bg-[var(--fuego-orange)] shrink-0" title="Top of stack"></span>`
+            : '';
+
+          return `
+            <div 
+              id="block-${item.id}"
+              draggable="true"
+              ondragstart="handleDragStart(event, '${item.id}')"
+              ondragend="handleDragEnd()"
+              onclick="openEditModal('${item.id}')"
+              class="ink-slab ${dueInfo.isDue ? 'is-due' : ''} ${dropClass} p-3 sm:p-3.5 cursor-pointer select-none flex items-center justify-between gap-3.5"
+            >
+              <!-- Left: Custom Ink Engraving + Subject Info -->
+              <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 border border-current/15 p-1 flex items-center justify-center">
+                  ${svgIllustration}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    ${topDot}
+                    <span class="text-xs sm:text-sm font-semibold leading-snug break-words">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                    ${tagBadge}
+                    ${stepBadge}
+                    ${dueBadge}
+                  </div>
+                  ${item.note ? `<p class="font-mono-tech text-[11px] opacity-65 mt-1.5 line-clamp-1">${escapeHtml(item.note)}</p>` : ''}
+                </div>
+              </div>
+
+              <!-- Right: Solid / Shaky Review & Delete Controls -->
+              <div class="slab-controls flex items-center gap-1.5 shrink-0">
+                <button 
+                  type="button" 
+                  onclick="reviewChapter('${item.id}', 'shaky', event)" 
+                  title="Shaky: drop back one step (min Step 1)"
+                  class="px-2 py-1 border border-current/30 hover:border-[var(--fuego-orange)] hover:bg-[var(--fuego-orange)] hover:text-white font-editorial text-[9px] font-bold cursor-pointer"
+                >SHAKY</button>
+                <button 
+                  type="button" 
+                  onclick="reviewChapter('${item.id}', 'solid', event)" 
+                  title="Solid: advance up one step"
+                  class="px-2.5 py-1 border border-[var(--fuego-orange)] bg-[var(--fuego-orange)] text-white hover:opacity-90 font-editorial text-[9px] font-bold cursor-pointer"
+                >SOLID ↑</button>
+                <button 
+                  type="button" 
+                  onclick="deleteItem('${item.id}', event)" 
+                  title="Remove subject"
+                  class="w-7 h-7 border border-current/25 hover:border-[var(--fuego-orange)] hover:bg-[var(--fuego-orange)] hover:text-white text-xs font-mono-tech flex items-center justify-center cursor-pointer"
+                >×</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      lastDroppedId = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeEditModal();
+      }
+    });
+
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editModal') {
+        closeEditModal();
+      }
+    });
+
+    // Expose handlers to global window scope for inline HTML event attributes
+    Object.assign(window, {
+      toggleDarkTheme,
+      toggleSyllabusDrawer,
+      exportBackupFile,
+      triggerImportBackup,
+      handleImportBackup,
+      resetSampleData,
+      clearAllStacks,
+      handleQuickAdd,
+      handleAddClass,
+      deleteClass,
+      handleAddChapter,
+      deleteChapter,
+      addChapterToStack1,
+      handleDragStart,
+      handleDragEnd,
+      handleDragOver,
+      handleDragLeave,
+      handleDrop,
+      openEditModal,
+      closeEditModal,
+      saveEditModal,
+      deleteFromModal,
+      reviewFromModal,
+      updateModalIllustrationPreview,
+      reviewChapter,
+      deleteItem
+    });
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>

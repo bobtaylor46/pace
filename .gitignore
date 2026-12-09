@@ -1,0 +1,15 @@
+# OS and sync clutter
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+~$*
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor and local-only settings
+.vscode/
+.idea/
+.claude/settings.local.json

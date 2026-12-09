@@ -1,0 +1,453 @@
+/* PACE // HUB: reads each lab's saved data (read-only).
+ * Home = hero (photo, title, SYSTEM STATUS heartbeat) + one image tile per category.
+ * Clicking a tile opens that category (its labs, with their stats). The URL hash (#mind …) keeps it open on reload/back. */
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const DAY = 86400000;
+  const dayKey = (t) => new Date(t).toDateString();
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function read(lab) {
+    let data = null;
+    try { data = JSON.parse(localStorage.getItem(lab.key) || 'null'); } catch (e) { data = null; }
+    let sum;
+    try { sum = lab.summarize(data || {}); } catch (e) { sum = { stats: [], last: null, days: [] }; }
+    return Object.assign({ lab, hasData: data != null }, sum);
+  }
+
+  function ago(t) {
+    if (!t) return 'NO ACTIVITY YET';
+    const d = Math.floor((Date.now() - t) / DAY);
+    return d <= 0 ? 'ACTIVE TODAY' : d === 1 ? 'LAST: YESTERDAY' : `LAST: ${d}D AGO`;
+  }
+
+  // The last 7 calendar days, oldest first, ending today.
+  function last7() {
+    const out = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); out.push(d); }
+    return out;
+  }
+  const daySet = (r) => new Set((r.days || []).concat(r.last ? [r.last] : []).map(dayKey));
+
+  function streak(allDays) {
+    const days = new Set(allDays.map(dayKey));
+    const d = new Date();
+    if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  /* ── Data ── */
+  function model() {
+    const cats = (window.PACE_CATEGORIES || []).slice();
+    const all = window.PACE_LABS || [];
+    // Labs with an unknown or missing category land in OTHER, so nothing ever disappears.
+    if (all.some((l) => !cats.some((c) => c.id === l.category))) cats.push({ id: '_other', name: 'OTHER', sub: 'NO CATEGORY SET IN shared/labs.js' });
+    const catOf = (l) => (cats.some((c) => c.id === l.category) ? l.category : '_other');
+    const accentOf = (l) => l.accent || (cats.find((c) => c.id === catOf(l)) || {}).accent || '#a1a1aa';
+    const labs = cats.flatMap((c) => all.filter((l) => catOf(l) === c.id)); // display order: by category
+    const rows = labs.map(read);
+    const isToday = (r) => r.last && dayKey(r.last) === dayKey(Date.now());
+    const isWeek = (r) => r.last && Date.now() - r.last < 7 * DAY;
+    const lastOverall = rows.filter((r) => r.last).sort((a, b) => b.last - a.last)[0];
+    return {
+      cats, catOf, accentOf, labs, rows, lastOverall,
+      today: rows.filter(isToday).length,
+      week: rows.filter(isWeek).length,
+      streak: streak(rows.flatMap((r) => r.days || [])),
+      inCat: (id) => rows.map((r, i) => [r, i]).filter(([r]) => catOf(r.lab) === id),
+      isWeek
+    };
+  }
+
+  /* ── SYSTEM STATUS: overall progress ring that beats like a heart ──
+   * Total = sum of every lab's 0–100 score; the ring is that share of the maximum.
+   * Heart rate: 60 BPM at rest, +8 for every lab used today (max 120). */
+  const bpmFor = (today) => Math.min(120, 60 + today * 8);
+  const RKEY = 'pace.hub.rate'; // 'auto' or a fixed BPM (40–140)
+  const rateSetting = () => { try { return localStorage.getItem(RKEY) || 'auto'; } catch (e) { return 'auto'; } };
+  let autoBpm = 60;
+  const currentBpm = () => { const r = rateSetting(); return r === 'auto' ? autoBpm : Math.max(40, Math.min(140, Number(r) || 60)); };
+
+  function statusPanel(m) {
+    const { rows } = m;
+    autoBpm = bpmFor(m.today);
+    const max = rows.length * 100;
+    const total = rows.reduce((a, r) => a + (Number.isFinite(r.score) ? r.score : 0), 0);
+    const pct = max ? (total / max) * 100 : 0;
+    const R = 78, C = 2 * Math.PI * R;
+    const len = pct > 0 ? Math.max(6, (pct / 100) * C) : 0; // always show at least a tick once there is any progress
+    const chip = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" /><rect x="9.5" y="9.5" width="5" height="5" />
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /></svg>`;
+    const stat = (k, v) => `<div class="st-cell"><span>${k}</span><strong>${v}</strong></div>`;
+    const on = sound.enabled();
+    return `<div class="hero-index-card status-card">
+      <div class="status-head">
+        <div class="chip-icon">${chip}</div>
+        <div class="status-name"><div class="status-title">SYSTEM STATUS</div>
+          <div class="status-sync tabular">SYNC: ${m.today ? '<b class="on">ACTIVE</b>' : '<b>STANDBY</b>'}${m.lastOverall ? ` · LAST: ${esc(m.lastOverall.lab.name)}` : ''}</div></div>
+        <button class="sound-btn ${on ? 'on' : ''}" type="button" title="${on ? 'Mute background sound' : 'Turn background sound on'}" aria-pressed="${on}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" />${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />' : '<path d="M17 9l5 6M22 9l-5 6" />'}</svg>
+        </button>
+      </div>
+      <div class="status-ring">
+        <svg viewBox="0 0 220 220" aria-hidden="true">
+          <circle cx="110" cy="110" r="104" class="sr-dash" />
+          <circle cx="110" cy="110" r="${R}" class="sr-ripple" />
+          <circle cx="110" cy="110" r="${R}" class="sr-ripple sr-ripple-2" />
+          <g class="sr-heart">
+            <circle cx="110" cy="110" r="${R}" class="sr-track" />
+            <circle cx="110" cy="110" r="${R}" class="sr-arc" transform="rotate(-90 110 110)"
+              style="stroke-dasharray:${C.toFixed(1)};--c:${C.toFixed(1)};--off:${(C - len).toFixed(1)}" />
+            <circle cx="110" cy="110" r="60" class="sr-core" />
+            <polyline class="sr-ecg" points="84,150 96,150 99,147 102,150 105,150 108,138 112,160 115,146 118,150 124,150 127,148 130,150 136,150" />
+          </g>
+        </svg>
+        <div class="sr-center"><strong class="tabular">${pct.toFixed(1)}%</strong><span>PROGRESS</span></div>
+      </div>
+      <div class="st-row tabular">${stat('PULSE', `<span class="bpm">${currentBpm()}</span> BPM`)}${stat('STREAK', `${m.streak}D`)}${stat('THIS WEEK', `${m.week}/${rows.length}`)}</div>
+      <div class="status-total tabular"><span>TOTAL_SCORE</span><strong><span data-count="${total}">${total}</span> / ${max}</strong></div>
+      <div class="status-bar"><i style="width:${pct}%"></i></div>
+      <div class="status-controls tabular">
+        <label class="sc-row"><span>SOUND</span>
+          <select class="sound-pick" aria-label="Background sound">${sound.VOICES.map(([id, name]) => `<option value="${id}" ${id === sound.voice() ? 'selected' : ''}>${name}</option>`).join('')}</select>
+        </label>
+        <label class="sc-row"><span>VOLUME</span>
+          <input class="sc-range vol-range" type="range" min="0" max="100" step="5" value="${sound.volume()}" aria-label="Background sound volume" />
+          <b class="vol-val">${sound.volume()}%</b>
+        </label>
+        <div class="sc-row"><span>RATE</span>
+          <input class="sc-range rate-range" type="range" min="40" max="140" step="2" value="${currentBpm()}" aria-label="Pulse rate in beats per minute" />
+          <button class="rate-auto ${rateSetting() === 'auto' ? 'on' : ''}" type="button" title="AUTO: 60 BPM at rest, +8 for each lab used today">AUTO</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* Background sound lives in shared/pace-ambient.js (it also plays inside the labs); these are its controls. */
+  const sound = window.paceAmbient || { VOICES: [], enabled: () => false, voice: () => '', volume: () => 0, unlock() {}, toggle() {}, setVoice() {}, setVolume() {} };
+
+  // One beat: retrigger the CSS pulse (visual only), then schedule the next one at the current BPM.
+  let beatTimer = null;
+  function heartbeat() {
+    clearTimeout(beatTimer);
+    const ring = $('.status-ring');
+    if (ring && !reduced()) {
+      ring.classList.remove('beat');
+      void ring.offsetWidth;
+      ring.classList.add('beat');
+    }
+    beatTimer = setTimeout(heartbeat, 60000 / currentBpm());
+  }
+
+  /* ── Performance matrix: one axis per category.
+   * PROGRESS (solid) = mean of the category's lab scores (each lab's summarize().score, 0–100).
+   * CONSISTENCY (dashed) = share of the last 14 days with activity in any of the category's labs. ── */
+  function matrix(m) {
+    const cats = m.cats.filter((c) => c.id !== '_other');
+    const cut = Date.now() - 14 * DAY;
+    const axes = cats.map((c, i) => {
+      const rs = m.inCat(c.id).map(([r]) => r);
+      const sc = rs.map((r) => r.score).filter((v) => Number.isFinite(v));
+      const days = new Set(rs.flatMap((r) => r.days || []).filter((t) => t >= cut).map(dayKey));
+      return {
+        n: pad2(i + 1), name: c.name, accent: c.accent || '#a1a1aa', labs: rs.length,
+        score: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null,
+        cons: rs.length ? Math.round((days.size / 14) * 100) : null
+      };
+    });
+    const w = 420, h = 340, cx = w / 2, cy = h / 2, R = 120, n = axes.length;
+    const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    const pt = (i, v) => { const r = (Math.max(0, Math.min(100, v)) / 100) * R; return [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r]; };
+    const poly = (key) => axes.map((a, i) => pt(i, a[key] || 0).map((x) => x.toFixed(1)).join(',')).join(' ');
+    const anyData = axes.some((a) => a.score != null && a.score > 0) || axes.some((a) => a.cons > 0);
+
+    const rings = [25, 50, 75, 100].map((v) => {
+      const r = (v / 100) * R;
+      return `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" class="pm-ring ${v === 100 ? 'outer' : ''}" />
+        <text x="${cx + 3}" y="${(cy - r + 10).toFixed(1)}" class="pm-tick">${v}</text>`;
+    }).join('');
+    const spokes = axes.map((a, i) => {
+      const [x2, y2] = pt(i, 100);
+      const cos = Math.cos(ang(i));
+      const lx = cx + cos * (R + 18), ly = cy + Math.sin(ang(i)) * (R + 16);
+      const anchor = Math.abs(cos) < 0.22 ? 'middle' : cos > 0 ? 'start' : 'end';
+      return `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="pm-spoke" />
+        <text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" class="pm-label" style="fill:${a.accent}">${esc(a.name)}</text>`;
+    }).join('');
+    const marks = axes.map((a, i) => {
+      const on = a.score != null;
+      const [x, y] = pt(i, on ? a.score : 0);
+      const tip = !a.labs ? `${a.name}: NO LABS YET` : on ? `${a.name}: ${a.score} PROGRESS · ${a.cons}% OF LAST 14 DAYS ACTIVE` : `${a.name}: NO DATA YET`;
+      return `<rect x="${(x - 3.5).toFixed(1)}" y="${(y - 3.5).toFixed(1)}" width="7" height="7" class="pm-mark ${on ? 'on' : ''}" style="${on ? `fill:${a.accent}` : `stroke:${a.accent}`}"><title>${esc(tip)}</title></rect>`;
+    }).join('');
+
+    const cal = axes.filter((a) => a.score != null).sort((a, b) => b.score - a.score);
+    const withLabs = axes.filter((a) => a.cons != null);
+    const mean = (arr) => (arr.length ? Math.round(arr.reduce((x, y) => x + y, 0) / arr.length) : null);
+    const stat = (k, v) => `<div class="hm-stat"><span>${k}</span><strong>${esc(v)}</strong></div>`;
+    const rowsHtml = axes.map((a) => `<div class="pm-row" style="--accent:${a.accent}">
+        <div class="pm-row-head"><span class="pm-name">${a.n} ${esc(a.name)}</span><strong class="tabular">${a.score != null ? a.score : '—'}</strong></div>
+        <div class="pm-bar" title="PROGRESS"><i style="width:${a.score || 0}%"></i></div>
+        <div class="pm-bar cons" title="ACTIVE DAYS / 14"><i style="width:${a.cons || 0}%"></i></div>
+        <div class="pm-row-foot tabular"><span>${a.labs} ${a.labs === 1 ? 'LAB' : 'LABS'}</span><span>${a.cons != null ? `${a.cons}% ACTIVE · 14D` : '—'}</span></div>
+      </div>`).join('');
+
+    return `<section class="pm-panel">
+      <div class="cat-head"><h2>PERFORMANCE MATRIX</h2><span class="tabular">${n}-AXIS PROFILE · ONE AXIS PER CATEGORY · PROGRESS VS CONSISTENCY</span></div>
+      <div class="pm-wrap">
+        <div class="pm-chart ${anyData ? '' : 'is-ghost'}">
+          <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${n}-axis performance matrix across PACE categories">
+            <circle cx="${cx}" cy="${cy}" r="${R}" class="pm-bg" />
+            ${rings}${spokes}
+            ${anyData ? `<polygon points="${poly('cons')}" class="pm-cons" /><polygon points="${poly('score')}" class="pm-score" />`
+              : `<polygon points="${axes.map((a, i) => pt(i, 55 + 25 * Math.sin(i * 2.1)).map((x) => x.toFixed(1)).join(',')).join(' ')}" class="pm-ghost" />`}
+            ${marks}
+          </svg>
+          <div class="pm-legend tabular"><span><i class="lg-solid"></i>PROGRESS</span><span><i class="lg-dash"></i>ACTIVE DAYS / 14</span></div>
+          ${anyData ? '' : '<div class="hm-empty tabular">PREVIEW SHAPE · YOUR PROFILE DRAWS HERE AFTER THE FIRST SESSION</div>'}
+        </div>
+        <div class="pm-side">
+          <div class="pm-rows">${rowsHtml}</div>
+          <div class="hm-stats pm-stats tabular">
+            ${stat('PEAK AXIS', cal.length ? `${cal[0].name} · ${cal[0].score}` : '—')}
+            ${stat('LOWEST AXIS', cal.length > 1 ? `${cal[cal.length - 1].name} · ${cal[cal.length - 1].score}` : '—')}
+            ${stat('MEAN PROGRESS', cal.length ? mean(cal.map((a) => a.score)) : '—')}
+            ${stat('MEAN ACTIVE DAYS', withLabs.length ? `${mean(withLabs.map((a) => a.cons))}%` : '—')}
+            ${stat('SPREAD (Δ)', cal.length > 1 ? `${cal[0].score - cal[cal.length - 1].score} PTS` : '—')}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  /* ── Overall heatmap: the last 53 weeks, one cell per day, shaded by how many labs were used that day ── */
+  function heatmap(m) {
+    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r) }));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = new Date(today); start.setDate(start.getDate() - 52 * 7 - today.getDay()); // a Sunday, 53 columns back
+    const days = [];
+    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      const k = d.toDateString();
+      const labs = sets.filter((x) => x.set.has(k)).map((x) => x.name);
+      days.push({ d: new Date(d), labs });
+    }
+    const lvl = (n) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
+    const cells = days.map(({ d, labs }) => `<i class="hm-cell l${lvl(labs.length)} ${d.getTime() === today.getTime() ? 'is-today' : ''}"
+      title="${d.toDateString().toUpperCase()} · ${labs.length ? `${labs.length} ${labs.length === 1 ? 'LAB' : 'LABS'}: ${esc(labs.join(', '))}` : 'NO ACTIVITY'}"></i>`).join('');
+    // Month labels above the first column that starts in that month
+    const cols = Math.ceil(days.length / 7);
+    let months = '', lastM = -1;
+    for (let c = 0; c < cols; c++) {
+      const d = days[c * 7].d;
+      if (d.getMonth() !== lastM && d.getDate() <= 7) { months += `<span style="grid-column:${c + 1}">${MON[d.getMonth()]}</span>`; lastM = d.getMonth(); }
+    }
+    // Stats
+    const active = days.filter((x) => x.labs.length);
+    let best = 0, run = 0;
+    days.forEach((x) => { run = x.labs.length ? run + 1 : 0; best = Math.max(best, run); });
+    const top = active.slice().sort((a, b) => b.labs.length - a.labs.length)[0];
+    const sessions = active.reduce((a, x) => a + x.labs.length, 0);
+    const stat = (k, v) => `<div class="hm-stat"><span>${k}</span><strong>${v}</strong></div>`;
+    return `<section class="hm-panel ${active.length ? '' : 'is-empty'}">
+      <div class="cat-head"><h2>ACTIVITY // 12 MONTHS</h2><span class="tabular">EACH SQUARE = ONE DAY · STRONGER COLOR = MORE LABS USED</span></div>
+      <div class="hm-wrap">
+        <div class="hm-days tabular"><span></span><span>MON</span><span></span><span>WED</span><span></span><span>FRI</span><span></span></div>
+        <div class="hm-main">
+          <div class="hm-months tabular" style="grid-template-columns:repeat(${cols},1fr)">${months}</div>
+          <div class="hm-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
+        </div>
+      </div>
+      <div class="hm-foot tabular">
+        <div class="hm-stats">${stat('ACTIVE DAYS', `${active.length}/${days.length}`)}${stat('LAB SESSIONS', sessions)}${stat('LONGEST STREAK', `${best}D`)}${stat('CURRENT STREAK', `${m.streak}D`)}${stat('BUSIEST DAY', top ? `${top.d.toDateString().slice(4).toUpperCase()} · ${top.labs.length}` : '—')}</div>
+        <div class="hm-legend"><span>LESS</span><i class="hm-cell l0"></i><i class="hm-cell l1"></i><i class="hm-cell l2"></i><i class="hm-cell l3"></i><i class="hm-cell l4"></i><span>MORE</span></div>
+      </div>
+      ${active.length ? '' : '<div class="hm-empty tabular">NO ACTIVITY YET · FINISH A SESSION IN ANY LAB TO LIGHT UP TODAY</div>'}
+    </section>`;
+  }
+
+  /* ── Category tiles ── */
+  const catImg = (id) => `shared/img/cat-${id}.jpg`;
+
+  function tile(m, c, i) {
+    const inCat = m.inCat(c.id);
+    const active = inCat.filter(([r]) => m.isWeek(r)).length;
+    return `<button class="cat-tile" type="button" data-cat="${esc(c.id)}" style="--accent:${c.accent || '#a1a1aa'};--ti:${i}">
+      <span class="cat-img" style="background-image:url('${catImg(c.id)}')"></span>
+      <span class="cat-shade"></span>
+      <span class="cat-top tabular"><span>${pad2(i + 1)}</span><span>${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}${active ? ` · <b>${active} ACTIVE</b>` : ''}</span></span>
+      <span class="cat-info">
+        <span class="cat-name">${esc(c.name)}</span>
+        <span class="cat-sub tabular">${esc(c.sub)}</span>
+        <span class="cat-open tabular">OPEN →</span>
+      </span>
+    </button>`;
+  }
+
+  function labCard(m, r, i) {
+    const fresh = r.last && Date.now() - r.last < 7 * DAY;
+    const set = daySet(r);
+    const strip = last7().map((d, k) => `<i class="ws-cell ${set.has(d.toDateString()) ? 'on' : ''} ${k === 6 ? 'is-today' : ''}"></i>`).join('');
+    return `<article class="module-card lab-card ${fresh ? 'current' : ''} ${r.hasData ? '' : 'is-new'}" style="--accent:${m.accentOf(r.lab)}">
+      <div class="module-top"><span class="module-tag">${pad2(i + 1)} // ${esc(r.lab.sub)}</span>
+        <span class="module-best tabular">${r.last && dayKey(r.last) === dayKey(Date.now()) ? '<span class="status-active">ACTIVE</span>' : r.hasData ? 'SAVED' : 'NEW'}</span></div>
+      <h3>${esc(r.lab.name)}</h3>
+      <p>${esc(r.lab.goal)}</p>
+      <div class="meta-list tabular">
+        ${(r.stats || []).map(([k, v]) => `<div class="meta-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
+      </div>
+      <div class="lab-foot"><div class="week-strip" title="LAST 7 DAYS">${strip}</div><div class="lab-last tabular">${r.hasData ? ago(r.last) : 'NOT STARTED'}</div></div>
+      <a class="btn btn-secondary btn-full" href="labs/${r.lab.id}/index.html">${r.hasData ? 'ENTER' : 'START'} ${esc(r.lab.name)} →</a>
+    </article>`;
+  }
+
+  /* ── Opened category ── */
+  function openCat() { return decodeURIComponent(location.hash.slice(1)); }
+
+  function renderCat(m) {
+    const view = $('#cat-view');
+    const id = openCat();
+    const c = m.cats.find((x) => x.id === id);
+    if (!c) { view.classList.remove('open'); view.setAttribute('aria-hidden', 'true'); document.body.classList.remove('cat-lock'); return; }
+    const inCat = m.inCat(c.id);
+    view.style.setProperty('--accent', c.accent || '#a1a1aa');
+    view.innerHTML = `<div class="cv-backdrop" data-close></div>
+      <section class="cv-panel" role="dialog" aria-modal="true" aria-label="${esc(c.name)}">
+        <header class="cv-head">
+          <span class="cv-img" style="background-image:url('${catImg(c.id)}')"></span>
+          <span class="cv-shade"></span>
+          <button class="cv-close" type="button" data-close aria-label="Close">ESC ✕</button>
+          <div class="cv-title">
+            <span class="cv-kicker tabular">${pad2(m.cats.indexOf(c) + 1)} // CATEGORY · ${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}</span>
+            <h2>${esc(c.name)}</h2>
+            <p class="tabular">${esc(c.sub)}</p>
+          </div>
+        </header>
+        <div class="cv-body">${inCat.length ? inCat.map(([r, i]) => labCard(m, r, i)).join('') : '<div class="cv-empty tabular">NO LABS HERE YET · ADD ONE IN shared/labs.js</div>'}</div>
+      </section>`;
+    view.classList.add('open');
+    view.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('cat-lock');
+  }
+
+  /* ── Page ── */
+  function render() {
+    const m = model();
+
+    $('#topbar-nav').innerHTML = `<button class="nav-pill active">HUB</button>` +
+      m.cats.map((c) => {
+        const ls = m.labs.filter((l) => m.catOf(l) === c.id);
+        if (!ls.length) return '';
+        return `<span class="nav-group" style="--accent:${c.accent || '#a1a1aa'}">${esc(c.name)}</span>` +
+          ls.map((l) => `<a class="nav-pill" style="--accent:${m.accentOf(l)}" href="labs/${l.id}/index.html"><i class="nav-dot"></i>${esc(l.name)}</a>`).join('');
+      }).join('');
+
+    // Theme picker, at the right end of the top bar (themes live in shared/pace-theme.js)
+    const themes = window.PACE_THEMES || [];
+    const cur = themes.find((t) => t.id === window.PACE_THEME) || themes[0];
+    let tp = $('.theme-pick');
+    if (!tp && cur) { tp = document.createElement('div'); tp.className = 'theme-pick'; $('.topbar').appendChild(tp); }
+    if (tp && cur) {
+      const sw = (t) => `<i class="theme-sw" style="--a:${t.swatch[0]};--b:${t.swatch[1]}"></i>`;
+      tp.innerHTML = `<button class="theme-btn" type="button" aria-haspopup="true" title="Theme">${sw(cur)}THEME: ${esc(cur.name)}</button>
+        <div class="theme-menu" role="menu">${themes.map((t) => `<button class="theme-opt ${t.id === cur.id ? 'on' : ''}" type="button" role="menuitem" data-theme="${t.id}">${sw(t)}${esc(t.name)}</button>`).join('')}</div>`;
+    }
+
+    const tiles = m.cats.filter((c) => c.id !== '_other' || m.inCat(c.id).length);
+    $('#hub').innerHTML = `
+      <div class="hero-card">
+        <div class="hero-photo" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <div class="hero-copy-inner">
+            <div class="eyebrow">00 // LEVEL-UP HUB · ${m.labs.length} LABS</div>
+            <h1>PACE<span class="h1-dot">.</span></h1>
+            <p class="hero-desc tabular">ONE LAB PER GOAL. PICK A CATEGORY BELOW, OR PICK UP WHERE YOU LEFT OFF.</p>
+            <div class="hero-cta-row">
+              ${m.lastOverall ? `<a class="btn btn-primary btn-lg" href="labs/${m.lastOverall.lab.id}/index.html">RESUME // ${esc(m.lastOverall.lab.name)}</a>` : `<a class="btn btn-primary btn-lg" href="labs/${m.labs[0] ? m.labs[0].id : ''}/index.html">START</a>`}
+            </div>
+          </div>
+        </div>
+        ${statusPanel(m)}
+      </div>
+
+      <div class="cat-head"><h2>CATEGORIES</h2><span class="tabular">${tiles.length} AREAS · ${m.labs.length} LABS</span></div>
+      <div class="cat-grid">${tiles.map((c, i) => tile(m, c, i)).join('')}</div>
+
+      ${matrix(m)}
+
+      ${heatmap(m)}`;
+
+    renderCat(m);
+  }
+
+  // Count numbers up from 0 (first paint only).
+  function countUp() {
+    if (reduced()) return;
+    document.querySelectorAll('#hub [data-count]').forEach((el) => {
+      const to = Number(el.dataset.count), t0 = performance.now(), dur = 900;
+      if (!to) return;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      el.textContent = '0'; requestAnimationFrame(step);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    // Category tile → open it
+    const t = e.target.closest('.cat-tile');
+    if (t) { location.hash = t.dataset.cat; return; }
+    // Close the opened category
+    if (e.target.closest('[data-close]')) { closeCat(); return; }
+    // Theme picker: open/close the menu, or switch theme
+    const opt = e.target.closest('.theme-opt');
+    if (opt) { window.paceSetTheme && window.paceSetTheme(opt.dataset.theme); return; }
+    const tp = $('.theme-pick');
+    if (e.target.closest('.theme-btn')) { tp.classList.toggle('open'); return; }
+    if (tp && !e.target.closest('.theme-pick')) tp.classList.remove('open');
+    // Rate back to AUTO
+    if (e.target.closest('.rate-auto')) { try { localStorage.setItem(RKEY, 'auto'); } catch (err) { /* ignore */ } render(); return; }
+    // Sound on/off
+    if (e.target.closest('.sound-btn')) { sound.toggle(); render(); return; }
+    // Entering a lab: a quick wipe in that lab's color (shared/pace-theme.js), then navigate.
+    const a = e.target.closest('a[href^="labs/"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0 || !window.paceLeave) return;
+    e.preventDefault();
+    const tinted = a.closest('[style*="--accent"]');
+    window.paceLeave(a.href, tinted ? getComputedStyle(tinted).getPropertyValue('--accent').trim() : '#ff3b1d');
+  });
+  function closeCat() { history.pushState('', document.title, location.pathname + location.search); renderCat(model()); }
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const tp = $('.theme-pick.open'); if (tp) { tp.classList.remove('open'); return; }
+    if (openCat()) closeCat();
+  });
+  // Picking a background sound
+  // Volume and rate sliders: update live, without re-rendering (so dragging is not interrupted).
+  document.addEventListener('input', (e) => {
+    if (e.target.matches('.vol-range')) {
+      sound.setVolume(e.target.value);
+      const v = $('.vol-val'); if (v) v.textContent = `${e.target.value}%`;
+    } else if (e.target.matches('.rate-range')) {
+      try { localStorage.setItem(RKEY, e.target.value); } catch (err) { /* ignore */ }
+      const b = $('.bpm'); if (b) b.textContent = e.target.value;
+      const a = $('.rate-auto'); if (a) a.classList.remove('on');
+    }
+  });
+  document.addEventListener('change', (e) => {
+    if (!e.target.matches('.sound-pick')) return;
+    sound.setVoice(e.target.value);
+  });
+  window.addEventListener('hashchange', () => renderCat(model()));
+
+  render();
+  $('#hub').classList.add('hub-enter');
+  countUp();
+  setTimeout(() => $('#hub').classList.remove('hub-enter'), 2000);
+  setTimeout(heartbeat, 900);
+  window.addEventListener('focus', render);
+  window.addEventListener('storage', render);
+})();

@@ -1,0 +1,92 @@
+/* STCK // PACE SKIN: brings SUBJECT STACKS closer to the other PACE labs (NEUROPACE's design system).
+ * Loaded after STCK's own styles. Delete this file's <link> in index.html to get the original look back
+ * (the accent color swap from orange to PACE red lives in index.html itself). */
+:root {
+  /* from the PACE theme (shared/pace-theme.js); the hex values are only fallbacks */
+  --pace-bg: var(--bg, #0a0a0b);
+  --pace-elevated: var(--bg-elevated, #111114);
+  --pace-card: var(--bg-card, #141417);
+  --pace-card-hover: var(--bg-card-hover, #1b1b20);
+  --pace-border: var(--border, #2a2a30);
+  --pace-border-strong: var(--border-strong, #52525b);
+  --pace-text: var(--text, #f5f5f2);
+  --pace-muted: var(--text-muted, #a1a1aa);
+  --pace-dim: var(--text-dim, #71717a);
+  --pace-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
+  --pace-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
+}
+
+/* Type: PACE sans for headings, PACE mono for labels */
+body { font-family: var(--pace-sans); }
+.font-editorial { font-family: var(--pace-sans); letter-spacing: 0.08em; }
+.font-mono-tech { font-family: var(--pace-mono); }
+.btn-fuego-outline, .btn-fuego-outline-light, .btn-fuego-solid { font-family: var(--pace-mono); letter-spacing: 0.08em; }
+
+/* Square corners and flat cards, like the other labs */
+.ink-slab, .ink-stack-box, .modal-card, .syllabus-card, .syllabus-chapter-row { border-radius: 0 !important; }
+.ink-slab { box-shadow: none !important; }
+.fuego-top-btn { box-shadow: none; }
+
+/* Brand line */
+.pace-brand-sub {
+  display: block;
+  font-family: var(--pace-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+  margin-top: 3px;
+}
+
+/* Dark theme = the PACE palette */
+body.dark-theme { background-color: var(--pace-bg); color: var(--pace-text); }
+body.dark-theme header { background-color: var(--pace-elevated); border-bottom-color: var(--pace-border); }
+body.dark-theme #syllabusSection { background-color: var(--pace-elevated); border-bottom-color: var(--pace-border); }
+body.dark-theme #syllabusSection p { color: var(--pace-muted); }
+body.dark-theme #syllabusProgressPill { background-color: var(--pace-card); border-color: var(--pace-border-strong); }
+body.dark-theme .syllabus-card { background-color: var(--pace-card); border-color: var(--pace-border); }
+body.dark-theme .syllabus-chapter-row { background-color: var(--pace-bg); border-color: var(--pace-border); }
+body.dark-theme .syllabus-thumb { background-color: var(--pace-elevated); border-color: var(--pace-border); }
+body.dark-theme .band-light { background-color: var(--pace-bg); border-bottom-color: var(--pace-border); }
+body.dark-theme .band-dark { background-color: var(--pace-elevated); border-bottom-color: var(--pace-border); }
+body.dark-theme .band-light p, body.dark-theme .band-light span { color: var(--pace-muted); }
+body.dark-theme .ink-stack-box, body.dark-theme .band-light .ink-stack-box, body.dark-theme .band-dark .ink-stack-box {
+  background: var(--pace-card);
+  border-left-color: var(--pace-border-strong);
+  border-right-color: var(--pace-border-strong);
+}
+body.dark-theme .ink-slab, body.dark-theme .band-light .ink-slab, body.dark-theme .band-dark .ink-slab {
+  background: var(--pace-elevated);
+  border: 1px solid var(--pace-border);
+}
+body.dark-theme .ink-slab:hover, body.dark-theme .band-light .ink-slab:hover, body.dark-theme .band-dark .ink-slab:hover {
+  background: var(--pace-card-hover);
+  border-color: var(--fuego-orange);
+}
+body.dark-theme .fuego-input { background: var(--pace-bg); border-color: var(--pace-border); color: var(--pace-text); }
+body.dark-theme .fuego-input::placeholder { color: var(--pace-dim); }
+body.dark-theme .btn-fuego-outline { border-color: var(--pace-border-strong); color: var(--pace-text); }
+body.dark-theme .btn-fuego-outline:hover { background: var(--pace-card-hover); color: var(--pace-text); border-color: var(--pace-text); }
+body.dark-theme .modal-card { background-color: var(--pace-card); border-color: var(--pace-border-strong); }
+body.dark-theme .modal-header { background-color: var(--pace-elevated); border-bottom-color: var(--pace-border); }
+body.dark-theme .modal-preview-box { background-color: var(--pace-bg); border-color: var(--pace-border); }
+body.dark-theme .modal-artwork-frame { background-color: var(--pace-elevated); border-color: var(--pace-border); }
+
+/* Lab color: PACE (shared/pace-theme.js) gives STCK its own color in place of red. Overdue badges and
+ * delete stay red (they use #ff3b1d directly). Light theme gets a darker shade so text stays readable. */
+html[data-pace-lab="stck"] { --fuego-orange: var(--accent, #ff3b1d); }
+html[data-pace-lab="stck"] body:not(.dark-theme) { --fuego-orange: color-mix(in srgb, var(--accent, #ff3b1d) 55%, #000); }
+/* Light lab colors (amber, lime…) need dark text on top of them, as in the other labs' buttons */
+html[data-pace-lab="stck"] .btn-fuego-solid,
+html[data-pace-lab="stck"] [class~="bg-[var(--fuego-orange)]"],
+html[data-pace-lab="stck"] [class~="hover:bg-[var(--fuego-orange)]"]:hover,
+html[data-pace-lab="stck"] [class~="hover:!bg-[var(--fuego-orange)]"]:hover { color: #0a0a0b !important; }
+
+/* Light PACE theme: STCK shows its own light design, so its DARK/LIGHT switch is not needed */
+html[data-pace-mode="light"] #themeToggleBtn { display: none !important; }
+/* The light theme already darkens the lab color, so do not darken it again; white text on it reads best */
+html[data-pace-mode="light"][data-pace-lab="stck"] body:not(.dark-theme) { --fuego-orange: var(--accent, #ff3b1d); }
+html[data-pace-mode="light"][data-pace-lab="stck"] .btn-fuego-solid,
+html[data-pace-mode="light"][data-pace-lab="stck"] [class~="bg-[var(--fuego-orange)]"],
+html[data-pace-mode="light"][data-pace-lab="stck"] [class~="hover:bg-[var(--fuego-orange)]"]:hover,
+html[data-pace-mode="light"][data-pace-lab="stck"] [class~="hover:!bg-[var(--fuego-orange)]"]:hover { color: #ffffff !important; }

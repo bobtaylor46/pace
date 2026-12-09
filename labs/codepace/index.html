@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODEPACE // PROGRAMMING LAB</title>
+  <link rel="stylesheet" href="css/neuropace-base.css" />
+  <link rel="stylesheet" href="css/codepace.css" />
+  <script src="../../shared/labs.js?v=8"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-skin.css?v=3" />
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar" id="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0" title="Return to Index">
+        <div class="brand-mark" aria-hidden="true"><span class="pulse-dot"></span></div>
+        <div>
+          <div class="brand-name">CODEPACE</div>
+          <div class="brand-sub">SYS // CURRICULUM</div>
+        </div>
+      </div>
+      <nav class="topbar-nav" id="topbar-nav" aria-label="Levels"></nav>
+      <div class="topbar-actions">
+        <div class="track-switch" id="track-switch" role="group" aria-label="Language track"></div>
+        <button class="icon-btn" id="toggle-roam" title="Unlock every level (skip ahead if you already know the basics)" aria-pressed="false">
+          <span class="btn-label">FREE ROAM</span>
+        </button>
+        <button class="icon-btn runtime-btn" id="runtime-status" title="Code runtime status. Click to preload." aria-pressed="false">
+          <span class="btn-label" id="runtime-label">RUNTIME: IDLE</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-viewport" id="main-viewport">
+      <section class="view active" id="view-dashboard"></section>
+      <section class="view" id="view-level"></section>
+    </main>
+
+    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/py-harness.js"></script>
+  <script defer src="js/js-harness.js"></script>
+  <script defer src="js/runners.js"></script>
+  <script defer src="js/highlight.js"></script>
+  <script defer src="js/patterns.js"></script>
+  <script defer src="js/tracks/python.js"></script>
+  <script defer src="js/tracks/javascript.js"></script>
+  <script defer src="js/app.js"></script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>
