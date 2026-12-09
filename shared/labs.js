@@ -109,6 +109,28 @@
       }
     },
     {
+      id: 'typelab',
+      accent: '#818cf8', // indigo: its own shade within the category's color family
+      category: 'career',
+      name: 'TYPELAB',
+      sub: 'ADAPTIVE TYPING LAB',
+      goal: 'Typing from the home row to real code, adapting to the keys and words you get wrong.',
+      key: 'pace_typelab_v1',
+      summarize(d) {
+        // The lab saves its own computed stats (labs/typelab/index.html → compute()); this only reads them.
+        const runs = arr(d && d.runs);
+        const st = (d && d.stats) || {};
+        const best = num(st.bestWpm), acc = num(st.acc);
+        const t = runs.map((r) => num(r && r.t)).filter((x) => x);
+        return {
+          score: runs.length ? num(st.score) : null,
+          stats: [['RUNS', runs.length], ['BEST WPM', best != null ? Math.round(best) : '—'], ['ACCURACY', acc != null ? `${acc.toFixed(1)}%` : '—']],
+          last: t.length ? Math.max(...t) : null,
+          days: t
+        };
+      }
+    },
+    {
       id: 'logiclab',
       accent: '#c084fc', // purple: its own shade within the category's color family
       category: 'mind',

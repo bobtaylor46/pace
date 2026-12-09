@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TYPELAB // ADAPTIVE TYPING</title>
+  <!-- TYPELAB: adaptive typing for PACE (02 // CAREER), 8 levels from home row to code.
+       It records every keystroke's key, mistake and speed, then builds the next texts around the keys
+       and words you get wrong. Self-contained: all styles and logic live in this file. Shared PACE files only add
+       the theme colors, the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_typelab_v1'. -->
+  <style>
+    :root {
+      /* Fallbacks; shared/pace-theme.js sets the live values on <html> from the chosen PACE theme. */
+      --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
+      --border: #25314f; --border-strong: #4a5a84;
+      --text: #edf1ff; --text-muted: #a6b1d0; --text-dim: #707c9e;
+      --accent: #818cf8; --signal-ink: #0a0a0b; --danger: #ff5a4f; --warn: #f5b942;
+      --font-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; }
+    button { font: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
+    .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
+    .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
+    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 120px; }
+
+    .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .cell { background: var(--bg); padding: 18px 20px; }
+    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
+    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--signal-ink); }
+    .btn.primary:hover:not(:disabled) { background: transparent; color: var(--accent); }
+    .btn.ghost { border-color: var(--border); color: var(--text-dim); }
+    .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+
+    /* Index */
+    .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: .95; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 16px; }
+    .hero p { color: var(--text-muted); line-height: 1.6; max-width: 58ch; font-size: .95rem; }
+    .hero .cta { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
+    .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+    .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv b { color: var(--text); }
+
+    .weak { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+    .kb { display: flex; flex-direction: column; gap: 5px; margin-top: 14px; }
+    .kb-row { display: flex; gap: 5px; }
+    .kb-row:nth-child(2) { padding-left: 22px; } .kb-row:nth-child(3) { padding-left: 34px; } .kb-row:nth-child(4) { padding-left: 52px; }
+    .key { position: relative; width: 44px; height: 44px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 4px 6px;
+      font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--text-muted); background: var(--bg); }
+    .key small { font-size: .5rem; font-weight: 400; color: var(--text-dim); text-align: right; }
+    .key.nodata { color: var(--text-dim); opacity: .5; }
+    .key.top { border-color: var(--accent); color: var(--text); }
+    .key.top small { color: var(--text); }
+    .slips { margin-top: 12px; }
+    .slip { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .72rem; }
+    .slip b { color: var(--danger); } .slip span { color: var(--text-dim); font-size: .62rem; }
+    .chip { display: inline-block; padding: 3px 8px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .7rem; }
+
+    .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lv { display: flex; flex-direction: column; gap: 10px; min-height: 230px; }
+    .lv:hover:not(.locked) { background: var(--bg-elevated); }
+    .lv .top { display: flex; justify-content: space-between; align-items: baseline; }
+    .lv h3 { font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
+    .lv .ex { font-family: var(--font-mono); font-size: .78rem; color: var(--text-muted); }
+    .lv .rows { margin-top: auto; border-top: 1px solid var(--border); }
+    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; color: var(--text-dim); }
+    .lv .row b { color: var(--text); }
+    .lv .btn { width: 100%; }
+    .lv.locked > * { opacity: .4; }
+    .state { font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .14em; }
+    .state.cleared { color: var(--accent); } .state.open { color: var(--text); } .state.locked { color: var(--text-dim); }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .04em; }
+    th { text-align: left; font-weight: 700; font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    td.n, th.n { text-align: right; }
+    .ok { color: var(--accent) !important; font-weight: 700; } .bad { color: var(--danger) !important; font-weight: 700; }
+    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-dim); border: 1px dashed var(--border); }
+    .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .how h4 { font-size: .78rem; letter-spacing: .1em; margin: 8px 0 6px; }
+    .how p { font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
+
+    /* Typing */
+    .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
+    .live { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
+    .live strong { display: block; font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .live .meet { color: var(--accent); }
+    .textbox { margin-top: 28px; padding: 28px 28px; border: 1px solid var(--border); font-family: var(--font-mono); font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+      line-height: 2.1; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; color: var(--text-dim); cursor: text; }
+    .textbox.idle .c.cur { animation: blink 1s steps(1) infinite; }
+    .textbox .c.ok { color: var(--text); }
+    .textbox .c.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 20%, transparent); }
+    .textbox .c.cur { box-shadow: inset 0 -3px 0 var(--accent); color: var(--text); }
+    @keyframes blink { 50% { box-shadow: none; } }
+    .focus-tag { margin-top: 14px; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; color: var(--text-dim); }
+    .focus-tag b { color: var(--accent); }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+
+    /* Summary */
+    .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
+    .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; font-family: var(--font-mono); }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
+    .two { grid-template-columns: 1fr 1fr; }
+
+    /* Bottom bar: progress through the 8 levels, on every screen */
+    .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
+      height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding-top: 10px; }
+    .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
+    .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .labbar .lb-seg.next { outline: 1px solid var(--accent); outline-offset: 1px; }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); }
+    .labbar .lb-num { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .labbar .lb-num b { color: var(--accent); font-size: .9rem; }
+    #pace-return { bottom: 10px !important; }
+
+    @media (max-width: 960px) {
+      .hero, .how, .weak, .two { grid-template-columns: 1fr; }
+      .levels { grid-template-columns: 1fr 1fr; }
+      .sum, .live { grid-template-columns: 1fr 1fr; }
+      .key { width: 34px; height: 38px; font-size: .7rem; }
+    }
+    @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .textbox.idle .c.cur { animation: none; } }
+  </style>
+  <script src="../../shared/labs.js?v=11"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-go="index" title="Lab index">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><span class="brand-name">TYPELAB // ADAPTIVE TYPING</span><span class="brand-sub">04 // CAREER · HOME ROW → CODE · V1</span></span>
+      </button>
+    </header>
+    <main id="view"></main>
+    <footer class="labbar" id="labbar" aria-label="Lab progress"></footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const KEY = 'pace_typelab_v1';
+    const DECAY = 0.85;      // older keystroke stats fade by this much per run, so recent mistakes matter most
+    const MIN_N = 4;         // a key needs this many keystrokes before it can count as weak
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const keyOf = (ch) => (/[A-Z]/.test(ch) ? ch.toLowerCase() : ch); // a capital's mistake belongs to its letter key
+    const showKey = (k) => (k === ' ' ? 'SPACE' : k);
+
+    /* ═══ Text banks ═══ */
+    const HOME = 'a as ad add adds all alas ask asks ash dad dads dash fad fads fall falls flag flags flash flask gal gals gas gash glad glass hall halls had has half lad lads lag lags lash lass sad saga salad sash shall slag slash flak'.split(' ');
+    const COMMON = ('the be to of and in that have it for not on with he as you do at this but his by from they we say her she or an will my one all would there their what so up out if about who get which go me when make can like time no just him know take people into year your good some could them see other than then now look only come its over think also back after use two how our work first well way even new want because any these give day most us is was are has had were been did said made find here thing many where right down life world still hand high place small great old big long last own part case point week group number problem fact home water room money story month lot study book eye job word side kind head house service friend father power hour game line end member law car city name team minute idea body face level office door health person art history party result change morning reason research moment air teacher force education foot age policy process music market sense plan college interest experience effect class control care field role effort rate heart show leader light voice mind price report decision view value building action model season society paper space ground form event matter center site project activity table need cost figure street image phase data code test build debug array string index error output input file path pixel train layer loss batch learn vision camera frame depth focus speed skill habit goal track daily practice quiet forget tower power quote route equip trip pretty water wheel youth tired spirit fifty jury quick jump zero fix box quiz vague exact major object answer simple between during before always never every under again often enough random signal sample matrix vector kernel filter memory server client update commit branch merge query cache thread queue stack graph')
+      .split(' ');
+    const WORDS = [...new Set(HOME.concat(COMMON))];
+    const SENTENCES = [
+      'Practice a little every day, and the speed will come.',
+      'Is the model overfitting, or is the dataset too small?',
+      'She saved the file, closed the laptop, and went for a run.',
+      "Don't look at the keys; trust your fingers.",
+      'The meeting moved to Thursday at the main office.',
+      'Good code is easy to read, test and change.',
+      'Why did the build fail? Check the logs first.',
+      'We shipped the fix on Friday, just before the deadline.',
+      "Accuracy first, then speed: that's the rule.",
+      'The camera captured thirty frames per second.',
+      'Keep your wrists relaxed and your shoulders down.',
+      'After lunch, the team reviewed every open pull request.',
+      "It's not about typing fast; it's about never stopping.",
+      'The quick answer was wrong, so we tried again.',
+      'Taipei was warm and humid all week.',
+      'Read the error message, then read it again.',
+      'Every expert was once a beginner who kept going.',
+      'Write the test, watch it fail, then make it pass.',
+      'Rest is part of training, not a break from it.',
+      'The results look good, but the sample size is small.',
+      'Save early, save often, and back up your work.',
+      'Which layer is slowing down the whole network?',
+      'Clear goals make hard work feel lighter.',
+      'She asked a simple question: what problem are we solving?'
+    ];
+    const IDENTS = ('getUserName maxValue is_valid num_epochs learningRate batch_size imgWidth frame_count np.zeros cv2.resize torch.tensor self.conv1 train_loader isEmpty toString parseInt setTimeout addEventListener __init__ os.path.join df.head() len(arr) arr[i] x_train y_pred val_loss best_acc onClick useState fetchData userId MAX_SIZE kernel_size stride=2 nn.Conv2d F.relu optimizer.step() model.train() i++ j-- count+=1 node->next node.left hashMap queue.pop() stack.push(x) text.split() json.loads requests.get img.shape[0] np.mean(x) dict.items() self.fc')
+      .split(' ');
+    const CODE = [
+      'for (let i = 0; i < n; i++) {',
+      'if (x > max) max = x;',
+      'return a[i] + b[j];',
+      'const total = items.reduce((s, x) => s + x, 0);',
+      'def train(model, loader, epochs=10):',
+      'for x, y in loader:',
+      'loss = criterion(model(x), y)',
+      'optimizer.zero_grad()',
+      'img = cv2.imread(path)',
+      'gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)',
+      'h, w = img.shape[:2]',
+      'x = np.array([1, 2, 3])',
+      'print(f"acc: {acc:.2f}")',
+      'while (left <= right) {',
+      'int mid = (lo + hi) / 2;',
+      'std::vector<int> v(n, 0);',
+      'if not os.path.exists(out_dir):',
+      'with torch.no_grad():',
+      'git commit -m "fix off-by-one"',
+      'SELECT name FROM users WHERE id = 7;',
+      'arr.sort((a, b) => a - b);',
+      'const [x, y] = point;',
+      'self.fc = nn.Linear(512, 10)',
+      "return {'loss': loss, 'acc': acc}",
+      'if __name__ == "__main__":',
+      'pred = logits.argmax(dim=1)',
+      'mask = (y_true == y_pred)',
+      'dp[i][j] = min(dp[i-1][j], dp[i][j-1]) + 1;'
+    ];
+    const SYM = [
+      () => `$${r(2, 499)}.${pad2(r(0, 99))}`, () => `${r(1, 12)}:${pad2(r(0, 59))}`, () => `${r(1, 99)}%`, () => `(${r(1990, 2030)})`,
+      () => `#${r(1, 999)}`, () => `${r(1, 50)}-${r(51, 99)}`, () => `${r(1, 9)},${r(100, 999)}`, () => `${r(0, 9)}.${r(10, 99)}`,
+      () => `[0, ${pick([1, 10, 100, 255])}]`, () => `x*${r(2, 9)}`, () => `a+b=${r(10, 99)}`, () => `{id: ${r(1, 99)}}`, () => `<${r(1, 9)}>`,
+      () => `${r(2, 9)}/${r(10, 31)}`, () => `@${pick(['home', 'team', 'dev', 'ops'])}`, () => `"${pick(WORDS.filter((w) => w.length < 6))}"`
+    ];
+
+    /* ═══ Levels: easy → pro ═══ */
+    const LEVELS = [
+      { name: 'HOME ROW', wpm: 20, acc: 94, kind: 'words', chars: 'asdfghjkl', ex: 'flask · glad · salad' },
+      { name: 'TOP ROW', wpm: 25, acc: 94, kind: 'words', chars: 'asdfghjklqwertyuiop', ex: 'quiet · tower · equip' },
+      { name: 'ALL LETTERS', wpm: 30, acc: 95, kind: 'words', chars: 'abcdefghijklmnopqrstuvwxyz', ex: 'number · vision · matrix' },
+      { name: 'SENTENCES', wpm: 35, acc: 95, kind: 'sentences', ex: 'Capitals, commas; full stops.' },
+      { name: 'NUMBERS & SYMBOLS', wpm: 30, acc: 94, kind: 'symbols', ex: '$45.99 · 3:15 · 50% · [0, 255]' },
+      { name: 'IDENTIFIERS', wpm: 35, acc: 95, kind: 'idents', ex: 'learningRate · batch_size · cv2.resize' },
+      { name: 'CODE LINES', wpm: 35, acc: 95, kind: 'code', ex: 'for (let i = 0; i < n; i++) {' },
+      { name: 'PRO', wpm: 50, acc: 96, kind: 'pro', ex: 'Sentences, symbols and code, mixed.' }
+    ];
+    function levelPool(i) {
+      const L = LEVELS[i];
+      switch (L.kind) {
+        case 'words': return WORDS.filter((w) => [...w].every((c) => L.chars.includes(c)));
+        case 'sentences': return SENTENCES;
+        case 'symbols': return Array.from({ length: 50 }, () => pick(SYM)()).concat(WORDS.filter((w) => w.length <= 6));
+        case 'idents': return IDENTS;
+        case 'code': return CODE;
+        default: return SENTENCES.concat(CODE, IDENTS, Array.from({ length: 20 }, () => pick(SYM)()));
+      }
+    }
+    const fitsLevel = (w, i) => (LEVELS[i].kind === 'words' ? [...w].every((c) => LEVELS[i].chars.includes(c)) : true);
+
+    /* ═══ Storage ═══ */
+    function blank() { return { version: 1, levels: {}, runs: [], keys: {}, conf: {}, missed: {}, stats: {} }; }
+    function load() {
+      try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && d.levels && Array.isArray(d.runs) && d.keys) return Object.assign(blank(), d); } catch (e) { /* fresh */ }
+      return blank();
+    }
+    let D = load();
+    const lvData = (i) => D.levels[i + 1] || { runs: 0, cleared: false, bestWpm: 0, bestQ: 0, bestAcc: 0 };
+    const cleared = () => LEVELS.filter((_, i) => lvData(i).cleared).length;
+    const openLevel = () => { let k = 0; while (k < LEVELS.length - 1 && lvData(k).cleared) k++; return k; };
+
+    /* ═══ Weak keys: error rate plus slowness, from your recent keystrokes ═══ */
+    function weakness() {
+      const ks = Object.entries(D.keys).filter(([, v]) => v.n >= MIN_N);
+      const avgMs = mean(ks.filter(([, v]) => v.ms).map(([, v]) => v.ms)) || 0;
+      const list = ks.map(([k, v]) => {
+        const err = v.e / v.n, slow = avgMs && v.ms ? Math.max(0, v.ms / avgMs - 1) : 0;
+        return { k, err, ms: v.ms || null, n: v.n, w: err * 100 + slow * 15 };
+      }).sort((a, b) => b.w - a.w);
+      const max = list.length ? list[0].w : 0;
+      const norm = {};
+      list.forEach((x) => { norm[x.k] = max > 0 ? x.w / max : 0; });
+      return { list, norm, top: list.filter((x) => x.w >= 3).slice(0, 3).map((x) => x.k) };
+    }
+    const totalKeystrokes = () => Object.values(D.keys).reduce((a, v) => a + v.n, 0);
+
+    /* ═══ Text builder: the adaptive part ═══
+     * Every item (word, sentence, code line) is weighted by how many of your weak keys it contains.
+     * Normal runs: 65% of picks are weighted, 35% random, plus up to 5 words you mistyped recently.
+     * Focus drill: only items with your top-3 weak keys, weighted much harder. */
+    function buildText(lv, focus) {
+      const L = LEVELS[lv], { norm, top } = weakness();
+      let items = focus ? [...new Set(Array.from({ length: lv + 1 }, (_, i) => levelPool(i)).flat())] : levelPool(lv);
+      if (focus && top.length) { const f = items.filter((it) => top.some((k) => it.toLowerCase().includes(k))); if (f.length >= 6) items = f; }
+      const load = (it) => { let s = 0; for (const ch of it) s += norm[keyOf(ch)] || 0; return s; };
+      const weights = items.map((it) => { const s = load(it); return focus ? 0.05 + s * s : 1 + (8 * s) / Math.sqrt(it.length); });
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      const wpick = () => { let x = Math.random() * totalW; for (let i = 0; i < items.length; i++) { x -= weights[i]; if (x <= 0) return items[i]; } return items[items.length - 1]; };
+      const miss = Object.keys(D.missed).filter((w) => fitsLevel(w, focus ? openLevel() : lv)).sort(() => Math.random() - 0.5).slice(0, 5);
+      const missN = miss.length;
+      const target = L.kind === 'words' && !focus ? 170 : 220;
+      const out = []; let len = 0, guard = 0;
+      while (len < target && guard++ < 500) {
+        let it;
+        if (miss.length && Math.random() < 0.35) it = miss.shift();
+        else it = focus || Math.random() < 0.65 ? wpick() : pick(items);
+        if (it === out[out.length - 1] && items.length > 1) continue;
+        out.push(it); len += it.length + 1;
+      }
+      out.push(...miss); // anything still owed comes at the end
+      return { text: out.join(' '), missUsed: missN, top };
+    }
+
+    /* ═══ Score 0–100 for the PACE hub: 12.5 per cleared level; the open level adds up to half a level
+     * from its best run that met the accuracy target (WPM ÷ target WPM). ═══ */
+    function compute() {
+      const c = cleared(), recent = D.runs.slice(-10);
+      const partial = c < LEVELS.length ? Math.min(lvData(c).bestQ / LEVELS[c].wpm, 1) * 0.5 : 0;
+      return {
+        runs: D.runs.length, cleared: c,
+        score: D.runs.length ? Math.round(((c + partial) / LEVELS.length) * 100) : null,
+        bestWpm: D.runs.length ? Math.max(...D.runs.map((x) => x.wpm)) : null,
+        acc: recent.length ? mean(recent.map((x) => x.acc)) : null,
+        wpm10: recent.length ? mean(recent.map((x) => x.wpm)) : null
+      };
+    }
+    function save() {
+      D.runs = D.runs.slice(-300);
+      D.stats = compute();
+      try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* storage blocked */ }
+    }
+
+    /* ═══ Bottom bar ═══ */
+    function renderBar() {
+      const c = cleared(), st = compute();
+      $('#labbar').innerHTML = `<span class="lb-label">PROGRESS</span><div class="lb-track">${LEVELS.map((L, i) => {
+        const d = lvData(i), fill = d.cleared ? 1 : i === c ? Math.min(d.bestQ / L.wpm, 1) : 0;
+        return `<div class="lb-seg ${i === c ? 'next' : ''}" title="L${pad2(i + 1)} ${L.name}"><span>L${pad2(i + 1)}</span><i style="width:${fill * 100}%"></i></div>`;
+      }).join('')}</div><span class="lb-num">${c}/${LEVELS.length} LEVELS · <b>${st.score == null ? 0 : st.score}%</b></span>`;
+    }
+
+    /* ═══ Index ═══ */
+    let view = 'index';
+    const KB = ['`1234567890-=', "qwertyuiop[]\\", "asdfghjkl;'", 'zxcvbnm,./'];
+    function renderIndex() {
+      view = 'index';
+      document.querySelector('.app-shell').classList.remove('focus-mode');
+      renderBar();
+      const st = compute(), open = openLevel(), W = weakness(), canFocus = totalKeystrokes() >= 60 && W.top.length > 0;
+      const info = Object.fromEntries(W.list.map((x) => [x.k, x]));
+      const slips = Object.entries(D.conf).filter(([, n]) => n >= 1.5).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const missed = Object.keys(D.missed);
+      const recent = D.runs.slice(-8).reverse();
+      $('#view').innerHTML = `
+        <section class="grid hero">
+          <div class="cell">
+            <div class="eyebrow">02 // CAREER · 04 // ADAPTIVE TYPING</div>
+            <h1>TYPING THAT<br />LEARNS YOUR<br />MISTAKES</h1>
+            <p>Eight levels, from the home row to real code. Every keystroke is recorded: which key, whether it was right, how long it took.
+              The next texts are built around the keys you miss and the words you mistype, until they stop being weak.</p>
+            <div class="cta">
+              <button class="btn primary" data-level="${open}">${cleared() === LEVELS.length ? 'PLAY' : 'CONTINUE'} // L${pad2(open + 1)} ${LEVELS[open].name} <span class="kbd">ENTER</span></button>
+              <button class="btn" data-focus ${canFocus ? '' : 'disabled'} title="${canFocus ? '' : 'Unlocks after about 60 keystrokes'}">FOCUS DRILL${canFocus ? ` // ${W.top.map((k) => esc(showKey(k))).join(' · ')}` : ''} <span class="kbd">F</span></button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="label">LAB SCORE</div>
+            <div class="score-big"><strong class="mono">${st.score == null ? '—' : st.score}</strong><span>/ 100</span></div>
+            <div class="kv"><span>LEVELS CLEARED</span><b>${st.cleared} / ${LEVELS.length}</b></div>
+            <div class="kv"><span>BEST WPM</span><b>${st.bestWpm == null ? '—' : Math.round(st.bestWpm)}</b></div>
+            <div class="kv"><span>AVG WPM · LAST 10</span><b>${st.wpm10 == null ? '—' : Math.round(st.wpm10)}</b></div>
+            <div class="kv"><span>ACCURACY · LAST 10</span><b>${st.acc == null ? '—' : st.acc.toFixed(1) + '%'}</b></div>
+            <div class="kv"><span>RUNS</span><b>${st.runs}</b></div>
+          </div>
+        </section>
+
+        <div class="sec-head"><h2>YOUR WEAK SPOTS</h2><span>REDDER = MORE MISTAKES · OUTLINED = TOP 3, DRILLED HARDEST</span></div>
+        <section class="grid weak">
+          <div class="cell">
+            <div class="label">KEY MAP · ERROR RATE</div>
+            <div class="kb">${KB.map((row) => `<div class="kb-row">${[...row].map((k) => {
+              const x = info[k];
+              if (!x) return `<div class="key nodata">${esc(k)}<small></small></div>`;
+              const heat = Math.round(Math.min(1, x.err / 0.2) * 70);
+              return `<div class="key ${W.top.includes(k) ? 'top' : ''}" style="background:color-mix(in srgb, var(--danger) ${heat}%, var(--bg))" title="${esc(k)}: ${(x.err * 100).toFixed(1)}% wrong${x.ms ? `, ${Math.round(x.ms)} ms` : ''}">${esc(k)}<small>${Math.round(x.err * 100)}%</small></div>`;
+            }).join('')}</div>`).join('')}</div>
+            ${info[' '] ? `<p class="label" style="margin-top:10px">SPACE · ${(info[' '].err * 100).toFixed(1)}% WRONG</p>` : ''}
+          </div>
+          <div class="cell">
+            <div class="label">MOST COMMON SLIPS · MEANT → TYPED</div>
+            <div class="slips">${slips.length ? slips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.72rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${Math.round(n)}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">NONE YET</p>'}</div>
+            <div class="label" style="margin-top:18px">WORDS COMING BACK · ${missed.length}</div>
+            <div style="margin-top:10px">${missed.length ? missed.slice(0, 18).map((w) => `<span class="chip">${esc(w)}</span>`).join('') : '<p class="label">WORDS YOU MISTYPE RETURN HERE UNTIL YOU TYPE THEM CLEANLY TWICE.</p>'}</div>
+          </div>
+        </section>
+
+        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>KEYS 1–8 START AN OPEN LEVEL · F = FOCUS DRILL</span></div>
+        <section class="grid levels">
+          ${LEVELS.map((L, i) => {
+            const d = lvData(i), isOpen = i <= open, state = d.cleared ? 'cleared' : isOpen ? 'open' : 'locked';
+            return `<div class="cell lv ${isOpen ? '' : 'locked'}">
+              <div class="top"><span class="eyebrow">L${pad2(i + 1)}</span><span class="state ${state}">${state.toUpperCase()}</span></div>
+              <h3>${L.name}</h3>
+              <div class="ex">${esc(L.ex)}</div>
+              <div class="rows">
+                <div class="row"><span>TARGET</span><b>${L.wpm} WPM · ${L.acc}%</b></div>
+                <div class="row"><span>BEST WPM</span><b>${d.runs ? Math.round(d.bestWpm) : '—'}</b></div>
+                <div class="row"><span>BEST ACCURACY</span><b>${d.runs ? d.bestAcc.toFixed(1) + '%' : '—'}</b></div>
+              </div>
+              <button class="btn" data-level="${i}" ${isOpen ? '' : 'disabled'}>${isOpen ? `START L${pad2(i + 1)} <span class="kbd">${i + 1}</span>` : 'LOCKED'}</button>
+            </div>`;
+          }).join('')}
+        </section>
+
+        <div class="sec-head"><h2>RECENT RUNS</h2><span>LAST 8</span></div>
+        ${recent.length ? `<table><thead><tr><th>WHEN</th><th>RUN</th><th class="n">WPM</th><th class="n">ACCURACY</th><th class="n">MISTAKES</th><th class="n">RESULT</th></tr></thead><tbody>
+          ${recent.map((x) => `<tr><td>${new Date(x.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase()}</td>
+            <td>${x.focus ? 'FOCUS DRILL' : `L${pad2(x.lv)} ${LEVELS[x.lv - 1].name}`}</td><td class="n">${Math.round(x.wpm)}</td><td class="n">${x.acc.toFixed(1)}%</td><td class="n">${x.errors}</td>
+            <td class="n ${x.clear ? 'ok' : ''}">${x.clear ? 'CLEARED' : '—'}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="empty">NO RUNS YET · PRESS ENTER TO START LEVEL 01</div>'}
+
+        <div class="sec-head"><h2>HOW IT ADAPTS</h2><span>DECAY ${DECAY} PER RUN · RECENT MISTAKES WEIGH MORE</span></div>
+        <section class="grid how">
+          <div class="cell"><span class="eyebrow">KEYS</span><h4>WEAK KEYS GET MORE PRACTICE</h4><p>Each key gets a weakness score from its error rate and how much slower it is than your average key. Words and lines that contain your weak keys are picked more often.</p></div>
+          <div class="cell"><span class="eyebrow">WORDS</span><h4>MISTYPED WORDS COME BACK</h4><p>Any word you get wrong returns in later runs until you type it cleanly twice. Older stats fade a little every run, so a key you have fixed stops being drilled.</p></div>
+          <div class="cell"><span class="eyebrow">CLEAR</span><h4>SPEED AND ACCURACY TOGETHER</h4><p>A level clears when one run reaches both its WPM and its accuracy target. Backspace fixes a character, but the mistake still counts against accuracy.</p></div>
+        </section>
+
+        <div class="foot"><span class="label">SAVED IN THIS BROWSER · KEY ${KEY}</span>
+          <button class="btn ghost danger" id="reset" type="button">RESET LAB DATA</button></div>`;
+    }
+
+    /* ═══ Typing run ═══ */
+    let S = null;
+    let ticker = 0;
+    function start(lv, focus) {
+      if (!focus && lv > openLevel()) return;
+      if (focus) lv = openLevel();
+      const b = buildText(lv, !!focus);
+      const text = b.text;
+      const wordOf = []; let w = 0;
+      for (const ch of text) { if (ch === ' ') { wordOf.push(-1); w++; } else wordOf.push(w); }
+      S = { lv, focus: !!focus, text, chars: [...text], wordOf, top: b.top, pos: 0, state: new Array(text.length).fill(null), firstBad: new Set(),
+        keys: 0, okKeys: 0, t0: null, tLast: null, rk: {}, rconf: {} };
+      view = 'type';
+      document.querySelector('.app-shell').classList.add('focus-mode');
+      const L = LEVELS[lv];
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">${S.focus ? 'FOCUS //' : `L${pad2(lv + 1)} //`}</span> ${S.focus ? 'FOCUS DRILL' : L.name}</h2>
+          <span class="label">${S.focus ? 'BUILT FROM YOUR WEAKEST KEYS · NOT A LEVEL ATTEMPT' : `TARGET ${L.wpm} WPM · ${L.acc}% ACCURACY`}</span></div>
+        <section class="grid live">
+          <div class="cell"><div class="label">WPM</div><strong id="l-wpm">0</strong></div>
+          <div class="cell"><div class="label">ACCURACY</div><strong id="l-acc">100%</strong></div>
+          <div class="cell"><div class="label">TIME</div><strong id="l-time">0.0 S</strong></div>
+          <div class="cell"><div class="label">PROGRESS</div><strong id="l-prog">0%</strong></div>
+        </section>
+        <div class="textbox idle" id="tb">${S.chars.map((c, i) => `<span class="c${i === 0 ? ' cur' : ''}">${esc(c)}</span>`).join('')}</div>
+        ${S.top.length ? `<div class="focus-tag">ADAPTED TO YOUR WEAK KEYS: ${S.top.map((k) => `<b>${esc(showKey(k))}</b>`).join(' · ')}${b.missUsed ? ` · ${b.missUsed} MISTYPED WORD${b.missUsed > 1 ? 'S' : ''} BACK` : ''}</div>`
+          : b.missUsed ? `<div class="focus-tag">${b.missUsed} MISTYPED WORD${b.missUsed > 1 ? 'S' : ''} BACK FROM EARLIER RUNS</div>` : '<div class="focus-tag">NO MISTAKE DATA YET · THIS RUN STARTS LEARNING YOUR WEAK KEYS</div>'}
+        <div class="drill-foot"><span>START TYPING · TIMER STARTS ON THE FIRST KEY · BACKSPACE FIXES · TAB = NEW TEXT</span>
+          <button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
+      S.spans = [...document.querySelectorAll('#tb .c')];
+      clearInterval(ticker);
+      ticker = setInterval(liveStats, 200);
+    }
+
+    function liveStats() {
+      if (!S || view !== 'type') return;
+      const el = S.t0 ? ((S.tLast && S.pos >= S.chars.length ? S.tLast : performance.now()) - S.t0) : 0;
+      const ok = S.state.filter((x) => x === 'ok').length;
+      const wpm = el > 1500 ? ok / 5 / (el / 60000) : 0, acc = S.keys ? (S.okKeys / S.keys) * 100 : 100;
+      const L = LEVELS[S.lv];
+      const w = $('#l-wpm'), a = $('#l-acc');
+      if (!w) return;
+      w.textContent = Math.round(wpm); w.classList.toggle('meet', !S.focus && wpm >= L.wpm);
+      a.textContent = `${acc.toFixed(1)}%`; a.classList.toggle('meet', !S.focus && acc >= L.acc);
+      $('#l-time').textContent = `${(el / 1000).toFixed(1)} S`;
+      $('#l-prog').textContent = `${Math.round((S.pos / S.chars.length) * 100)}%`;
+    }
+
+    function paint(i) {
+      const sp = S.spans[i]; if (!sp) return;
+      sp.className = `c${S.state[i] ? ' ' + S.state[i] : ''}${i === S.pos ? ' cur' : ''}`;
+    }
+
+    function typeChar(ch) {
+      const now = performance.now();
+      if (S.t0 == null) { S.t0 = now; $('#tb').classList.remove('idle'); }
+      const exp = S.chars[S.pos], k = keyOf(exp), ok = ch === exp;
+      const rk = S.rk[k] || (S.rk[k] = { n: 0, e: 0, ms: 0, msn: 0 });
+      rk.n++;
+      if (ok) {
+        // time since the previous keystroke, only when that one was right too (a correction is not "slow")
+        if (S.tLast != null && S.prevOk && now - S.tLast < 3000) { rk.ms += now - S.tLast; rk.msn++; }
+      } else {
+        rk.e++;
+        const ck = exp + '\u0000' + ch;
+        S.rconf[ck] = (S.rconf[ck] || 0) + 1;
+        S.firstBad.add(S.pos);
+      }
+      S.keys++; if (ok) S.okKeys++;
+      S.prevOk = ok; S.tLast = now;
+      S.state[S.pos] = ok ? 'ok' : 'bad';
+      S.pos++;
+      paint(S.pos - 1); paint(S.pos);
+      if (S.pos >= S.chars.length) { liveStats(); finish(); }
+    }
+
+    function backspace() {
+      if (S.pos === 0) return;
+      S.pos--; S.state[S.pos] = null; S.prevOk = false;
+      paint(S.pos); paint(S.pos + 1);
+    }
+
+    function finish() {
+      clearInterval(ticker);
+      view = 'summary';
+      document.querySelector('.app-shell').classList.remove('focus-mode');
+      const L = LEVELS[S.lv], el = Math.max(S.tLast - S.t0, S.keys * 20); // 20 ms a key floor: no human types faster, so a burst can't fake a score
+      const okChars = S.state.filter((x) => x === 'ok').length;
+      const wpm = okChars / 5 / (el / 60000), acc = S.keys ? (S.okKeys / S.keys) * 100 : 0, errors = S.keys - S.okKeys;
+      const before = compute();
+
+      // 1. Fold this run's keystrokes into the long-term key stats (older data fades by DECAY).
+      for (const v of Object.values(D.keys)) { v.n *= DECAY; v.e *= DECAY; }
+      for (const [k, v] of Object.entries(S.rk)) {
+        const d = D.keys[k] || (D.keys[k] = { n: 0, e: 0, ms: null });
+        d.n += v.n; d.e += v.e;
+        if (v.msn) { const runMs = v.ms / v.msn; d.ms = d.ms == null ? runMs : d.ms * 0.7 + runMs * 0.3; }
+      }
+      for (const k of Object.keys(D.conf)) { D.conf[k] *= DECAY; if (D.conf[k] < 0.3) delete D.conf[k]; }
+      for (const [k, n] of Object.entries(S.rconf)) D.conf[k] = (D.conf[k] || 0) + n;
+
+      // 2. Words: mistyped ones are owed 2 clean repeats; clean repeats pay them off.
+      const tokens = S.text.split(' '), badTok = new Set([...S.firstBad].map((i) => S.wordOf[i]).filter((x) => x >= 0));
+      const newlyMissed = [];
+      tokens.forEach((t, i) => {
+        if (!/^[a-z]{2,}$/i.test(t)) return;
+        const w = t.toLowerCase();
+        if (badTok.has(i)) { if (!D.missed[w]) newlyMissed.push(w); D.missed[w] = 2; }
+        else if (D.missed[w]) { D.missed[w]--; if (D.missed[w] <= 0) delete D.missed[w]; }
+      });
+      const mk = Object.keys(D.missed); if (mk.length > 40) mk.slice(0, mk.length - 40).forEach((w) => delete D.missed[w]);
+
+      // 3. Level progress (focus drills train, but do not clear levels).
+      let clearNow = false, firstClear = false;
+      if (!S.focus) {
+        const d = Object.assign({ runs: 0, cleared: false, bestWpm: 0, bestQ: 0, bestAcc: 0 }, D.levels[S.lv + 1]);
+        clearNow = wpm >= L.wpm && acc >= L.acc;
+        firstClear = clearNow && !d.cleared;
+        d.runs++; d.cleared = d.cleared || clearNow; d.bestWpm = Math.max(d.bestWpm, wpm); d.bestAcc = Math.max(d.bestAcc, acc);
+        if (acc >= L.acc) d.bestQ = Math.max(d.bestQ, wpm);
+        D.levels[S.lv + 1] = d;
+      }
+      D.runs.push({ lv: S.lv + 1, focus: S.focus, t: Date.now(), wpm: +wpm.toFixed(1), acc: +acc.toFixed(1), errors, clear: clearNow });
+      save();
+      renderBar();
+
+      const st = D.stats, W = weakness();
+      const runSlips = Object.entries(S.rconf).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      const runKeys = Object.entries(S.rk).filter(([, v]) => v.e > 0).sort((a, b) => b[1].e - a[1].e).slice(0, 8);
+      const nextLv = Math.min(S.lv + 1, LEVELS.length - 1);
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">${S.focus ? 'FOCUS //' : `L${pad2(S.lv + 1)} //`}</span> RUN COMPLETE</h2>
+          <span class="label">${S.focus ? 'FOCUS DRILL' : `${L.name} · TARGET ${L.wpm} WPM · ${L.acc}%`}</span></div>
+        <section class="grid sum">
+          <div class="cell"><div class="label">WPM</div><strong class="${!S.focus && wpm >= L.wpm ? 'ok' : ''}">${Math.round(wpm)}</strong></div>
+          <div class="cell"><div class="label">ACCURACY</div><strong class="${!S.focus && acc >= L.acc ? 'ok' : ''}">${acc.toFixed(1)}%</strong></div>
+          <div class="cell"><div class="label">MISTAKES</div><strong class="${errors ? 'bad' : ''}">${errors}</strong></div>
+          <div class="cell"><div class="label">TIME</div><strong>${(el / 1000).toFixed(1)} S</strong></div>
+          <div class="cell"><div class="label">LAB SCORE</div><strong>${st.score}${before.score != null && st.score !== before.score ? ` <span class="label">${st.score > before.score ? '+' : ''}${st.score - before.score}</span>` : ''}</strong></div>
+        </section>
+        ${S.focus ? `<div class="banner no">FOCUS DRILLS TRAIN YOUR WEAK KEYS AND COUNT AS RUNS, BUT DON'T CLEAR LEVELS.</div>`
+          : firstClear ? `<div class="banner">LEVEL ${pad2(S.lv + 1)} CLEARED${S.lv + 1 < LEVELS.length ? ` · L${pad2(S.lv + 2)} ${LEVELS[S.lv + 1].name} IS OPEN` : ' · ALL LEVELS CLEARED'}</div>`
+          : clearNow ? `<div class="banner">TARGET MET AGAIN · LEVEL ${pad2(S.lv + 1)} ALREADY CLEARED</div>`
+          : `<div class="banner no">NOT YET: NEED ${L.wpm} WPM AND ${L.acc}% IN THE SAME RUN · ${wpm < L.wpm ? `${Math.ceil(L.wpm - wpm)} WPM SHORT` : 'SPEED OK'} · ${acc < L.acc ? `${(L.acc - acc).toFixed(1)} PTS OF ACCURACY SHORT` : 'ACCURACY OK'}</div>`}
+        <section class="grid two" style="margin-top:18px">
+          <div class="cell">
+            <div class="label">THIS RUN'S SLIPS · MEANT → TYPED</div>
+            <div class="slips">${runSlips.length ? runSlips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.72rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${n}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">CLEAN RUN · NO SLIPS</p>'}</div>
+            ${runKeys.length ? `<div class="label" style="margin-top:16px">KEYS MISSED</div><div style="margin-top:8px">${runKeys.map(([k, v]) => `<span class="chip">${esc(showKey(k))} ×${v.e}</span>`).join('')}</div>` : ''}
+          </div>
+          <div class="cell">
+            <div class="label">WHAT THE NEXT RUN WILL DRILL</div>
+            <div style="margin-top:12px">${W.top.length ? W.top.map((k) => `<span class="chip" style="border-color:var(--accent)">${esc(showKey(k))}</span>`).join('') : '<p class="label">NO WEAK KEYS STAND OUT YET</p>'}</div>
+            <div class="label" style="margin-top:16px">WORDS COMING BACK${newlyMissed.length ? ` · ${newlyMissed.length} NEW` : ''}</div>
+            <div style="margin-top:8px">${Object.keys(D.missed).length ? Object.keys(D.missed).slice(0, 14).map((w) => `<span class="chip">${esc(w)}</span>`).join('') : '<p class="label">NONE</p>'}</div>
+          </div>
+        </section>
+        <div class="foot">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn primary" id="again" ${S.focus ? 'data-focus' : `data-level="${firstClear ? nextLv : S.lv}"`}>${S.focus ? 'ANOTHER FOCUS DRILL' : firstClear && S.lv + 1 < LEVELS.length ? `NEXT // L${pad2(nextLv + 1)}` : 'RUN AGAIN'} <span class="kbd">ENTER</span></button>
+            ${!S.focus && W.top.length ? '<button class="btn" data-focus>FOCUS DRILL <span class="kbd">F</span></button>' : ''}
+            <button class="btn" data-go="index">ALL LEVELS <span class="kbd">ESC</span></button>
+          </div>
+        </div>`;
+      $('#again').focus();
+    }
+
+    function quit() { clearInterval(ticker); S = null; renderIndex(); }
+
+    /* ═══ Events ═══ */
+    document.addEventListener('click', (e) => {
+      const lv = e.target.closest('[data-level]'); if (lv && !lv.disabled) { start(Number(lv.dataset.level), false); return; }
+      const f = e.target.closest('[data-focus]'); if (f && !f.disabled) { start(0, true); return; }
+      if (e.target.closest('[data-go="index"]') && view !== 'type') { renderIndex(); return; }
+      if (e.target.closest('[data-quit]')) { quit(); return; }
+      if (e.target.closest('#reset') && confirm('Delete every TYPELAB run, level and mistake record saved in this browser? This cannot be undone.')) { D = blank(); save(); renderIndex(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (view === 'type') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'Escape') { e.preventDefault(); quit(); return; }
+        if (e.key === 'Tab') { e.preventDefault(); start(S.lv, S.focus); return; }
+        if (e.key === 'Backspace') { e.preventDefault(); backspace(); return; }
+        if (e.key.length === 1) { e.preventDefault(); typeChar(e.key); }
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (view === 'summary') {
+        if (e.key === 'Escape') { renderIndex(); return; }
+        if ((e.key === 'f' || e.key === 'F') && document.querySelector('[data-focus]')) { start(0, true); }
+        return;
+      }
+      if (view === 'index') {
+        const n = Number(e.key);
+        if (n >= 1 && n <= LEVELS.length && n - 1 <= openLevel()) { start(n - 1, false); return; }
+        if (e.key === 'f' || e.key === 'F') { const b = document.querySelector('.hero [data-focus]'); if (b && !b.disabled) start(0, true); return; }
+        if (e.key === 'Enter' && document.activeElement === document.body) { const b = document.querySelector('.hero .btn.primary'); if (b) b.click(); }
+      }
+    });
+
+    renderIndex();
+  })();
+  </script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>
