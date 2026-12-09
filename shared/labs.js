@@ -129,6 +129,28 @@
       }
     },
     {
+      id: 'estimatelab',
+      accent: '#8B5CF6', // deep violet: its own shade within the category's color family
+      category: 'mind',
+      name: 'ESTIMATELAB',
+      sub: 'ESTIMATION & CALIBRATION LAB',
+      goal: 'Orders of magnitude, calibrated 80% intervals, mental growth math and Bayesian updates.',
+      key: 'pace_estimatelab_v1',
+      summarize(d) {
+        // The lab saves its own computed stats (labs/estimatelab/index.html → compute()); this only reads them.
+        const runs = arr(d && d.runs);
+        const st = (d && d.stats) || {};
+        const cal = num(st.calibration), err = num(st.meanLogErr);
+        const t = runs.map((r) => num(r && r.t)).filter((x) => x);
+        return {
+          score: runs.length ? num(st.score) : null,
+          stats: [['RUNS', runs.length], ['CALIBRATION %', cal != null ? `${Math.round(cal)}%` : '—'], ['ERR MARGIN (dex)', err != null ? err.toFixed(2) : '—']],
+          last: t.length ? Math.max(...t) : null,
+          days: t
+        };
+      }
+    },
+    {
       id: 'speakpace',
       category: 'language',
       name: 'SPEAKPACE',

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESTIMATELAB // CALIBRATION TELEMETRY</title>
+  <!-- ESTIMATELAB: estimation & calibration drills for PACE (01 // MIND).
+       Self-contained: all styles and logic live in this file. Shared PACE files only add the theme colors,
+       the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_estimatelab_v1'. -->
+  <style>
+    :root {
+      /* Fallbacks; shared/pace-theme.js sets the live values on <html> from the chosen PACE theme. */
+      --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
+      --border: #25314f; --border-strong: #4a5a84;
+      --text: #edf1ff; --text-muted: #a6b1d0; --text-dim: #707c9e;
+      --accent: #8B5CF6; --signal-ink: #0a0a0b; --danger: #ff5a4f; --ok: #22c55e;
+      --font-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; }
+    button, input { font: inherit; color: inherit; }
+    .mono, .tabular { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    sup { font-size: .6em; vertical-align: super; line-height: 0; }
+
+    /* ── Top bar ── */
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
+    .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
+    .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
+    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+    .nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .pill { flex: 0 0 auto; padding: 0 16px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer;
+      font-family: var(--font-mono); font-size: .62rem; font-weight: 700; letter-spacing: .12em; color: var(--text-dim); }
+    .pill:hover { color: var(--text); }
+    .pill.active { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+    .pill:disabled { cursor: default; opacity: .45; }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
+
+    /* ── Swiss grid primitives: 1px rules, no fills beyond flat surfaces ── */
+    .rule { border: 1px solid var(--border); }
+    .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .cell { background: var(--bg); padding: 18px 20px; }
+    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
+    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--signal-ink); }
+    .btn.primary:hover { background: transparent; color: var(--accent); }
+    .btn.ghost { border-color: var(--border); color: var(--text-dim); }
+    .btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+
+    /* ── Index ── */
+    .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: .95; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 16px; }
+    .hero p { color: var(--text-muted); line-height: 1.6; max-width: 58ch; font-size: .95rem; }
+    .hero .cta { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
+    .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+    .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
+    .brk { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; }
+    .brk .bar { grid-column: 1 / -1; height: 4px; background: var(--bg-card-hover); margin-bottom: 8px; }
+    .brk .bar i { display: block; height: 100%; background: var(--accent); }
+    .brk .lock { color: var(--text-dim); }
+    .brk b { color: var(--text); }
+
+    .tele { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 24px; }
+    .tele strong { display: block; font-size: 1.7rem; font-weight: 800; margin-top: 8px; letter-spacing: -.02em; }
+    .tele small { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .08em; color: var(--text-dim); margin-top: 6px; }
+
+    .meter { position: relative; height: 36px; margin-top: 14px; border-bottom: 1px solid var(--border-strong); }
+    .meter .ticks { position: absolute; inset: auto 0 -16px 0; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .55rem; color: var(--text-dim); }
+    .meter .target { position: absolute; bottom: 0; width: 1px; height: 100%; background: var(--text-muted); }
+    .meter .target span { position: absolute; top: -2px; left: 6px; font-family: var(--font-mono); font-size: .55rem; letter-spacing: .1em; color: var(--text-muted); white-space: nowrap; }
+    .meter .you { position: absolute; bottom: -5px; width: 9px; height: 9px; margin-left: -4px; background: var(--accent); }
+    .meter .you span { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: .6rem; font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .meter .band { position: absolute; bottom: 0; height: 8px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
+
+    .modes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mode { display: flex; flex-direction: column; gap: 12px; min-height: 280px; }
+    .mode:hover { background: var(--bg-elevated); }
+    .mode .top { display: flex; justify-content: space-between; }
+    .mode h3 { font-size: 1.05rem; line-height: 1.15; font-weight: 800; letter-spacing: .01em; }
+    .mode p { font-size: .82rem; color: var(--text-muted); line-height: 1.5; }
+    .mode .rows { margin-top: auto; border-top: 1px solid var(--border); }
+    .mode .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; color: var(--text-dim); }
+    .mode .row b { color: var(--text); }
+    .mode .btn { width: 100%; }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em; }
+    th { text-align: left; font-weight: 700; font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+    td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    td.n { text-align: right; } th.n { text-align: right; }
+    td .tag { color: var(--accent); font-weight: 700; }
+    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-dim); border: 1px dashed var(--border); }
+    .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .how h4 { font-size: .78rem; letter-spacing: .1em; margin: 8px 0 6px; }
+    .how p { font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Drill ── */
+    .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
+    .progress { display: flex; gap: 3px; margin-top: 14px; }
+    .progress i { flex: 1; height: 4px; background: var(--bg-card-hover); }
+    .progress i.hit { background: var(--accent); }
+    .progress i.miss { background: var(--danger); }
+    .progress i.now { background: var(--text-muted); }
+    .timer { position: relative; height: 2px; background: var(--border); margin: 28px 0 6px; }
+    .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .timer.low i { background: var(--danger); }
+    .timer-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+    .q { padding: 36px 0 28px; }
+    .q .cat { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .16em; color: var(--accent); }
+    .q h3 { font-size: clamp(1.4rem, 3vw, 2.2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.01em; margin: 12px 0 10px; max-width: 30ch; }
+    .q h3.long { font-size: clamp(1.05rem, 2vw, 1.35rem); max-width: 60ch; line-height: 1.5; font-weight: 600; }
+    .q .unit { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; color: var(--text-muted); }
+    .answer { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field input { width: 260px; padding: 14px 16px; font-family: var(--font-mono); font-size: 1.3rem; background: var(--bg-inset, var(--bg)); border: 1px solid var(--border-strong); outline: none; }
+    .field input:focus { border-color: var(--accent); }
+    .field .read { min-height: 1.2em; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .06em; color: var(--text-dim); }
+    .fb { margin-top: 26px; }
+    .fb.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .fb strong { display: block; font-size: 1.15rem; margin-top: 6px; font-family: var(--font-mono); font-weight: 700; }
+    .fb .hit { color: var(--accent); } .fb .miss { color: var(--danger); }
+    .explain { margin-top: 1px; background: var(--bg); padding: 14px 20px; font-size: .84rem; line-height: 1.6; color: var(--text-muted); border: 1px solid var(--border); border-top: 0; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 26px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+
+    /* ── Summary ── */
+    .sum { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
+    .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; }
+    td.hit { color: var(--accent); font-weight: 700; } td.miss { color: var(--danger); font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .hero, .modes, .how { grid-template-columns: 1fr 1fr; }
+      .hero > :first-child { grid-column: 1 / -1; }
+      .tele, .sum, .fb.grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .hero, .modes, .how, .tele, .sum, .fb.grid { grid-template-columns: 1fr; }
+      .brand-sub { display: none; }
+      .field input { width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+  <script src="../../shared/labs.js?v=9"></script>
+  <script src="../../shared/pace-theme.js?v=3"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=1" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-go="index" title="Lab index">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><span class="brand-name">ESTIMATELAB // CALIBRATION TELEMETRY</span><span class="brand-sub">03 // ESTIMATION &amp; CALIBRATION LAB · V1</span></span>
+      </button>
+      <nav class="nav" id="nav" aria-label="Modes"></nav>
+    </header>
+    <main id="view"></main>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const KEY = 'pace_estimatelab_v1';
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const rint = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    const pad2 = (n) => String(n).padStart(2, '0');
+
+    /* ═══ Modes ═══ */
+    const MODES = {
+      oom: { n: '01', name: 'ORDER-OF-MAGNITUDE SPRINT', short: 'MAGNITUDE', sec: 10, count: 10,
+        blurb: 'Back-of-the-envelope estimates of CS, physics and everyday quantities: memory, latency, combinatorics, volume.',
+        rule: '10 S PER ITEM · HIT = WITHIN ±0.5 DEX (×3.16)' },
+      ci: { n: '02', name: '80% CONFIDENCE INTERVALS', short: 'INTERVALS', sec: 30, count: 10,
+        blurb: 'Give a low and a high bound you are 80% sure contains the true value. Aim to be right 8 times in 10, with bounds as tight as honesty allows.',
+        rule: '30 S PER ITEM · TARGET = 80% HITS' },
+      ratio: { n: '03', name: 'MENTAL RATIO & EXPONENTIAL BOUNDS', short: 'RATIOS', sec: 12, count: 10,
+        blurb: 'Powers of two, compound growth, doubling times, percentages and throughput, in your head, against the clock.',
+        rule: '12 S PER ITEM · HIT = WITHIN ±15%' },
+      bayes: { n: '04', name: 'BAYESIAN PRIOR UPDATES', short: 'BAYES', sec: 15, count: 8,
+        blurb: 'From a base rate, a hit rate and a false-alarm rate, estimate the chance a flagged case is real.',
+        rule: '15 S PER ITEM · HIT = WITHIN ±5 PTS' }
+    };
+    const ORDER = ['oom', 'ci', 'ratio', 'bayes'];
+
+    /* ═══ Fact bank (orders of magnitude + intervals). Values are standard reference figures; "≈" items state their assumption. ═══ */
+    const BANK = [
+      // CS
+      ['CS', 'Bytes in 1 GiB', 1073741824, 'bytes'],
+      ['CS', 'Total number of IPv4 addresses', 4294967296, 'addresses'],
+      ['CS', 'Distinct 8-character passwords using only lowercase a–z', 208827064576, 'passwords'],
+      ['CS', 'Ways to shuffle a standard 52-card deck', 8.0658e67, 'orderings'],
+      ['CS', 'Latency of one main-memory (DRAM) reference', 100, 'nanoseconds'],
+      ['CS', 'Round-trip time for a packet California ↔ Netherlands', 150, 'milliseconds'],
+      ['CS', 'Seek time of a spinning hard disk', 10, 'milliseconds'],
+      ['CS', 'Uncompressed size of one 1920×1080 RGB frame (8 bits per channel)', 6220800, 'bytes'],
+      ['CS', 'Uncompressed size of 1 hour of 1080p RGB video at 30 fps', 6.718464e11, 'bytes'],
+      ['CS', 'Memory to hold 1 million 64-bit floats', 8e6, 'bytes'],
+      ['CS', 'Parameters in ResNet-50', 2.56e7, 'parameters'],
+      ['CS', 'Pixels in one 4K (3840×2160) image', 8294400, 'pixels'],
+      ['CS', 'Ways to choose 6 numbers out of 49 (order ignored)', 13983816, 'combinations'],
+      ['CS', 'Images in the ImageNet-1k training set', 1281167, 'images'],
+      ['CS', 'Size of a 3-minute uncompressed CD-quality stereo track (44.1 kHz, 16-bit)', 31752000, 'bytes'],
+      ['CS', 'Comparisons to sort 1 million items with n·log₂n comparisons', 1.9932e7, 'comparisons'],
+      ['CS', 'Distinct values a 64-bit integer can hold', 1.8447e19, 'values'],
+      // Physics & science
+      ['PHYSICS', 'Speed of light in vacuum', 299792458, 'metres per second'],
+      ['PHYSICS', 'Average Earth–Sun distance', 1.496e8, 'kilometres'],
+      ['PHYSICS', 'Average Earth–Moon distance', 384400, 'kilometres'],
+      ['PHYSICS', 'Mean radius of the Earth', 6371, 'kilometres'],
+      ['PHYSICS', 'Mass of the Earth', 5.972e24, 'kilograms'],
+      ['PHYSICS', 'Atoms in 12 g of carbon-12', 6.022e23, 'atoms'],
+      ['PHYSICS', 'Diameter of the Sun', 1.392e6, 'kilometres'],
+      ['PHYSICS', 'Time for sunlight to reach Earth', 499, 'seconds'],
+      ['PHYSICS', 'Water molecules in 1 litre of water', 3.34e25, 'molecules'],
+      ['PHYSICS', 'Mass of one proton', 1.6726e-27, 'kilograms'],
+      ['PHYSICS', 'Atoms in an adult human body (≈70 kg)', 7e27, 'atoms'],
+      ['PHYSICS', 'Speed of the Earth in its orbit around the Sun', 29.8, 'kilometres per second'],
+      ['PHYSICS', 'Wavelength of green light', 530, 'nanometres'],
+      ['PHYSICS', 'Speed of sound in air at 20 °C', 343, 'metres per second'],
+      // Everyday
+      ['EVERYDAY', 'World population (2025)', 8.2e9, 'people'],
+      ['EVERYDAY', 'Population of Taiwan', 2.34e7, 'people'],
+      ['EVERYDAY', 'Hairs on a typical human scalp', 1e5, 'hairs'],
+      ['EVERYDAY', 'Heartbeats in an 80-year life at ≈70 bpm', 2.94e9, 'beats'],
+      ['EVERYDAY', 'Water in an Olympic pool (50 × 25 × 2 m)', 2.5e6, 'litres'],
+      ['EVERYDAY', 'Height of Taipei 101 (to the tip)', 508, 'metres'],
+      ['EVERYDAY', 'Height of Mount Everest', 8849, 'metres'],
+      ['EVERYDAY', 'Minutes in a 365-day year', 525600, 'minutes'],
+      ['EVERYDAY', 'Seconds in one day', 86400, 'seconds'],
+      ['EVERYDAY', 'Steps to walk 10 km with a 0.75 m stride', 13333, 'steps'],
+      ['EVERYDAY', 'Days in an 80-year life', 29220, 'days']
+    ].map(([cat, q, v, unit]) => ({ cat, q, v, unit }));
+
+    /* ═══ Generators (exact answers computed) ═══ */
+    const fmtPlain = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const RATIO = [
+      () => { const n = rint(11, 48); return { cat: 'POWERS OF TWO', q: `2<sup>${n}</sup>`, v: 2 ** n, unit: 'value', hint: `2<sup>10</sup> ≈ 10<sup>3</sup>, so 2<sup>${n}</sup> ≈ 2<sup>${n % 10}</sup> × 10<sup>${3 * Math.floor(n / 10)}</sup>.` }; },
+      () => { const P = pick([1000, 5000, 10000, 25000]), r = pick([4, 5, 6, 7, 8, 10, 12, 15]), t = pick([5, 8, 10, 12, 15, 20, 25, 30]);
+        return { cat: 'COMPOUND GROWTH', q: `${fmtPlain(P)} growing ${r}% per year for ${t} years`, v: P * (1 + r / 100) ** t, unit: 'final value',
+          hint: `Rule of 72: it doubles every ≈${(72 / r).toFixed(1)} years, so about ${(t / (72 / r)).toFixed(1)} doublings.` }; },
+      () => { const r = pick([2, 3, 4, 6, 8, 9, 12, 18, 24]);
+        return { cat: 'DOUBLING TIME', q: `Years to double at ${r}% growth per year`, v: Math.log(2) / Math.log(1 + r / 100), unit: 'years', hint: `Rule of 72: 72 ÷ ${r} ≈ ${(72 / r).toFixed(1)}.` }; },
+      () => { const p = pick([3, 7, 12, 15, 17, 23, 35, 45, 65, 85]), y = pick([480, 1250, 3600, 4350, 7800, 12400, 56000]);
+        return { cat: 'PERCENTAGES', q: `${p}% of ${fmtPlain(y)}`, v: (p / 100) * y, unit: 'value', hint: `10% of ${fmtPlain(y)} is ${fmtPlain(y / 10)}; scale from there.` }; },
+      () => { const [label, gb] = pick([['12 GB', 12], ['40 GB', 40], ['250 GB', 250], ['750 GB', 750], ['1.5 TB', 1500]]), rate = pick([50, 120, 250, 500, 1000]);
+        return { cat: 'THROUGHPUT', q: `Copy ${label} at ${rate} MB/s`, v: (gb * 1000) / rate / 60, unit: 'minutes', hint: `${label} = ${fmtPlain(gb * 1000)} MB; ÷ ${rate} MB/s = ${fmtPlain((gb * 1000) / rate)} s.` }; },
+      () => { const ips = pick([1800, 2400, 3600, 9600]), g = pick([4, 6, 8, 12]);
+        return { cat: 'THROUGHPUT', q: `${fmtPlain(ips)} images/s across ${g} GPUs: images per GPU per minute`, v: (ips / g) * 60, unit: 'images', hint: `${fmtPlain(ips)} ÷ ${g} = ${fmtPlain(ips / g)} per second, × 60.` }; },
+      () => { const a = pick([40, 80, 120, 250, 640]), k = pick([1.15, 1.35, 1.6, 2.4, 3.2]), b = Math.round(a * k);
+        return { cat: 'RATIOS', q: `A metric goes from ${a} to ${b}: percent increase`, v: (b / a - 1) * 100, unit: 'percent', hint: `${b} ÷ ${a} ≈ ${(b / a).toFixed(2)}.` }; }
+    ];
+    const CONTEXTS = [
+      { name: 'A disease screening test', cond: 'has the disease', condPl: 'have the disease', pos: 'tests positive', unit: 'people', one: 'person' },
+      { name: 'A spam filter', cond: 'is actually spam', condPl: 'are actually spam', pos: 'is flagged as spam', unit: 'emails', one: 'email' },
+      { name: 'A card-fraud alarm', cond: 'is actually fraud', condPl: 'are actually fraud', pos: 'triggers the alarm', unit: 'transactions', one: 'transaction' },
+      { name: 'A defect detector on a production line', cond: 'is actually defective', condPl: 'are actually defective', pos: 'is flagged', unit: 'parts', one: 'part' },
+      { name: 'A face-recognition watchlist', cond: 'is actually on the watchlist', condPl: 'are actually on the watchlist', pos: 'is matched', unit: 'faces', one: 'face' }
+    ];
+    function bayesItem() {
+      const c = pick(CONTEXTS), p = pick([0.1, 0.5, 1, 2, 5, 10, 20, 30, 50]), sens = pick([70, 80, 90, 95, 99]), fpr = pick([0.1, 1, 2, 5, 10, 20]);
+      const tp = (p / 100) * (sens / 100), fp = (1 - p / 100) * (fpr / 100), post = (tp / (tp + fp)) * 100;
+      const N = 10000, has = (N * p) / 100, cTp = (has * sens) / 100, cFp = ((N - has) * fpr) / 100;
+      return {
+        cat: 'POSTERIOR', long: true, unit: `percent chance it ${c.cond}`, v: post,
+        q: `${c.name}: ${p}% of ${c.unit} ${c.condPl}. It catches ${sens}% of those, and wrongly flags ${fpr}% of the rest. One ${c.one} ${c.pos}. How likely is it that it ${c.cond}?`,
+        hint: `Of ${fmtPlain(N)} ${c.unit}: ${fmtPlain(has)} ${c.condPl}, and ${fmtPlain(cTp)} of them get flagged; of the other ${fmtPlain(N - has)}, ${fmtPlain(cFp)} get flagged by mistake. ${fmtPlain(cTp)} ÷ (${fmtPlain(cTp)} + ${fmtPlain(cFp)}) = ${post.toFixed(1)}%.`
+      };
+    }
+    function makeItems(mode) {
+      const n = MODES[mode].count;
+      if (mode === 'oom' || mode === 'ci') return shuffle(BANK).slice(0, n).map((b) => Object.assign({ hint: '' }, b));
+      if (mode === 'ratio') return Array.from({ length: n }, (_, i) => RATIO[(i + rint(0, RATIO.length - 1)) % RATIO.length]());
+      return Array.from({ length: n }, bayesItem);
+    }
+
+    /* ═══ Numbers ═══ */
+    // Accepts 3e6, 3*10^6, 3x10^6, 10^6, 2.5M, 4k, 7G, 1.2B, 1,200,000, 45%.
+    function parseNum(s) {
+      if (s == null) return null;
+      let t = String(s).trim().toLowerCase().replace(/[,\s_]/g, '').replace(/×/g, 'x').replace(/%$/, '');
+      if (!t) return null;
+      let m = t.match(/^([-+]?\d*\.?\d+)?(?:[x*])?10\^([-+]?\d+(?:\.\d+)?)$/);
+      if (m) return (m[1] ? Number(m[1]) : 1) * 10 ** Number(m[2]);
+      m = t.match(/^([-+]?\d*\.?\d+(?:e[-+]?\d+)?)([kmgbt])?$/);
+      if (!m) return null;
+      const mult = { k: 1e3, m: 1e6, g: 1e9, b: 1e9, t: 1e12 }[m[2]] || 1;
+      const v = Number(m[1]) * mult;
+      return Number.isFinite(v) ? v : null;
+    }
+    function fmt(v) {
+      if (v == null || !Number.isFinite(v)) return '—';
+      const a = Math.abs(v);
+      if (a !== 0 && (a < 1e-2 || a >= 1e7)) {
+        const e = Math.floor(Math.log10(a)), m = v / 10 ** e;
+        return `${m.toFixed(2)} × 10<sup>${e}</sup>`;
+      }
+      return v.toLocaleString('en-US', { maximumSignificantDigits: a < 10 ? 3 : 6 });
+    }
+    const dex = (g, t) => Math.abs(Math.log10(g) - Math.log10(t));
+
+    /* ═══ Storage ═══ */
+    function load() {
+      try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.runs) && Array.isArray(d.items)) return d; } catch (e) { /* fresh */ }
+      return { version: 1, runs: [], items: [], stats: {} };
+    }
+    let D = load();
+    function save() {
+      D.items = D.items.slice(-600);
+      D.stats = compute(D);
+      try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* storage full or blocked */ }
+    }
+
+    /* ═══ Scoring ═══
+     * CALIBRATION % = 100 − 2.5 × |interval hit rate − 80| over the last 30 interval items (needs 10). → 50 pts
+     * TIGHTNESS: mean interval width in dex, 0.3 dex or less = full, 2 dex or more = none; only once calibration ≥ 75%. → 30 pts
+     * VOLUME: 2 pts per completed run, up to 10 runs. → 20 pts
+     * ERR MARGIN = mean |log₁₀(guess ÷ truth)| over the last 30 answered magnitude + ratio items. */
+    function compute(d) {
+      const ci = d.items.filter((x) => x.m === 'ci').slice(-30);
+      const hitRate = ci.length >= 10 ? (ci.filter((x) => x.hit).length / ci.length) * 100 : null;
+      const calibration = hitRate == null ? null : clamp(100 - 2.5 * Math.abs(hitRate - 80), 0, 100);
+      const widths = ci.filter((x) => Number.isFinite(x.w)).map((x) => x.w);
+      const width = widths.length ? mean(widths) : null;
+      const calPts = calibration == null ? 0 : (calibration / 100) * 50;
+      const tightUnlocked = calibration != null && calibration >= 75;
+      const tightPts = tightUnlocked && width != null ? clamp((2 - width) / (2 - 0.3), 0, 1) * 30 : 0;
+      const volPts = Math.min(d.runs.length, 10) * 2;
+      const errs = d.items.filter((x) => (x.m === 'oom' || x.m === 'ratio') && Number.isFinite(x.e)).slice(-30).map((x) => x.e);
+      return {
+        runs: d.runs.length, ciItems: ci.length, hitRate, calibration, width, tightUnlocked,
+        calPts, tightPts, volPts, meanLogErr: errs.length ? mean(errs) : null,
+        score: d.runs.length ? Math.round(calPts + tightPts + volPts) : null
+      };
+    }
+    function modeStats(mode) {
+      const runs = D.runs.filter((r) => r.mode === mode);
+      const its = D.items.filter((x) => x.m === mode).slice(-30);
+      const hit = its.length ? Math.round((its.filter((x) => x.hit).length / its.length) * 100) : null;
+      let metric = '—', label = 'MEAN ERROR';
+      if (mode === 'ci') { const w = its.filter((x) => Number.isFinite(x.w)).map((x) => x.w); label = 'MEAN WIDTH'; metric = w.length ? `${mean(w).toFixed(2)} DEX` : '—'; }
+      else if (mode === 'bayes') { const e = its.filter((x) => Number.isFinite(x.e)).map((x) => x.e); metric = e.length ? `${mean(e).toFixed(1)} PTS` : '—'; }
+      else { const e = its.filter((x) => Number.isFinite(x.e)).map((x) => x.e); metric = e.length ? `${mean(e).toFixed(2)} DEX` : '—'; }
+      return { runs: runs.length, hit, metric, label };
+    }
+
+    /* ═══ Views ═══ */
+    let view = 'index';
+    function nav() {
+      const inDrill = view === 'drill';
+      $('#nav').innerHTML = `<button class="pill ${view !== 'drill' ? 'active' : ''}" data-go="index" ${inDrill ? 'disabled' : ''}>00 INDEX</button>` +
+        ORDER.map((k) => `<button class="pill ${S && S.mode === k && view !== 'index' ? 'active' : ''}" data-start="${k}" ${inDrill ? 'disabled' : ''}>${MODES[k].n} ${MODES[k].short}</button>`).join('');
+      document.querySelector('.app-shell').classList.toggle('focus-mode', inDrill);
+    }
+
+    function renderIndex() {
+      view = 'index'; nav();
+      const st = compute(D);
+      const pts = (v, max) => `<b>${v.toFixed(1)}</b> / ${max}`;
+      const bar = (v, max) => `<div class="bar"><i style="width:${(v / max) * 100}%"></i></div>`;
+      const hr = st.hitRate;
+      const recent = D.runs.slice(-8).reverse();
+      $('#view').innerHTML = `
+        <section class="grid hero">
+          <div class="cell">
+            <div class="eyebrow">01 // MIND · 03 // ESTIMATION &amp; CALIBRATION LAB</div>
+            <h1>ESTIMATION &amp;<br />CALIBRATION LAB</h1>
+            <p>Guess fast, then check how honest your confidence is. Four short drills train order-of-magnitude sense,
+              calibrated 80% intervals, mental growth math and Bayesian updates. Each run is a few minutes.</p>
+            <div class="cta">
+              <button class="btn primary" data-start="${st.ciItems < 10 ? 'ci' : pick(ORDER)}">${st.ciItems < 10 ? 'CALIBRATE // 02 INTERVALS' : 'RANDOM DRILL'} <span class="kbd">ENTER</span></button>
+              <button class="btn" data-start="oom">01 MAGNITUDE SPRINT</button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="label">LAB SCORE</div>
+            <div class="score-big"><strong class="tabular">${st.score == null ? '—' : st.score}</strong><span>/ 100</span></div>
+            <div class="brk">
+              <span>CALIBRATION</span><span>${pts(st.calPts, 50)}</span>${bar(st.calPts, 50)}
+              <span>INTERVAL TIGHTNESS ${st.tightUnlocked ? '' : '<span class="lock">· LOCKED UNTIL CAL ≥ 75%</span>'}</span><span>${pts(st.tightPts, 30)}</span>${bar(st.tightPts, 30)}
+              <span>VOLUME · ${Math.min(st.runs, 10)}/10 RUNS</span><span>${pts(st.volPts, 20)}</span>${bar(st.volPts, 20)}
+            </div>
+          </div>
+        </section>
+
+        <section class="grid tele">
+          <div class="cell"><div class="label">RUNS</div><strong class="tabular">${st.runs}</strong><small>2 PTS EACH UP TO 10</small></div>
+          <div class="cell"><div class="label">CALIBRATION %</div><strong class="tabular">${st.calibration == null ? '—' : Math.round(st.calibration) + '%'}</strong>
+            <small>${st.calibration == null ? `NEEDS 10 INTERVAL ITEMS · ${st.ciItems}/10` : `${Math.round(hr)}% HITS · TARGET 80% · LAST ${st.ciItems}`}</small></div>
+          <div class="cell"><div class="label">ERR MARGIN (DEX)</div><strong class="tabular">${st.meanLogErr == null ? '—' : st.meanLogErr.toFixed(2)}</strong>
+            <small>${st.meanLogErr == null ? 'FROM MAGNITUDE + RATIO ITEMS' : `TYPICAL MISS ≈ ×${(10 ** st.meanLogErr).toFixed(2)}`}</small></div>
+          <div class="cell"><div class="label">MEAN INTERVAL WIDTH</div><strong class="tabular">${st.width == null ? '—' : st.width.toFixed(2)}</strong>
+            <small>${st.width == null ? 'DEX · LOWER = TIGHTER' : `DEX · HIGH ÷ LOW ≈ ×${(10 ** st.width).toFixed(1)}`}</small></div>
+        </section>
+
+        <div class="sec-head"><h2>CALIBRATION</h2><span>INTERVAL HIT RATE VS THE 80% TARGET · LAST 30 ITEMS</span></div>
+        <div class="rule" style="padding:34px 24px 30px">
+          <div class="meter">
+            <div class="band" style="left:70%;width:20%" title="Calibration ≥ 75% inside this band"></div>
+            <div class="target" style="left:80%"><span>TARGET 80%</span></div>
+            ${hr == null ? '' : `<div class="you" style="left:${clamp(hr, 0, 100)}%"><span>YOU ${Math.round(hr)}%</span></div>`}
+            <div class="ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+          </div>
+          <p class="label" style="margin-top:30px;line-height:1.7">${hr == null ? 'FINISH ONE 02 // INTERVALS RUN TO PLACE YOUR MARKER.'
+            : hr < 70 ? 'OVERCONFIDENT: THE TRUTH FALLS OUTSIDE YOUR BOUNDS TOO OFTEN. WIDEN THEM.'
+            : hr > 90 ? 'UNDERCONFIDENT: YOUR BOUNDS ARE SAFER THAN 80%. TIGHTEN THEM.'
+            : 'WELL CALIBRATED. NOW TIGHTEN THE BOUNDS WITHOUT LOSING THE HIT RATE.'}</p>
+        </div>
+
+        <div class="sec-head"><h2>DRILLS // 01–04</h2><span>KEYS 1–4 START A DRILL · ENTER SUBMITS · ESC QUITS</span></div>
+        <section class="grid modes">
+          ${ORDER.map((k) => { const m = MODES[k], s = modeStats(k); return `<div class="cell mode">
+            <div class="top"><span class="eyebrow">${m.n} // ${m.short}</span><span class="label">${m.count} ITEMS</span></div>
+            <h3>${m.name}</h3><p>${m.blurb}</p>
+            <div class="rows">
+              <div class="row"><span>RULE</span><b>${m.rule.split(' · ')[1] || m.rule}</b></div>
+              <div class="row"><span>RUNS</span><b>${s.runs}</b></div>
+              <div class="row"><span>HIT RATE · LAST 30</span><b>${s.hit == null ? '—' : s.hit + '%'}</b></div>
+              <div class="row"><span>${s.label}</span><b>${s.metric}</b></div>
+            </div>
+            <button class="btn" data-start="${k}">START ${m.n} <span class="kbd">${Number(m.n)}</span></button>
+          </div>`; }).join('')}
+        </section>
+
+        <div class="sec-head"><h2>RECENT RUNS</h2><span>LAST 8</span></div>
+        ${recent.length ? `<table><thead><tr><th>WHEN</th><th>DRILL</th><th class="n">HITS</th><th class="n">RESULT</th></tr></thead><tbody>
+          ${recent.map((r) => `<tr><td>${new Date(r.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase()}</td>
+            <td><span class="tag">${MODES[r.mode].n}</span> ${MODES[r.mode].short}</td><td class="n">${r.hits}/${r.n}</td><td class="n">${esc(r.metric || '—')}</td></tr>`).join('')}
+        </tbody></table>` : '<div class="empty">NO RUNS YET · PRESS ENTER TO START YOUR FIRST CALIBRATION RUN</div>'}
+
+        <div class="sec-head"><h2>HOW THE SCORE WORKS</h2><span>0–100 · READ BY THE PACE HUB</span></div>
+        <section class="grid how">
+          <div class="cell"><span class="eyebrow">50 PTS</span><h4>CALIBRATION</h4><p>How close your interval hit rate is to 80% over the last 30 interval items. Exactly 80% scores 100%; each point away costs 2.5%. Needs 10 items.</p></div>
+          <div class="cell"><span class="eyebrow">30 PTS</span><h4>TIGHTNESS</h4><p>Unlocks at calibration ≥ 75%. Full marks for intervals averaging 0.3 dex or less (high ÷ low ≈ 2), none at 2 dex (≈ 100×).</p></div>
+          <div class="cell"><span class="eyebrow">20 PTS</span><h4>VOLUME</h4><p>2 points for every completed run of any drill, up to 10 runs. Quitting a run with Esc does not count.</p></div>
+        </section>
+
+        <div class="foot"><span class="label">SAVED IN THIS BROWSER · KEY ${KEY}</span>
+          <button class="btn ghost danger" id="reset" type="button">RESET LAB DATA</button></div>`;
+    }
+
+    /* ═══ Drill engine ═══ */
+    let S = null; // { mode, items, i, results, phase, t0 }
+    const T = { raf: 0, end: 0, dur: 0 };
+
+    function start(mode) {
+      S = { mode, items: makeItems(mode), i: 0, results: [], phase: 'ask' };
+      view = 'drill'; nav(); ask();
+    }
+
+    function ask() {
+      const m = MODES[S.mode], it = S.items[S.i];
+      S.phase = 'ask';
+      const inputs = S.mode === 'ci'
+        ? `<div class="field"><label class="label" for="lo">LOW BOUND</label><input id="lo" autocomplete="off" inputmode="decimal" placeholder="e.g. 2e6" /><span class="read" id="lo-read"></span></div>
+           <div class="field"><label class="label" for="hi">HIGH BOUND</label><input id="hi" autocomplete="off" inputmode="decimal" placeholder="e.g. 5e7" /><span class="read" id="hi-read"></span></div>`
+        : `<div class="field"><label class="label" for="a1">${S.mode === 'bayes' ? 'YOUR ESTIMATE (%)' : 'YOUR ESTIMATE'}</label>
+             <input id="a1" autocomplete="off" inputmode="decimal" placeholder="${S.mode === 'bayes' ? 'e.g. 35' : S.mode === 'oom' ? 'e.g. 1e9 or 3M' : 'e.g. 1.4e11'}" /><span class="read" id="a1-read"></span></div>`;
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">${m.n} //</span> ${m.name}</h2><span class="label tabular">ITEM ${pad2(S.i + 1)} / ${pad2(S.items.length)} · ${m.rule}</span></div>
+        <div class="progress">${S.items.map((_, k) => `<i class="${k < S.results.length ? (S.results[k].hit ? 'hit' : 'miss') : k === S.i ? 'now' : ''}"></i>`).join('')}</div>
+        <div class="timer" id="timer"><i id="tbar"></i></div>
+        <div class="timer-row tabular"><span id="tleft">${m.sec.toFixed(1)} S</span><span>${S.mode === 'ratio' || S.mode === 'bayes' ? 'NO SCRATCHPAD' : 'GUT FIRST, THEN COMMIT'}</span></div>
+        <div class="q"><div class="cat">${esc(it.cat)}</div><h3 class="${it.long ? 'long' : ''}">${it.long ? esc(it.q) : it.q.includes('<sup>') ? it.q : esc(it.q)}</h3><div class="unit">IN ${esc(it.unit.toUpperCase())}</div></div>
+        <div class="answer">${inputs}<button class="btn primary" id="submit" type="button">SUBMIT <span class="kbd">ENTER</span></button></div>
+        <div id="fb"></div>
+        <div class="drill-foot"><span>ACCEPTS 3e6 · 3×10^6 · 10^6 · 2.5M · 4k · 7G · 1,200,000</span><button class="btn ghost" data-quit type="button">QUIT RUN <span class="kbd">ESC</span></button></div>`;
+      const first = $('#lo') || $('#a1');
+      first.focus();
+      startTimer(m.sec);
+    }
+
+    function startTimer(sec) {
+      cancelAnimationFrame(T.raf);
+      T.dur = sec * 1000; T.end = performance.now() + T.dur;
+      const tick = () => {
+        const left = Math.max(0, T.end - performance.now());
+        const bar = $('#tbar'), txt = $('#tleft'), tm = $('#timer');
+        if (bar) bar.style.width = `${(left / T.dur) * 100}%`;
+        if (txt) txt.textContent = `${(left / 1000).toFixed(1)} S`;
+        if (tm) tm.classList.toggle('low', left < T.dur * 0.25);
+        if (left <= 0) { submit(true); return; }
+        T.raf = requestAnimationFrame(tick);
+      };
+      T.raf = requestAnimationFrame(tick);
+    }
+
+    function submit(timeout) {
+      if (!S || S.phase !== 'ask') return;
+      const it = S.items[S.i], mode = S.mode;
+      let r;
+      if (mode === 'ci') {
+        let lo = parseNum($('#lo').value), hi = parseNum($('#hi').value);
+        if (!timeout && (lo == null || hi == null || lo <= 0 || hi <= 0)) { flash('ENTER TWO POSITIVE NUMBERS'); return; }
+        if (lo != null && hi != null && lo > hi) [lo, hi] = [hi, lo];
+        const ok = lo != null && hi != null && lo > 0 && hi > 0;
+        r = { m: 'ci', hit: ok && it.v >= lo && it.v <= hi, w: ok ? Math.log10(hi / lo) : null, to: !ok, given: ok ? `${fmt(lo)} – ${fmt(hi)}` : 'TIME' };
+      } else {
+        const g = parseNum($('#a1').value);
+        if (!timeout && (g == null || (mode !== 'bayes' && g <= 0) || (mode === 'bayes' && (g < 0 || g > 100)))) { flash(mode === 'bayes' ? 'ENTER A PERCENT FROM 0 TO 100' : 'ENTER A POSITIVE NUMBER'); return; }
+        const ok = g != null && (mode === 'bayes' ? g >= 0 && g <= 100 : g > 0);
+        if (mode === 'bayes') { const e = ok ? Math.abs(g - it.v) : null; r = { m: mode, hit: ok && e <= 5, e, to: !ok, given: ok ? `${fmt(g)}%` : 'TIME' }; }
+        else {
+          const e = ok ? dex(g, it.v) : null;
+          r = { m: mode, hit: ok && (mode === 'oom' ? e <= 0.5 : e <= Math.log10(1.15)), e, to: !ok, given: ok ? fmt(g) : 'TIME' };
+        }
+      }
+      cancelAnimationFrame(T.raf);
+      r.t = Date.now(); r.truth = it.v;
+      S.results.push(r);
+      S.phase = 'feedback';
+      feedback(r, it);
+    }
+
+    function flash(msg) {
+      const el = $('#a1-read') || $('#lo-read');
+      if (el) { el.textContent = msg; el.style.color = 'var(--danger)'; }
+    }
+
+    function feedback(r, it) {
+      const mode = S.mode;
+      const errTxt = r.to ? '—' : mode === 'ci' ? `${r.w.toFixed(2)} DEX WIDE` : mode === 'bayes' ? `${r.e.toFixed(1)} PTS` : `${r.e.toFixed(2)} DEX (×${(10 ** r.e).toFixed(2)})`;
+      const truth = mode === 'bayes' ? `${it.v.toFixed(1)}%` : fmt(it.v);
+      document.querySelectorAll('.answer input').forEach((x) => { x.disabled = true; });
+      $('#submit').outerHTML = `<button class="btn primary" id="next" type="button">${S.i + 1 < S.items.length ? 'NEXT' : 'RESULTS'} <span class="kbd">ENTER</span></button>`;
+      $('#fb').innerHTML = `<div class="grid fb">
+          <div class="cell"><div class="label">VERDICT</div><strong class="${r.hit ? 'hit' : 'miss'}">${r.hit ? 'HIT' : r.to ? 'TIME' : 'MISS'}</strong></div>
+          <div class="cell"><div class="label">TRUE VALUE</div><strong>${truth}</strong></div>
+          <div class="cell"><div class="label">${mode === 'ci' ? 'YOUR INTERVAL' : 'YOUR ANSWER'}</div><strong>${r.given}</strong></div>
+          <div class="cell"><div class="label">${mode === 'ci' ? 'WIDTH' : 'ERROR'}</div><strong>${errTxt}</strong></div>
+        </div>${it.hint ? `<div class="explain">${it.hint}</div>` : ''}`;
+      const p = document.querySelectorAll('.progress i')[S.i];
+      if (p) p.className = r.hit ? 'hit' : 'miss';
+      $('#next').focus();
+    }
+
+    function next() {
+      if (!S || S.phase !== 'feedback') return;
+      S.i++;
+      if (S.i < S.items.length) ask(); else finish();
+    }
+
+    function finish() {
+      const res = S.results, mode = S.mode, hits = res.filter((x) => x.hit).length;
+      let metric;
+      if (mode === 'ci') { const w = res.filter((x) => Number.isFinite(x.w)).map((x) => x.w); metric = `${Math.round((hits / res.length) * 100)}% HIT · ${w.length ? mean(w).toFixed(2) : '—'} DEX WIDE`; }
+      else if (mode === 'bayes') { const e = res.filter((x) => Number.isFinite(x.e)).map((x) => x.e); metric = `${e.length ? mean(e).toFixed(1) : '—'} PTS MEAN ERR`; }
+      else { const e = res.filter((x) => Number.isFinite(x.e)).map((x) => x.e); metric = `${e.length ? mean(e).toFixed(2) : '—'} DEX MEAN ERR`; }
+      const before = compute(D).score;
+      D.runs.push({ mode, t: Date.now(), n: res.length, hits, metric });
+      res.forEach((r) => D.items.push({ m: r.m, t: r.t, hit: r.hit, e: Number.isFinite(r.e) ? +r.e.toFixed(4) : null, w: Number.isFinite(r.w) ? +r.w.toFixed(4) : null, to: !!r.to }));
+      save();
+      const st = D.stats, items = S.items, m = MODES[mode];
+      view = 'summary'; nav();
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2><span class="eyebrow">${m.n} //</span> RUN COMPLETE</h2><span class="label">${m.name}</span></div>
+        <section class="grid sum">
+          <div class="cell"><div class="label">HITS</div><strong class="tabular">${hits}/${res.length}</strong></div>
+          <div class="cell"><div class="label">THIS RUN</div><strong class="tabular" style="font-size:1rem;margin-top:16px">${esc(metric)}</strong></div>
+          <div class="cell"><div class="label">LAB SCORE</div><strong class="tabular">${st.score}${before != null && st.score !== before ? ` <span class="label">${st.score > before ? '+' : ''}${st.score - before}</span>` : ''}</strong></div>
+          <div class="cell"><div class="label">CALIBRATION %</div><strong class="tabular">${st.calibration == null ? '—' : Math.round(st.calibration) + '%'}</strong></div>
+        </section>
+        <div class="sec-head"><h2>ITEM BY ITEM</h2><span>${mode === 'ci' ? 'WIDTH IN DEX = LOG₁₀(HIGH ÷ LOW)' : mode === 'bayes' ? 'ERROR IN PERCENTAGE POINTS' : 'ERROR IN DEX = |LOG₁₀(GUESS ÷ TRUTH)|'}</span></div>
+        <table><thead><tr><th>#</th><th>ITEM</th><th class="n">TRUTH</th><th class="n">YOU</th><th class="n">${mode === 'ci' ? 'WIDTH' : 'ERROR'}</th><th class="n">RESULT</th></tr></thead><tbody>
+          ${res.map((r, k) => { const it = items[k]; return `<tr><td>${pad2(k + 1)}</td><td>${it.long ? esc(it.q.split('. One')[0]) + '…' : it.q.includes('<sup>') ? it.q : esc(it.q)}</td>
+            <td class="n">${mode === 'bayes' ? it.v.toFixed(1) + '%' : fmt(it.v)}</td><td class="n">${r.given}</td>
+            <td class="n">${r.to ? '—' : mode === 'ci' ? r.w.toFixed(2) : mode === 'bayes' ? r.e.toFixed(1) : r.e.toFixed(2)}</td>
+            <td class="n ${r.hit ? 'hit' : 'miss'}">${r.hit ? 'HIT' : r.to ? 'TIME' : 'MISS'}</td></tr>`; }).join('')}
+        </tbody></table>
+        <div class="foot"><button class="btn primary" data-start="${mode}" id="again">RUN AGAIN <span class="kbd">ENTER</span></button>
+          <button class="btn" data-go="index">LAB INDEX <span class="kbd">ESC</span></button></div>`;
+      $('#again').focus();
+    }
+
+    function quit() { cancelAnimationFrame(T.raf); S = null; renderIndex(); }
+
+    /* ═══ Live readout under the inputs: how the typed number was understood ═══ */
+    document.addEventListener('input', (e) => {
+      const id = e.target.id; if (!['a1', 'lo', 'hi'].includes(id)) return;
+      const out = $(`#${id}-read`); if (!out) return;
+      const v = parseNum(e.target.value);
+      out.style.color = '';
+      out.innerHTML = e.target.value.trim() === '' ? '' : v == null ? 'NOT A NUMBER YET' : S && S.mode === 'bayes' ? `= ${fmt(v)}%` : `= ${fmt(v)}${v > 0 ? ` · 10<sup>${Math.log10(v).toFixed(1)}</sup>` : ''}`;
+    });
+
+    /* ═══ Events ═══ */
+    document.addEventListener('click', (e) => {
+      const s = e.target.closest('[data-start]'); if (s && !s.disabled) { start(s.dataset.start); return; }
+      const g = e.target.closest('[data-go="index"]'); if (g && !g.disabled) { if (view === 'drill') return; renderIndex(); return; }
+      if (e.target.closest('[data-quit]')) { quit(); return; }
+      if (e.target.closest('#submit')) { submit(false); return; }
+      if (e.target.closest('#next')) { next(); return; }
+      if (e.target.closest('#reset')) {
+        if (confirm('Delete every EstimateLab run and item saved in this browser? This cannot be undone.')) { D = { version: 1, runs: [], items: [], stats: {} }; save(); renderIndex(); }
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (view === 'drill') {
+        if (e.key === 'Escape') { e.preventDefault(); quit(); return; }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (S.phase === 'ask') {
+            if (S.mode === 'ci' && document.activeElement && document.activeElement.id === 'lo' && $('#hi').value.trim() === '') { $('#hi').focus(); return; }
+            submit(false);
+          } else next();
+        }
+        return;
+      }
+      if (e.target.matches && e.target.matches('input, textarea')) return;
+      if (view === 'summary') {
+        if (e.key === 'Escape') { renderIndex(); return; }
+        if (e.key === 'Enter' && document.activeElement && document.activeElement.id !== 'again') { e.preventDefault(); start(S.mode); }
+        return;
+      }
+      if (view === 'index') {
+        const k = { 1: 'oom', 2: 'ci', 3: 'ratio', 4: 'bayes' }[e.key];
+        if (k) { start(k); return; }
+        if (e.key === 'Enter' && document.activeElement === document.body) { const b = document.querySelector('.hero .btn.primary'); if (b) b.click(); }
+      }
+    });
+
+    renderIndex();
+  })();
+  </script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>
