@@ -90,3 +90,9 @@ html[data-pace-mode="light"][data-pace-lab="stck"] .btn-fuego-solid,
 html[data-pace-mode="light"][data-pace-lab="stck"] [class~="bg-[var(--fuego-orange)]"],
 html[data-pace-mode="light"][data-pace-lab="stck"] [class~="hover:bg-[var(--fuego-orange)]"]:hover,
 html[data-pace-mode="light"][data-pace-lab="stck"] [class~="hover:!bg-[var(--fuego-orange)]"]:hover { color: #ffffff !important; }
+
+/* Lab background photo (shared/pace-nav.css): STCK's full-width bands are solid and would hide it,
+   so in dark themes they turn partly see-through; the cards inside keep their own solid fills. */
+html[data-pace-lab]:not([data-pace-mode="light"]) #syllabusSection,
+html[data-pace-lab]:not([data-pace-mode="light"]) section.band-dark { background-color: color-mix(in srgb, var(--bg-card) 72%, transparent) !important; }
+html[data-pace-lab]:not([data-pace-mode="light"]) section.band-light { background-color: color-mix(in srgb, var(--bg) 55%, transparent) !important; }

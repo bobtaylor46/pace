@@ -31,3 +31,26 @@ html.pace-arrive::after {
   .page-wipe { transition: none !important; }
   html.pace-arrive::after { display: none; }
 }
+
+/* ══ Lab background: each lab's own photo behind the page (set by pace-theme.js as --lab-bg),
+   washed with the theme's background color so text stays readable in every theme ══ */
+html[data-pace-lab] {
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .62), rgb(var(--bg-rgb) / .86)),
+    var(--lab-bg) center / cover no-repeat fixed,
+    rgb(var(--bg-rgb)) !important;
+}
+html[data-pace-lab] body { background: transparent !important; }
+/* While a timed drill runs, fade the photo further: nothing should compete with the task */
+html[data-pace-lab]:has(.focus-mode) {
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .88), rgb(var(--bg-rgb) / .94)),
+    var(--lab-bg) center / cover no-repeat fixed,
+    rgb(var(--bg-rgb)) !important;
+}
+html[data-pace-mode="light"][data-pace-lab] {
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .78), rgb(var(--bg-rgb) / .9)),
+    var(--lab-bg) center / cover no-repeat fixed,
+    rgb(var(--bg-rgb)) !important;
+}

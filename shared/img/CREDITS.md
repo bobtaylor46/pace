@@ -12,3 +12,21 @@ All category photos are from Unsplash, used under the Unsplash License (free to 
 | cat-personal.jpg | https://unsplash.com/photos/majestic-mountain-peak-illuminated-by-sunrise-light-mmcSaJrRuCM |
 
 hero-runner.jpg was supplied by you.
+
+## Lab backgrounds
+
+One photo per lab, shown darkened behind it (also Unsplash, same license).
+
+| File | Photo |
+|---|---|
+| lab-neuropace.jpg | https://unsplash.com/photos/human-eye-in-blue-light-5qN8_vLZ3pc |
+| lab-logiclab.jpg | https://unsplash.com/photos/white-chess-king-piece-WTZZomyqaoA |
+| lab-mathlab.jpg | https://unsplash.com/photos/young-boy-writing-complex-formulas-on-a-chalkboard-BpCrX9nwyC0 |
+| lab-codepace.jpg | https://unsplash.com/photos/text-Gll-v69L8iA |
+| lab-careerpace.jpg | https://unsplash.com/photos/white-laptop-computer-on-brown-wooden-table-d4voyH-a1h0 |
+| lab-cpepace.jpg | https://unsplash.com/photos/smartphone-and-computer-monitors-with-code-6sAl6aQ4OWI |
+| lab-typelab.jpg | https://unsplash.com/photos/closeup-photo-of-computer-keyboard-WkfDrhxDMC8 |
+| lab-stck.jpg | https://unsplash.com/photos/books-on-brown-wooden-shelf-2JIvboGLeho |
+| lab-speakpace.jpg | https://unsplash.com/photos/black-and-gray-microphone-on-black-stand-QrqeusbpFMM |
+| lab-goalpace.jpg | https://unsplash.com/photos/stack-of-stones-on-a-foggy-mountain-landscape-C0DXi2SUXk0 |
+| lab-bodypace.jpg | https://unsplash.com/photos/a-row-of-dumbs-in-a-gym-m4Jqyv5VwqY |

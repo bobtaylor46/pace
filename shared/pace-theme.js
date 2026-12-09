@@ -95,7 +95,11 @@
   var accent = (lab && lab.accent) || (cat && cat.accent);
   if (accent) applyPalette(accent, accent);
   else applyPalette(T.signal, T.signal);
-  if (lab) root.setAttribute('data-pace-lab', lab.id);
+  if (lab) {
+    root.setAttribute('data-pace-lab', lab.id);
+    // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
+    set('--lab-bg', 'url("../../shared/img/lab-' + lab.id + '.jpg")');
+  }
 
   // For the hub's theme picker
   window.PACE_THEMES = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name, swatch: [THEMES[k].bg, THEMES[k].signal] }; });
