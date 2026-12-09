@@ -94,12 +94,11 @@
     /* Drill */
     .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
     .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
-    .progress { display: flex; gap: 3px; margin-top: 8px; }
-    .progress i { height: 6px !important; }
+    .progress { display: flex; gap: 3px; margin-top: 14px; }
     .progress i { flex: 1; height: 4px; background: var(--bg-card-hover); }
     .progress i.fast { background: var(--accent); } .progress i.slow { background: var(--warn); } .progress i.miss { background: var(--danger); }
     .progress i.now { background: var(--text-muted); }
-    .timer { position: relative; height: 3px; background: var(--border); margin: 28px 0 8px; }
+    .timer { position: relative; height: 3px; background: var(--border); margin: 40px 0 8px; }
     .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
     .timer.over i { background: var(--warn); }
     .timer .mark { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--text-muted); left: 50%; }
@@ -111,7 +110,7 @@
     .stage input:focus { border-color: var(--accent); }
     .stage input.bad { border-color: var(--danger); color: var(--danger); }
     .verdict { min-height: 1.4em; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .14em; }
-    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
 
     /* Summary */
     .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
@@ -119,12 +118,26 @@
     .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
     .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
 
+    /* Lab progress: fixed to the bottom of the page, on every screen */
+    .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
+      height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding-top: 10px; }
+    .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
+    .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .labbar .lb-seg.next { outline: 1px solid var(--accent); outline-offset: 1px; }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); }
+    .labbar .lb-num { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .labbar .lb-num b { color: var(--accent); font-size: .9rem; }
+    #pace-return { bottom: 10px !important; }
+    main { padding-bottom: 120px; }
+
     @media (max-width: 960px) {
       .hero, .how { grid-template-columns: 1fr; }
       .levels { grid-template-columns: 1fr 1fr; }
       .sum { grid-template-columns: 1fr 1fr; }
     }
-    @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } }
+    @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
   </style>
   <script src="../../shared/labs.js?v=10"></script>
   <script src="../../shared/pace-theme.js?v=3"></script>
@@ -139,6 +152,7 @@
       </button>
     </header>
     <main id="view"></main>
+    <footer class="labbar" id="labbar" aria-label="Lab progress"></footer>
   </div>
 
   <script>
@@ -204,11 +218,24 @@
       try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* storage blocked */ }
     }
 
+    /* ═══ Bottom bar: progress through the 8 levels ═══
+     * Cleared levels are full; the open level fills with its best run (in-time answers ÷ 18). */
+    function renderBar() {
+      const c = cleared(), st = compute();
+      const segs = LEVELS.map((L, i) => {
+        const d = lvData(i), fill = d.cleared ? 1 : i === c ? Math.min(d.bestFast / TO_CLEAR, 1) : 0;
+        return `<div class="lb-seg ${i === c ? 'next' : ''}" title="L${pad2(i + 1)} ${L.name}${d.cleared ? ' · cleared' : i === c ? ` · best ${d.bestFast}/${PER_RUN}` : ' · locked'}"><span>L${pad2(i + 1)}</span><i style="width:${fill * 100}%"></i></div>`;
+      }).join('');
+      $('#labbar').innerHTML = `<span class="lb-label">PROGRESS</span><div class="lb-track">${segs}</div>
+        <span class="lb-num">${c}/${LEVELS.length} LEVELS · <b>${st.score == null ? 0 : st.score}%</b></span>`;
+    }
+
     /* ═══ Index ═══ */
     let view = 'index';
     function renderIndex() {
       view = 'index';
       document.querySelector('.app-shell').classList.remove('focus-mode');
+      renderBar();
       const st = compute(), next = unlockedUpTo();
       const recent = D.runs.slice(-8).reverse();
       $('#view').innerHTML = `
@@ -280,6 +307,7 @@
       const L = LEVELS[lv];
       $('#view').innerHTML = `
         <div class="drill-head"><h2><span class="eyebrow">L${pad2(lv + 1)} //</span> ${L.name}</h2><span class="label mono" id="count"></span></div>
+        <div class="progress" id="prog">${S.qs.map(() => '<i></i>').join('')}</div>
         <div class="timer" id="timer"><i id="tbar"></i><span class="mark" title="Time budget"></span></div>
         <div class="timer-row mono"><span id="tleft"></span><span>BUDGET ${L.budget} S · ENDS AT ${L.budget * 2} S</span></div>
         <div class="stage">
@@ -287,7 +315,6 @@
           <input id="ans" autocomplete="off" inputmode="numeric" aria-label="Your answer" />
           <div class="verdict" id="verdict"></div>
         </div>
-        <div class="progress" id="prog">${S.qs.map(() => '<i></i>').join('')}</div>
         <div class="drill-foot"><span>ACCEPTED AS SOON AS IT IS RIGHT · ENTER = SUBMIT A WRONG GUESS</span><button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
       ask();
     }
@@ -350,6 +377,7 @@
       D.levels[lvKey] = d;
       D.runs.push({ lv: lvKey, t: Date.now(), fast, slow, miss, avg: avg == null ? null : Math.round(avg) });
       save();
+      renderBar();
       const st = D.stats;
       const slowest = S.res.map((x, k) => Object.assign({ k, q: S.qs[k] }, x)).sort((a, b) => (a.kind === 'miss') - (b.kind === 'miss') || b.ms - a.ms);
       const nextLv = Math.min(S.lv + 1, LEVELS.length - 1);
