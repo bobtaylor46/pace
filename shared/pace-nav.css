@@ -36,7 +36,7 @@ html.pace-arrive::after {
    washed with the theme's background color so text stays readable in every theme ══ */
 html[data-pace-lab] {
   background:
-    linear-gradient(rgb(var(--bg-rgb) / .62), rgb(var(--bg-rgb) / .86)),
+    linear-gradient(rgb(var(--bg-rgb) / .4), rgb(var(--bg-rgb) / .74)),
     var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
 }
@@ -44,13 +44,16 @@ html[data-pace-lab] body { background: transparent !important; }
 /* While a timed drill runs, fade the photo further: nothing should compete with the task */
 html[data-pace-lab]:has(.focus-mode) {
   background:
-    linear-gradient(rgb(var(--bg-rgb) / .88), rgb(var(--bg-rgb) / .94)),
+    linear-gradient(rgb(var(--bg-rgb) / .84), rgb(var(--bg-rgb) / .92)),
     var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
 }
 html[data-pace-mode="light"][data-pace-lab] {
   background:
-    linear-gradient(rgb(var(--bg-rgb) / .78), rgb(var(--bg-rgb) / .9)),
+    linear-gradient(rgb(var(--bg-rgb) / .66), rgb(var(--bg-rgb) / .84)),
     var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
 }
+/* CareerPace's panels cover nearly the whole page, so they turn slightly see-through to let its photo show */
+html[data-pace-lab="careerpace"] .hero-card,
+html[data-pace-lab="careerpace"] .panel { background: color-mix(in srgb, var(--bg-card) 78%, transparent) !important; }

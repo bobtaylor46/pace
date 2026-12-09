@@ -98,7 +98,7 @@
   if (lab) {
     root.setAttribute('data-pace-lab', lab.id);
     // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
-    set('--lab-bg', 'url("../../shared/img/lab-' + lab.id + '.jpg")');
+    set('--lab-bg', 'url("../../shared/img/lab-' + lab.id + '.jpg?v=2")');
   }
 
   // For the hub's theme picker
