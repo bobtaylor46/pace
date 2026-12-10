@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TYPELAB // ADAPTIVE TYPING</title>
-  <!-- TYPELAB: adaptive typing for PACE (02 // CAREER), 8 levels from home row to code.
+  <!-- TYPELAB: adaptive typing for PACE (05 // PERSONAL), 8 levels from home row to code.
        It records every keystroke's key, mistake and speed, then builds the next texts around the keys
        and words you get wrong. Self-contained: all styles and logic live in this file. Shared PACE files only add
        the theme colors, the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_typelab_v1'. -->
@@ -14,7 +14,7 @@
       --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
       --border: #25314f; --border-strong: #4a5a84;
       --text: #edf1ff; --text-muted: #a6b1d0; --text-dim: #707c9e;
-      --accent: #818cf8; --signal-ink: #0a0a0b; --danger: #ff5a4f; --warn: #f5b942;
+      --accent: #e879f9; --signal-ink: #0a0a0b; --danger: #ff5a4f; --warn: #f5b942;
       --font-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
       --font-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
     }
@@ -149,7 +149,7 @@
     @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
     @media (prefers-reduced-motion: reduce) { .textbox.idle .c.cur { animation: none; } }
   </style>
-  <script src="../../shared/labs.js?v=11"></script>
+  <script src="../../shared/labs.js?v=12"></script>
   <script src="../../shared/pace-theme.js?v=7"></script>
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=7" />
 </head>
@@ -158,7 +158,7 @@
     <header class="topbar">
       <button class="brand" type="button" data-go="index" title="Lab index">
         <span class="brand-mark" aria-hidden="true"><i></i></span>
-        <span><span class="brand-name">TYPELAB // ADAPTIVE TYPING</span><span class="brand-sub">04 // CAREER · HOME ROW → CODE · V1</span></span>
+        <span><span class="brand-name">TYPELAB // ADAPTIVE TYPING</span><span class="brand-sub">02 // PERSONAL · HOME ROW → CODE · V1</span></span>
       </button>
     </header>
     <main id="view"></main>
@@ -370,7 +370,7 @@
       $('#view').innerHTML = `
         <section class="grid hero">
           <div class="cell">
-            <div class="eyebrow">02 // CAREER · 04 // ADAPTIVE TYPING</div>
+            <div class="eyebrow">05 // PERSONAL · 02 // ADAPTIVE TYPING</div>
             <h1>TYPING THAT<br />LEARNS YOUR<br />MISTAKES</h1>
             <p>Eight levels, from the home row to real code. Every keystroke is recorded: which key, whether it was right, how long it took.
               The next texts are built around the keys you miss and the words you mistype, until they stop being weak.</p>
