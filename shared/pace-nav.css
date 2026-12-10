@@ -54,6 +54,37 @@ html[data-pace-mode="light"][data-pace-lab] {
     var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
 }
-/* CareerPace's panels cover nearly the whole page, so they turn slightly see-through to let its photo show */
-html[data-pace-lab="careerpace"] .hero-card,
-html[data-pace-lab="careerpace"] .panel { background: color-mix(in srgb, var(--bg-card) 78%, transparent) !important; }
+
+/* ══ Frosted glass: every box in a lab is see-through and blurs the lab's photo behind it.
+   --glass is the box tint (the page color, part transparent); --glass-in is the faint fill for rows
+   and cells inside a box. Only outer boxes blur: a blur inside a blur adds nothing. ══ */
+html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .52); --glass-hover: rgb(var(--bg-rgb) / .66); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); --glass-blur: blur(18px) saturate(140%); }
+html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .62); --glass-hover: rgb(var(--bg-rgb) / .78); }
+
+/* Outer boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,
+   BodyPace), TypeLab's and MathLab's grids and bars, STCK's cards. */
+html[data-pace-lab] :is(.hero-card, .panel, .module-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list),
+html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) :is(.grid, .topbar, .labbar) {
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+html[data-pace-lab] .module-card:hover { background: var(--glass-hover) !important; }
+html[data-pace-lab] .hero-index-card { background: transparent !important; }
+/* A faded box would fade its blur too and show the sharp photo: dim what is inside it instead. */
+html[data-pace-lab] :is(.hero-card, .panel, .module-card).locked { opacity: 1 !important; }
+html[data-pace-lab] :is(.hero-card, .panel, .module-card).locked > * { opacity: .5; }
+
+/* Lists and strips drawn as 1px gaps over a border-colored block: drop the block and outline each cell instead. */
+html[data-pace-lab] :is(.domain-bars, .ladders, .matrix-stats, .meta-list, .phase-strip) { background: transparent !important; }
+html[data-pace-lab] :is(.domain-bar-item, .ladder, .m-stat-cell, .meta-row, .phase-cell),
+html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) .grid > .cell {
+  background: var(--glass-in) !important; outline: 1px solid var(--border); outline-offset: 0;
+}
+html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) .grid > .cell.lv:not(.locked):hover { background: rgb(var(--hi-rgb, 255 255 255) / .08) !important; }
+html[data-pace-lab] .weak-limiter { background: var(--glass-in) !important; }
+
+/* STCK: the full-width bands thin out to a light tint (their small text still needs one) so the cards float on the photo. */
+html[data-pace-lab="stck"][data-pace-mode] :is(#syllabusSection, section.band-dark, section.band-light) { background-color: rgb(var(--bg-rgb) / .4) !important; }
+html[data-pace-lab="stck"] header { background-color: var(--glass) !important; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+html[data-pace-lab="stck"] :is(.syllabus-chapter-row, .ink-slab) { background: var(--glass-in) !important; }
+html[data-pace-lab="stck"] .ink-slab:hover { background: rgb(var(--hi-rgb, 255 255 255) / .08) !important; }
