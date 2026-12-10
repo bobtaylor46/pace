@@ -55,20 +55,19 @@ html[data-pace-mode="light"][data-pace-lab] {
     rgb(var(--bg-rgb)) !important;
 }
 
-/* ══ Frosted glass: every box in a lab is see-through and blurs the lab's photo behind it.
-   --glass is the box tint (the page color, part transparent); --glass-in is the faint fill for rows
-   and cells inside a box. Only outer boxes blur: a blur inside a blur adds nothing. ══ */
-html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .52); --glass-hover: rgb(var(--bg-rgb) / .66); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); --glass-blur: blur(18px) saturate(140%); }
-html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .62); --glass-hover: rgb(var(--bg-rgb) / .78); }
+/* ══ Motion glass: every box in a lab shows the lab's photo streaked sideways (lab-<id>-motion.jpg, set by
+   pace-theme.js as --lab-motion). It is fixed to the window like the page photo, so the streaks line up with
+   what is behind the box. --glass is the tint over it; --glass-in is the faint fill for rows and cells inside a box. ══ */
+html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .58); --glass-hover: rgb(var(--bg-rgb) / .7); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); }
+html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .66); --glass-hover: rgb(var(--bg-rgb) / .8); }
 
-/* Outer boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,
+/* Boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,
    BodyPace), TypeLab's and MathLab's grids and bars, STCK's cards. */
 html[data-pace-lab] :is(.hero-card, .panel, .module-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list),
 html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) :is(.grid, .topbar, .labbar) {
-  background: var(--glass) !important;
-  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  background: linear-gradient(var(--glass), var(--glass)), var(--lab-motion) center / cover no-repeat fixed !important;
 }
-html[data-pace-lab] .module-card:hover { background: var(--glass-hover) !important; }
+html[data-pace-lab] .module-card:hover { --glass: var(--glass-hover); }
 html[data-pace-lab] .hero-index-card { background: transparent !important; }
 /* A faded box would fade its blur too and show the sharp photo: dim what is inside it instead. */
 html[data-pace-lab] :is(.hero-card, .panel, .module-card).locked { opacity: 1 !important; }
@@ -85,6 +84,6 @@ html[data-pace-lab] .weak-limiter { background: var(--glass-in) !important; }
 
 /* STCK: the full-width bands thin out to a light tint (their small text still needs one) so the cards float on the photo. */
 html[data-pace-lab="stck"][data-pace-mode] :is(#syllabusSection, section.band-dark, section.band-light) { background-color: rgb(var(--bg-rgb) / .4) !important; }
-html[data-pace-lab="stck"] header { background-color: var(--glass) !important; -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+html[data-pace-lab="stck"] header { background: linear-gradient(var(--glass), var(--glass)), var(--lab-motion) center / cover no-repeat fixed !important; }
 html[data-pace-lab="stck"] :is(.syllabus-chapter-row, .ink-slab) { background: var(--glass-in) !important; }
 html[data-pace-lab="stck"] .ink-slab:hover { background: rgb(var(--hi-rgb, 255 255 255) / .08) !important; }

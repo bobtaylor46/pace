@@ -30,3 +30,5 @@ One photo per lab, shown darkened behind it (also Unsplash, same license).
 | lab-speakpace.jpg | https://unsplash.com/photos/black-and-gray-microphone-on-black-stand-QrqeusbpFMM |
 | lab-goalpace.jpg | https://unsplash.com/photos/stack-of-stones-on-a-foggy-mountain-landscape-C0DXi2SUXk0 |
 | lab-bodypace.jpg | https://unsplash.com/photos/a-row-of-dumbs-in-a-gym-m4Jqyv5VwqY |
+
+The `lab-<id>-motion.jpg` files are the same photos with a sideways motion blur, made for the see-through lab boxes.
