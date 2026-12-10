@@ -522,13 +522,17 @@
     }).join('')}</div>`;
   }
 
+  // DEMO button: opens the looping side-view figure from demos.js (hidden if that file failed to load).
+  const demoBtn = (name, cue) => window.BodyDemos && window.BodyDemos.has(name)
+    ? `<button type="button" class="btn btn-ghost btn-sm demo-btn" data-act="demo" data-name="${esc(name)}" data-cue="${esc(cue)}" title="Watch how it's done">▶ DEMO</button>` : '';
+
   function trackCard(tr, p, out) {
     const unit = p.lv[1] === 'SEC' ? 'SEC' : 'REPS';
     const ev = out && out[tr.id] && EVENT[out[tr.id]];
     return `<article class="module-card wk-card">
       <div class="module-top"><span class="module-tag">${tr.name} // L${p.t.level + 1}/${tr.levels.length} · MAIN</span>
         <span class="module-best tabular">${ev ? `<span class="ev ${ev[1]}">${ev[0]}</span>` : p.t.fails ? '<span class="ev warn">1 MISS</span>' : ''}</span></div>
-      <h3>${esc(p.lv[0])}</h3>
+      <div class="demo-row"><h3>${esc(p.lv[0])}</h3>${demoBtn(p.lv[0], p.lv[4])}</div>
       <p>${esc(p.lv[4])}</p>
       <div class="rx tabular"><strong>${p.sets} × ${p.target}</strong> ${unit}<span>RANGE ${p.lv[2]}–${p.lv[3]}${p.deload ? ' · DELOAD' : ''}</span></div>
       <div class="bar-track"><div class="bar-fill" style="width:${Math.round(levelProgress(tr) * 100)}%"></div></div>
@@ -545,7 +549,7 @@
     const sets = deload ? Math.max(1, a[2] - 1) : a[2];
     return `<article class="module-card wk-card acc-card">
       <div class="module-top"><span class="module-tag">ACCESSORY ${i + 1}</span><span class="module-best tabular">${a[1]}</span></div>
-      <h3>${esc(a[0])}</h3>
+      <div class="demo-row"><h3>${esc(a[0])}</h3>${demoBtn(a[0], a[5])}</div>
       <p>${esc(a[5])}</p>
       <div class="rx tabular"><strong>${sets} × ${a[3]}–${a[4]}</strong> ${a[1]}<span>TOP OF THE RANGE ON EVERY SET → MAKE IT HARDER</span></div>
       <div class="set-inputs">${Array.from({ length: sets }, (_, k) => `<input name="acc-${i}-${k}" type="number" min="0" max="999" inputmode="numeric" placeholder="SET ${k + 1}" aria-label="${esc(a[0])} set ${k + 1}">`).join('')}</div>
@@ -612,7 +616,7 @@
         return `<article class="module-card">
           <div class="module-top"><span class="module-tag">${t.group} // ${t.unit}</span>
             <span class="module-best tabular">${l ? `${l.value} · ${S.score(t.id, l.value)}/100` : 'UNTESTED'}</span></div>
-          <h3>${t.name}</h3>
+          <div class="demo-row"><h3>${t.name}</h3>${demoBtn(t.name, t.how)}</div>
           <p>${esc(t.how)}</p>
           <div class="meta-list tabular">
             <div class="meta-row"><span>TIER</span><strong>${lt ? S.TIERS[lt - 1] : '—'}</strong></div>
@@ -736,6 +740,9 @@
     if (!b || b.tagName === 'SELECT') return;
     const id = b.dataset.id;
     switch (b.dataset.act) {
+      case 'demo':
+        if (window.BodyDemos) window.BodyDemos.open(b.dataset.name, b.dataset.cue);
+        break;
       case 'lvl': {
         const tr = S.TRACKS.find((x) => x.id === id);
         if (!tr) return;
