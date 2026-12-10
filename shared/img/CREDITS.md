@@ -21,7 +21,7 @@ One photo per lab, shown darkened behind it (also Unsplash, same license).
 |---|---|
 | lab-neuropace.jpg | https://unsplash.com/photos/human-eye-in-blue-light-5qN8_vLZ3pc |
 | lab-logiclab.jpg | https://unsplash.com/photos/chessboard-on-table-beside-window-p1opmw12wvk |
-| lab-mathlab.jpg | https://unsplash.com/photos/young-boy-writing-complex-formulas-on-a-chalkboard-BpCrX9nwyC0 |
+| lab-mathlab.jpg | https://unsplash.com/photos/blackboard-with-complex-mathematical-formulas-and-symbols-aTpgq-1PdrU |
 | lab-codepace.jpg | https://unsplash.com/photos/text-Gll-v69L8iA |
 | lab-careerpace.jpg | https://unsplash.com/photos/apple-macbook-beside-computer-mouse-on-table-9l_326FISzk |
 | lab-cpepace.jpg | https://unsplash.com/photos/smartphone-and-computer-monitors-with-code-6sAl6aQ4OWI |
