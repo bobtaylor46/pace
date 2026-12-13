@@ -206,7 +206,7 @@
   function go(view) { st().ui.view = view; S.save(); render(); window.scrollTo(0, 0); }
   // If anything fails while drawing, show what failed instead of a blank page. Saved data is never touched here.
   function render() {
-    try { renderView(); } catch (err) { showCrash(err); }
+    try { renderView(); if (window.BodyClock) window.BodyClock.paint(true); } catch (err) { showCrash(err); }
   }
   function showCrash(err) {
     console.error(err);
@@ -567,6 +567,7 @@
     return `
       <div class="section-head"><h2>WORKOUT // ${F.name}</h2>
         <span class="section-hint tabular">${F.track ? `MAIN EXERCISE + ${accs.length} ACCESSORIES` : 'ONE EXERCISE PER TRACK'} · 2–3 MIN REST · LOG WHAT YOU ACTUALLY DID · BLANK = SKIPPED</span></div>
+      ${window.BodyClock ? window.BodyClock.bar() : ''}
       ${focusBar(focus)}
       <div class="ready-banner ${rd == null ? '' : deload ? 'bad' : rd >= 70 ? 'ok' : ''}">
         ${rd == null ? `NO CHECK-IN TODAY · <button class="link-btn" data-go="body">CHECK IN</button> SO THE WORKOUT CAN ADJUST TO YOUR RECOVERY`
@@ -577,7 +578,7 @@
       <form data-form="workout" data-focus="${focus}">
         <div class="wk-grid">${ps.map(([tr, p]) => trackCard(tr, p, out)).join('')}${accs.map((a, i) => accCard(a, i, deload)).join('')}</div>
         <div class="form-grid wk-extra">
-          <label class="field"><span>MINUTES (COUNTS TOWARDS ${F.track ? F.name : 'EVERY PART'} IN THE MATRIX)</span><input name="minutes" type="number" min="0" max="600" placeholder="EMPTY = ~2.5 MIN PER SET"></label>
+          <label class="field"><span>MINUTES (COUNTS TOWARDS ${F.track ? F.name : 'EVERY PART'} IN THE MATRIX)</span><input name="minutes" type="number" min="0" max="600" placeholder="${window.BodyClock ? 'EMPTY = SESSION CLOCK' : 'EMPTY = ~2.5 MIN PER SET'}"></label>
           <label class="field"><span>EFFORT (RPE 1–10)</span><input name="rpe" type="number" min="1" max="10" placeholder="e.g. 8"></label>
         </div>
         <div class="form-actions"><button class="btn btn-primary btn-lg" type="submit">SAVE WORKOUT & ADAPT</button></div>
@@ -829,13 +830,18 @@
         });
       }
       if (!items.length) { toast('LOG AT LEAST ONE SET', true); return; }
+      // Empty MINUTES: use the session clock's real time (falls back to the per-set estimate when it never ran).
+      const clock = window.BodyClock;
+      if (!(Number(v.minutes) > 0) && clock && clock.running()) v.minutes = clock.minutes();
+      const idleMin = clock && clock.running() ? clock.idleMinutes() : 0;
       st().ui.focus = focus.id; st().ui.focusDate = todayISO(); // keep showing today's workout and its outcome
       st().sessions.push({ id: S.uid(), date: todayISO(), type: focus.name, focus: focus.id, minutes: Number(v.minutes) || 0, rpe: Number(v.rpe) || 0, items, note: '', t: now });
       save('session', `${focus.name} workout · ${items.length} exercise${items.length === 1 ? '' : 's'}${Number(v.minutes) ? ' · ' + Number(v.minutes) + ' min' : ''}${ups.length ? ' · ' + ups.join(' · ') : ''}`);
       lastOutcome = outcome;
       const saved = st().sessions[st().sessions.length - 1];
       const minNote = `${minutesEstimated(saved) ? '~' : '+'}${minutesOf(saved)} MIN → ${focus.track ? focus.name : 'ALL PARTS'}${minutesEstimated(saved) ? ' (ESTIMATED)' : ''}`;
-      toast(ups.length ? `${ups.join(' · ')} · ${minNote}` : `WORKOUT SAVED // ${minNote} · ${weekStats(0).sessions}/${st().settings.weeklyTarget} THIS WEEK`);
+      toast((ups.length ? `${ups.join(' · ')} · ${minNote}` : `WORKOUT SAVED // ${minNote} · ${weekStats(0).sessions}/${st().settings.weeklyTarget} THIS WEEK`) + (idleMin ? ` · ${idleMin} MIN IDLE` : ''));
+      if (clock) clock.reset();
       window.scrollTo(0, 0);
     } else if (kind === 'session') {
       const items = [];

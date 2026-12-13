@@ -378,7 +378,7 @@
 .focus-chip.active { border-color: var(--signal); box-shadow: inset 0 -3px 0 var(--signal); }
 .acc-card { border-style: dashed; }
 @media (max-width: 900px) { .focus-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* ── Exercise demos (js/demos.js) ── */
+/* ── Exercise demo videos (js/demos.js) ── */
 .demo-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .demo-row h3 { margin: 0; }
 .demo-btn { flex: none; padding: 3px 8px; font-size: 10px; letter-spacing: .08em; }
@@ -387,13 +387,24 @@
 .demo-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .demo-card h3 { margin: 0 0 10px; }
 .demo-card p { margin: 10px 0 0; }
-.demo-stage { border: 1px solid var(--border); background: rgb(var(--hi-rgb, 255 255 255) / .03); }
-.dm-svg { display: block; width: 100%; height: auto; }
-.dm-floor { stroke: var(--border); stroke-width: 2; }
-.dm-prop { fill: rgb(var(--hi-rgb, 255 255 255) / .06); stroke: var(--text-dim); stroke-width: 1; }
-.dm-prop.dm-far { opacity: .5; }
-.dm-limb { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-.dm-limb.dm-far { opacity: .42; }
-.dm-torso { stroke-width: 9; }
-.dm-head { fill: var(--accent); }
-.dm-label { fill: var(--text-dim); font: 600 16px var(--font-mono, monospace); }
+.demo-stage { border: 1px solid var(--border); background: #000; }
+.demo-stage video { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
+.demo-missing { padding: 40px 16px; margin: 0; text-align: center; }
+/* ── Session clock (js/clock.js): sticks under the top bar while you scroll the workout ── */
+.wk-clock { position: sticky; top: 53px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding: 10px 16px; margin: 0 0 14px; }
+.ck-cell { display: flex; flex-direction: column; gap: 2px; min-width: 64px; }
+.ck-k { font: 600 10px var(--font-mono); letter-spacing: .12em; color: var(--text-dim); }
+.ck-v { font: 700 20px var(--font-mono); color: var(--text); white-space: nowrap; }
+.ck-main .ck-v { font-size: 30px; color: var(--accent); }
+.ck-state { min-width: 170px; }
+.ck-rest select { font: 600 12px var(--font-mono); background: transparent; color: var(--text); border: 1px solid var(--border); padding: 3px 4px; }
+.ck-rest select option { background: var(--bg-elevated); }
+.ck-btns { display: flex; gap: 6px; margin-left: auto; }
+.wk-clock[data-state="rest"] .ck-state .ck-v { color: var(--ok); }
+.wk-clock[data-state="go"] { border-color: var(--danger, #ff3b1d); }
+.wk-clock[data-state="go"] .ck-state .ck-k, .wk-clock[data-state="go"] .ck-state .ck-v { color: var(--danger, #ff3b1d); }
+.wk-clock[data-state="go"] .ck-state .ck-v { animation: ck-pulse 1s steps(2, end) infinite; }
+.wk-clock[data-state="idle"] .ck-state .ck-v, .wk-clock[data-state="work"] .ck-state .ck-v { font-size: 13px; padding-top: 6px; }
+.wk-clock[data-state="paused"] .ck-main .ck-v { color: var(--text-dim); }
+@keyframes ck-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .wk-clock[data-state="go"] .ck-state .ck-v { animation: none; } }
