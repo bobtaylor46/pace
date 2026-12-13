@@ -1,0 +1,63 @@
+/* PACE // LOCK IN: the power-button screen in front of the hub, shown once per browser session (shared/lockin.js). */
+.lockin {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 9%, var(--bg)) 0%, var(--bg) 62%);
+  color: var(--text); font-family: var(--font-sans);
+  transition: opacity .55s ease, transform .55s cubic-bezier(.6,0,.4,1), filter .55s ease;
+}
+html.lockin-skip .lockin { display: none; }
+html.lockin-open body { overflow: hidden; }
+
+.lockin::before { /* faint scanlines */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / .18) 3px 4px);
+}
+.lockin-tag {
+  font-family: var(--font-mono); font-size: .7rem; letter-spacing: .32em; color: var(--text-dim);
+  display: flex; align-items: center; gap: 10px;
+}
+.lockin-tag i { width: 7px; height: 7px; background: var(--signal); animation: li-blink 1.6s steps(2) infinite; }
+
+/* The button */
+.lockin-btn {
+  position: relative; width: 190px; height: 190px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 40%, var(--bg-card-hover), var(--bg-elevated) 70%);
+  border: 2px solid color-mix(in srgb, var(--signal) 55%, var(--border));
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 11px var(--border), 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 2px 14px rgb(0 0 0 / .5);
+  animation: li-breathe 2.8s ease-in-out infinite;
+  transition: transform .15s ease, background .3s ease, border-color .3s ease;
+}
+.lockin-btn:hover { transform: scale(1.04); border-color: var(--signal); }
+.lockin-btn:active { transform: scale(.96); }
+.lockin-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 16px; }
+.lockin-btn svg.li-icon { width: 78px; height: 78px; fill: none; stroke: var(--signal); stroke-width: 2.4; stroke-linecap: round;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--signal) 70%, transparent)); transition: stroke .3s ease; }
+.lockin-btn svg.li-ring { position: absolute; inset: -18px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; overflow: visible; }
+.li-ring rect { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: square; stroke-dasharray: 100; stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px var(--signal)); }
+
+.lockin-title {
+  font-size: clamp(3rem, 8vw, 5.4rem); font-weight: 800; line-height: .9; letter-spacing: -0.05em; text-transform: uppercase;
+  background: linear-gradient(180deg, var(--h1-top, #fff) 0%, var(--h1-bot, #c9c9cf) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.lockin-title b { color: var(--signal); -webkit-text-fill-color: var(--signal); }
+.lockin-hint { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .28em; color: var(--text-dim); margin-top: -18px; }
+
+/* Activating: the ring charges, the button lights up, then the screen powers off into the hub */
+.lockin.on .lockin-btn { animation: none; background: var(--signal); border-color: var(--signal);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--signal) 18%, transparent), 0 0 90px var(--signal); transition-delay: .55s; }
+.lockin.on .li-icon { stroke: var(--signal-ink, #0a0a0b); filter: none; transition-delay: .55s; }
+.lockin.on .li-ring rect { animation: li-charge .6s cubic-bezier(.5,0,.3,1) forwards; }
+.lockin.on .lockin-tag i { animation: none; background: var(--ok, #22c55e); }
+.lockin.out { opacity: 0; transform: scale(1.08); filter: blur(6px); pointer-events: none; }
+
+@keyframes li-breathe { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 11px var(--border), 0 0 70px color-mix(in srgb, var(--signal) 40%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); } }
+@keyframes li-charge { to { stroke-dashoffset: 0; } }
+@keyframes li-blink { 50% { opacity: .15; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lockin-btn, .lockin-tag i { animation: none; }
+  .lockin.out { transform: none; filter: none; }
+}

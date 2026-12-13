@@ -10,8 +10,19 @@
   <link rel="stylesheet" href="shared/pace-skin.css?v=3" />
   <link rel="stylesheet" href="shared/pace-nav.css?v=2" />
   <link rel="stylesheet" href="shared/hub.css?v=24" />
+  <link rel="stylesheet" href="shared/lockin.css?v=1" />
+  <script src="shared/lockin.js?v=1"></script>
 </head>
 <body>
+  <div id="lockin" class="lockin" role="dialog" aria-label="Lock in to PACE">
+    <div class="lockin-tag"><i></i>PACE // SYS STANDBY</div>
+    <button class="lockin-btn" type="button" aria-label="Lock in">
+      <svg class="li-ring" viewBox="0 0 226 226" aria-hidden="true"><rect x="3" y="3" width="220" height="220" pathLength="100" /></svg>
+      <svg class="li-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8" /><path d="M6.3 6.6a8 8 0 1 0 11.4 0" /></svg>
+    </button>
+    <div class="lockin-title">Lock In<b>.</b></div>
+    <div class="lockin-hint">PRESS TO POWER ON</div>
+  </div>
   <div id="app" class="app-shell">
     <header class="topbar">
       <div class="brand">
