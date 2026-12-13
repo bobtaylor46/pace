@@ -81,6 +81,15 @@ html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) .grid > .cell {
 }
 html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"]) .grid > .cell.lv:not(.locked):hover { background: rgb(var(--hi-rgb, 255 255 255) / .08) !important; }
 html[data-pace-lab] .weak-limiter { background: var(--glass-in) !important; }
+/* NeuroPace drill screen: the HUD, circuit banner and play area are boxes too. Inside them, drill pieces get the faint
+   fill; :where() keeps these rules as weak as NeuroPace's own, so hover, hit and miss colors still win. */
+html[data-pace-lab="neuropace"] :is(.stage-hud, .circuit-banner, .stage-arena) {
+  background: linear-gradient(var(--glass), var(--glass)), var(--lab-motion) center / cover no-repeat fixed !important;
+}
+:where(html[data-pace-lab="neuropace"]) :is(.schulte-grid-wrap, .search-grid, .span-grid, .summary-grid) { background: transparent; }
+:where(html[data-pace-lab="neuropace"]) :is(.schulte-cell, .search-cell, .span-cell, .summary-metric) { outline: 1px solid var(--border); }
+:where(html[data-pace-lab="neuropace"]) :is(.kbd, .schulte-cell, .legend-card, .symbol-active-box, .symbol-queue-box, .stroop-rule-pill, .stroop-btn,
+  .pulse-rule-card, .pulse-ring, .search-target-badge, .search-cell, .span-status, .span-cell.empty, .flanker-hint, .flanker-btn, .summary-metric) { background: var(--glass-in); }
 
 /* STCK: the full-width bands thin out to a light tint (their small text still needs one) so the cards float on the photo. */
 html[data-pace-lab="stck"][data-pace-mode] :is(#syllabusSection, section.band-dark, section.band-light) { background-color: rgb(var(--bg-rgb) / .4) !important; }
