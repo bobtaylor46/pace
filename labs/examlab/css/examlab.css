@@ -134,3 +134,41 @@
 .ek-wbox { fill: var(--bg-card); stroke: var(--border); }
 .ek-w { fill: var(--signal); font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-anchor: middle; }
 .ek-arrowhead { fill: var(--text-dim); }
+
+/* SUBJECTS: one card per minilab, plus STCK subjects that have none yet */
+.el-stats3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 720px) { .el-stats3 { grid-template-columns: 1fr; } }
+.el-subjects { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+.el-subj { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.el-subj h3 { margin: 0; font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.1; }
+.el-subj .el-big strong { font-size: 3rem; }
+.el-subj.empty { border-style: dashed !important; }
+.el-subj.empty h3 { color: var(--text-muted); }
+.el .el-stat > span, .el .el-sub { color: var(--text-muted); }
+.el-subj.empty .el-big strong { color: var(--text-dim); }
+.el-subj-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.el-subj-tag { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; padding: 3px 7px; border: 1px solid var(--ok); color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+.el-subj-tag.warn { border-color: var(--signal); color: var(--signal); }
+p.el-sub { margin: 0; line-height: 1.6; }
+
+/* LEARN: unit list on the left, one card per topic (method + worked example) on the right */
+.el-learn { display: grid; grid-template-columns: 250px 1fr; gap: 18px; align-items: start; max-width: 1240px; }
+@media (max-width: 900px) { .el-learn { grid-template-columns: 1fr; } }
+.el-lnav { position: sticky; top: 74px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 900px) { .el-lnav { position: static; } }
+.el-lnav .hud-label { margin-bottom: 6px; }
+.el-lnav button { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 8px; padding: 8px; text-align: left; font: inherit; font-size: .74rem; font-weight: 600; letter-spacing: .03em; color: var(--text-muted); background: transparent; border: 1px solid transparent; cursor: pointer; }
+.el-lnav button span { font-family: var(--font-mono); font-size: .58rem; color: var(--text-dim); }
+.el-lnav button em { font-style: normal; font-family: var(--font-mono); font-size: .66rem; color: var(--signal); }
+.el-lnav button:hover { border-color: var(--border); color: var(--text); }
+.el-lnav button.on { border-color: var(--signal); color: var(--text); background: color-mix(in srgb, var(--signal) 12%, transparent); }
+.el-lmain { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.el-lhead { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.el-lhead h2 { margin: 0; font-size: 2rem; letter-spacing: -0.03em; line-height: 1; }
+.el-lhead .hero-desc { margin: 0; }
+.el-lcard { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.el-steps { margin: 0; padding-left: 22px; color: var(--text-muted); line-height: 1.65; }
+.el-example { display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px dashed var(--border); }
+.el-exhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.el-reveal { align-self: flex-start; }
+.el-learnbtn { padding: 2px 8px !important; font-size: .58rem !important; }

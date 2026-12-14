@@ -240,6 +240,22 @@
     if (!noFinalSwap) { swap(b, i, b.length - 1); rows.push(`pivot ${p} swaps with the first larger item → ${b.join(' ')}`); }
     return { b, rows, at: i };
   };
+  // Items that shift right when x is inserted into the sorted part (= items larger than x).
+  S.insertShifts = (sorted, x) => sorted.filter((y) => y > x).length;
+  // Total shifts of a whole insertion sort = number of pairs out of order.
+  S.insertionMoves = (a) => { let m = 0; for (let i = 0; i < a.length; i++) for (let j = i + 1; j < a.length; j++) if (a[i] > a[j]) m++; return m; };
+  // Merge B into the free space at the back of A (LeetCode 88): fill from the back with the larger item. Returns the items written, in order, until B is used up.
+  S.mergeBack = (A, B, smallerBug) => {
+    const out = []; let i = A.length - 1, j = B.length - 1;
+    while (j >= 0) {
+      const takeA = i >= 0 && (smallerBug ? A[i] < B[j] : A[i] > B[j]);
+      out.push(takeA ? A[i--] : B[j--]);
+      if (out.length > A.length + B.length) break;
+    }
+    return { writes: out, stay: A.slice(0, i + 1) };
+  };
+  // Closest pair: after sorting, only neighbours need checking. bug = neighbours of the UNSORTED list.
+  S.closestPair = (xs, bug) => { const s = bug ? xs.slice() : xs.slice().sort((a, b) => a - b); let best = Infinity, at = 0; for (let i = 1; i < s.length; i++) { const g = Math.abs(s[i] - s[i - 1]); if (g < best) { best = g; at = i; } } return { gap: best, pair: [s[at - 1], s[at]], sorted: s }; };
   S.overlapCheck = (meetings) => {
     const m = meetings.slice().sort((x, y) => x[0] - y[0]);
     for (let i = 1; i < m.length; i++) if (m[i][0] < m[i - 1][1]) return { ok: false, a: m[i], b: m[i - 1], sorted: m };
@@ -271,6 +287,12 @@
   /* ── W13 · order of work ── */
   S.kthLargest = (arr, k) => { let h = []; arr.forEach((x) => { h = S.heapInsert(h, x, true).h; if (h.length > k) h = S.heapPop(h, true).h; }); return { heap: h.slice().sort((a, b) => a - b), ans: h[0] }; };
   S.alerts = (alerts, price) => { const sorted = alerts.slice().sort((a, b) => a - b), sent = []; let looks = 0; for (const x of sorted) { looks++; if (x <= price) sent.push(x); else break; } return { sent, looks }; };
+  // The wrong first try: a MAX-heap of size k that removes its top keeps the k SMALLEST.
+  S.kthMaxHeapBug = (arr, k) => arr.slice().sort((a, b) => a - b).slice(0, Math.min(k, arr.length));
+  // Prices arrive one by one; at each price, send every alert whose level is ≤ the price (look at the top again after each send).
+  S.alertStream = (alerts, prices) => { const h = alerts.slice().sort((a, b) => a - b); return prices.map((p) => { const sent = []; while (h.length && h[0] <= p) sent.push(h.shift()); return sent; }); };
+  // Last stone weight (LeetCode 1046): smash the two heaviest; the difference goes back. Returns what is left (0 if nothing).
+  S.lastStone = (xs) => { let h = xs.slice(); const rows = []; while (h.length > 1) { h.sort((a, b) => b - a); const [x, y] = h.splice(0, 2), back = x - y; if (back) h.push(back); rows.push([`${x} and ${y}`, back || 'nothing', h.slice().sort((a, b) => b - a).join(' ') || 'empty']); } return { left: h[0] || 0, rows }; };
   // Kahn's method with a queue of ready tasks (ready ones taken in alphabetical order).
   S.kahn = (ids, edges) => {
     const indeg = {}, out = {};

@@ -60,6 +60,15 @@ html[data-pace-mode="light"][data-pace-lab] {
    what is behind the box. --glass is the tint over it; --glass-in is the faint fill for rows and cells inside a box. ══ */
 html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .58); --glass-hover: rgb(var(--bg-rgb) / .7); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); }
 html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .66); --glass-hover: rgb(var(--bg-rgb) / .8); }
+/* KNOWLEDGE labs (STCK, EXAMLAB): their library photo is bright, so on dark themes wash it much darker,
+   page and boxes both, to keep them as dark as the other labs. */
+html:not([data-pace-mode="light"]):is([data-pace-lab="stck"], [data-pace-lab="examlab"]) {
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .8), rgb(var(--bg-rgb) / .92)),
+    var(--lab-bg) center / cover no-repeat fixed,
+    rgb(var(--bg-rgb)) !important;
+  --glass: rgb(var(--bg-rgb) / .8); --glass-hover: rgb(var(--bg-rgb) / .88);
+}
 
 /* Boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,
    BodyPace), TypeLab's and MathLab's grids and bars, STCK's cards. */

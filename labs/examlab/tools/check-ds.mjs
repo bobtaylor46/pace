@@ -64,6 +64,32 @@ eq('Q54 probing', S.probing(7, [10, 17, 24, 5, 12]).t.indexOf(12), 0);
 eq('Q56 two sum', S.twoSum([5, 1, 9, 6, 4], 10), [1, 2]);
 eq('Q59 window', S.longestNoRepeat('xabbacd'), 4);
 
+// ── W12 / W13 slide examples ──
+eq('W12 insertion 5 2 8 1', S.insertionAfter([5, 2, 8, 1], 3), [1, 2, 5, 8]);
+eq('W12 insert 1 into 2 5 8 → moves', S.insertShifts([2, 5, 8], 1), 3);
+eq('W12 4 reversed → moves', S.insertionMoves([4, 3, 2, 1]), 6);
+eq('W12 merge 1 3 6 + 2 4', S.mergeSteps([1, 3, 6], [2, 4], 5), [1, 2, 3, 4, 6]);
+eq('W12 merge from the back', S.mergeBack([1, 3, 6], [2, 4]), { writes: [6, 4, 3, 2], stay: [1] });
+eq('W12 partition 5 2 8 1 6', S.partition([5, 2, 8, 1, 6]).b, [5, 2, 1, 6, 8]);
+eq('W12 meetings (1,4)(6,8)(3,5)', S.overlapCheck([[1, 4], [6, 8], [3, 5]]).ok, false);
+eq('W12 back-to-back', S.overlapCheck([[1, 4], [4, 6]]).ok, true);
+eq('W12 two equal meetings', S.overlapCheck([[2, 5], [2, 5]]).ok, false);
+eq('W12 rooms', S.rooms([[1, 4], [3, 5], [6, 8]]), 2);
+eq('W12 Kruskal', S.kruskal('ABCD'.split(''), [['A', 'B', 1], ['B', 'C', 2], ['A', 'C', 3], ['C', 'D', 4], ['B', 'D', 5]].map(([a, b, w]) => ({ a, b, w }))).total, 7);
+eq('W12 closest pair', S.closestPair([40, 12, 31, 15, 50]).gap, 3);
+eq('W13 2nd largest', S.kthLargest([5, 2, 9, 1, 7], 2), { heap: [7, 9], ans: 7 });
+eq('W13 gate after 5 2 9', S.kthLargest([5, 2, 9], 2).heap, [5, 9]);
+eq('W13 max-heap bug', S.kthMaxHeapBug([5, 2, 9, 1, 7], 2), [1, 2]);
+eq('W13 ties 5 5 3', S.kthLargest([5, 5, 3], 2).ans, 5);
+eq('W13 build 5 2 9 1 7', S.buildHeap([5, 2, 9, 1, 7]).h, [9, 7, 5, 1, 2]);
+eq('W13 insert 8', S.heapInsert([9, 7, 5, 1, 2], 8).h, [9, 7, 8, 1, 2, 5]);
+eq('W13 remove top', S.heapPop([9, 7, 5, 1, 2]).h, [7, 2, 5, 1]);
+eq('W13 heap sort trace', [1, 2, 3, 4].map((k) => S.heapSortSteps([9, 7, 5, 1, 2], k).h), [[7, 2, 5, 1, 9], [5, 2, 1, 7, 9], [2, 1, 5, 7, 9], [1, 2, 5, 7, 9]]);
+eq('W13 alerts stream', S.alertStream([120, 150, 135], [100, 130, 140, 160]), [[], [120], [135], [150]]);
+eq('W13 alerts equal level', S.alertStream([120, 120], [125]), [[120, 120]]);
+eq('W13 course orders', [['P', 'M', 'DS', 'DB', 'AL'], ['M', 'P', 'DS', 'AL', 'DB'], ['P', 'DS', 'AL', 'M', 'DB']].map((o) => S.validOrder(o, [['P', 'DS'], ['DS', 'DB'], ['DS', 'AL'], ['M', 'AL']])), [true, true, false]);
+eq('W13 last stone', S.lastStone([5, 2, 9, 1, 7]).left, 0);
+
 // ── generators ──
 const pack = (window.EXAM_PACKS || []).find((p) => p.id === 'ds');
 if (pack) {

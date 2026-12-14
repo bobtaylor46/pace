@@ -10,7 +10,11 @@
  * Readiness = the mean rating over ALL topics (an unseen topic counts 0), so it also measures coverage.
  *
  * Storage (localStorage 'examlab.v1'): { packs: { <id>: { topics: { <topicId>: { r, n, c, last, seen } },
- *   log: [{ t, topic, d, ok, m }] } }, ui: { pack, examDate, focus: { <packId>: [unitIds] } } } */
+ *   log: [{ t, topic, d, ok, m }], ready, name, match, examDate } }, ui: { pack, focus: { <packId>: [unitIds] } } }
+ *
+ * Minilabs. Each pack is one subject's minilab. The SUBJECTS screen lists them next to STCK's subject list
+ * (the courses with an exam): a subject without a minilab yet shows as a slot to fill.
+ * shared/labs.js (PACE_EXAM.coverage) turns this into the hub's KNOWLEDGE score. */
 (function () {
   'use strict';
   const KEY = 'examlab.v1', START = 20, STEP = 4, MOCK_N = 20, LOG_MAX = 4000;
@@ -25,13 +29,16 @@
     try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.packs) { d.ui = d.ui || {}; return d; } } catch (e) { /* fresh */ }
     return { packs: {}, ui: {} };
   }
-  const save = () => { if (pack) { pd().ready = readiness(); pd().name = pack.name; } try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('COULD NOT SAVE', true); } };
+  const save = () => { if (pack) { pd().ready = readiness(); pd().name = pack.name; pd().match = pack.match || [pack.name]; } try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { toast('COULD NOT SAVE', true); } };
   function toast(msg, err) {
     const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : '');
     clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.add('hidden'), 1800);
   }
 
   let pack = PACKS.find((p) => p.id === data.ui.pack) || PACKS[0];
+  const pdOf = (p) => data.packs[p.id] || { topics: {}, log: [] };
+  const readinessOf = (p) => { const t = pdOf(p).topics; return Math.round(p.topics.reduce((s, x) => s + (t[x.id] && t[x.id].n ? t[x.id].r : 0), 0) / p.topics.length); };
+  if (data.ui.examDate && pack) { const d0 = (data.packs[pack.id] = data.packs[pack.id] || { topics: {}, log: [] }); if (!d0.examDate) d0.examDate = data.ui.examDate; delete data.ui.examDate; } // exam dates are per subject now
   const pd = () => (data.packs[pack.id] = data.packs[pack.id] || { topics: {}, log: [] });
   const ts = (id) => pd().topics[id] || { r: START, n: 0, c: 0, last: 0, seen: false };
   const setTs = (id, v) => { pd().topics[id] = v; };
@@ -87,22 +94,66 @@
 
   /* ── views ── */
   const main = () => $('#main');
-  let view = 'home', drill = null, mock = null;
+  let view = 'subjects', drill = null, mock = null;
 
   function nav() {
-    const items = [['home', 'OVERVIEW'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']];
+    const items = [['subjects', 'SUBJECTS'], ['home', pack ? pack.short || pack.name : 'OVERVIEW'], ['learn', 'LEARN'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']];
     $('#topbar-nav').innerHTML = items.map(([id, label]) => `<button class="nav-pill${view === id ? ' active' : ''}" data-nav="${id}">${label}</button>`).join('');
   }
   function go(v) { view = v; nav(); render(); window.scrollTo(0, 0); }
   function render() {
-    if (!pack) { main().innerHTML = '<section class="panel el-pad">No subject pack is loaded.</section>'; return; }
+    if (view === 'subjects' || !pack) return renderSubjects();
     if (view === 'drill') return renderDrill();
+    if (view === 'learn') return renderLearn();
     if (view === 'mock') return renderMock();
     renderHome();
   }
 
   const bar = (v) => `<span class="el-bar"><i style="width:${Math.round(v)}%"></i></span>`;
-  const daysLeft = () => { if (!data.ui.examDate) return null; const d = new Date(data.ui.examDate + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); };
+  const daysTo = (iso) => { if (!iso) return null; const d = new Date(iso + 'T00:00:00'), t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 864e5); };
+  const daysLeft = () => daysTo(pd().examDate);
+
+  function renderSubjects() {
+    // Re-rate every started minilab from its topics (a pack may have gained topics since), so the hub stays in step.
+    let changed = false;
+    PACKS.forEach((p) => { const d = data.packs[p.id]; if (!d) return; const r = readinessOf(p); if (d.ready !== r || !d.match) { d.ready = r; d.name = p.name; d.match = p.match || [p.name]; changed = true; } });
+    if (changed) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* shown on the next save */ } }
+    const E = window.PACE_EXAM, stck = E ? E.stckSubjects() : [];
+    const owns = (p, name) => E && E.claims((p.match || []).concat(p.name), name);
+    const cov = E ? E.coverage(data) : { total: 0, drilled: 0, score: null };
+    const missing = stck.filter((n) => !PACKS.some((p) => owns(p, n)));
+    const cards = PACKS.map((p) => {
+      const r = readinessOf(p), q = pdOf(p).log.length, left = daysTo(pdOf(p).examDate), st = stck.find((n) => owns(p, n));
+      return `<div class="panel el-subj">
+        <div class="el-subj-top"><span class="hud-label">${esc(p.course || 'EXAM')}</span><span class="el-subj-tag${st ? '' : ' warn'}">${st ? `STCK · ${esc(st)}` : 'NOT IN STCK'}</span></div>
+        <h3>${esc(p.name)}</h3>
+        <div class="el-big"><strong class="tabular">${r}</strong><span>/ 100 READY</span></div>
+        ${bar(r)}
+        <div class="el-sub">${q} QUESTIONS · ${p.topics.length} TOPICS${left != null ? ` · ${left < 0 ? 'EXAM PAST' : left === 0 ? 'EXAM TODAY' : `${left} DAY${left === 1 ? '' : 'S'} TO EXAM`}` : ''}</div>
+        <div class="el-actions"><button class="btn btn-primary" data-drillpack="${p.id}">DRILL</button><button class="btn btn-ghost" data-learnpack="${p.id}">LEARN</button><button class="btn btn-ghost" data-open="${p.id}">OPEN</button></div>
+      </div>`;
+    }).concat(missing.map((n) => `<div class="panel el-subj empty">
+        <div class="el-subj-top"><span class="hud-label">FROM STCK</span><span class="el-subj-tag warn">NO MINILAB YET</span></div>
+        <h3>${esc(n)}</h3>
+        <div class="el-big"><strong class="tabular">0</strong><span>/ 100 READY</span></div>
+        ${bar(0)}
+        <p class="el-sub">Send Claude this course's slides and a practice paper to build its minilab. Until then it counts as 0.</p>
+      </div>`));
+    main().innerHTML = `<section class="view el">
+      <div class="el-head">
+        <div class="eyebrow">EXAMLAB // SUBJECTS</div>
+        <h1>EXAMLAB<span class="el-dot">.</span></h1>
+        <p class="hero-desc">One minilab per exam subject. Your subject list comes from STCK, so a course you add there shows up here as a slot to fill. Every subject counts toward KNOWLEDGE on the hub, and an undrilled one counts as 0.</p>
+      </div>
+      <div class="el-stats el-stats3">
+        <div class="panel el-stat"><strong class="tabular">${cov.total ? `${cov.drilled}/${cov.total}` : '—'}</strong><span>SUBJECTS DRILLED</span></div>
+        <div class="panel el-stat"><strong class="tabular">${cov.score == null ? '—' : cov.score}</strong><span>EXAM READINESS · ALL SUBJECTS</span></div>
+        <div class="panel el-stat"><strong class="tabular">${PACKS.length}</strong><span>MINILAB${PACKS.length === 1 ? '' : 'S'} BUILT</span></div>
+      </div>
+      ${stck.length ? '' : '<div class="panel el-sh"><div class="panel-sub">STCK has no subjects yet. Add your exam courses there and they appear here.</div></div>'}
+      <div class="el-subjects">${cards.join('')}</div>
+    </section>`;
+  }
 
   function renderHome() {
     const R = readiness(), log = pd().log, recent = log.slice(-100), acc = recent.length ? Math.round((100 * recent.filter((x) => x.ok).length) / recent.length) : null;
@@ -113,7 +164,6 @@
           <div class="eyebrow">EXAMLAB // ${esc(pack.course || 'EXAM PREP')}</div>
           <h1>${esc(pack.name)}<span class="el-dot">.</span></h1>
           <p class="hero-desc">${esc(pack.blurb || '')} Every question is generated fresh at your level + ${STEP}, so it is always a little harder than what you can already do.</p>
-          ${PACKS.length > 1 ? `<div class="el-packs">${PACKS.map((p) => `<button class="btn btn-sm ${p === pack ? 'btn-primary' : 'btn-ghost'}" data-pack="${p.id}">${esc(p.name)}</button>`).join('')}</div>` : ''}
         </div>
         <div class="el-top">
           <div class="panel el-ready">
@@ -130,18 +180,18 @@
             <div class="panel el-stat"><strong class="tabular">${log.length}</strong><span>QUESTIONS ANSWERED</span></div>
             <div class="panel el-stat"><strong class="tabular">${acc == null ? '—' : acc + '%'}</strong><span>ACCURACY · LAST 100</span></div>
             <div class="panel el-stat"><strong class="tabular">${left == null ? '—' : left < 0 ? 'PAST' : left}</strong><span>${left == null ? 'DAYS TO EXAM' : left === 1 ? 'DAY TO EXAM' : 'DAYS TO EXAM'}</span>
-              <label class="el-date">EXAM DATE <input type="date" id="el-date" value="${esc(data.ui.examDate || '')}"></label></div>
+              <label class="el-date">EXAM DATE <input type="date" id="el-date" value="${esc(pd().examDate || '')}"></label></div>
             <div class="panel el-stat"><strong class="tabular">${Math.round(pack.topics.reduce((s, t) => s + ts(t.id).r, 0) / pack.topics.length) + STEP}</strong><span>AVERAGE QUESTION LEVEL</span></div>
           </div>
         </div>
-        <div class="panel el-sh"><div><div class="hud-label">UNITS</div><div class="panel-sub">Tick the units the smart drill should use. Click a topic to drill only that one.</div></div></div>
+        <div class="panel el-sh"><div><div class="hud-label">UNITS</div><div class="panel-sub">Tick the units the smart drill should use. Click a topic to drill only that one, or LEARN to study a unit first.</div></div></div>
         <div class="el-units">
           ${pack.units.map((u) => {
             const tt = pack.topics.filter((t) => t.unit === u.id), on = f.includes(u.id), us = unitScore(u);
             return `<div class="panel el-unit${on ? '' : ' off'}">
               <div class="el-unit-head">
                 <label class="el-check"><input type="checkbox" data-focus="${u.id}" ${on ? 'checked' : ''}><span>${esc(u.week)}</span></label>
-                <strong>${esc(u.name)}</strong><em class="tabular">${us}</em>
+                <strong>${esc(u.name)}</strong><button class="btn btn-sm btn-ghost el-learnbtn" data-learn="${u.id}">LEARN</button><em class="tabular">${us}</em>
               </div>
               ${bar(us)}
               <ul class="el-topics">${tt.map((t) => { const s = ts(t.id); return `<li><button data-topic="${t.id}"><span>${esc(t.name)}</span><span class="el-tr">${s.n ? `<b class="tabular">${Math.round(s.r)}</b>${bar(s.r)}` : '<i>NEW</i>'}</span></button></li>`; }).join('')}</ul>
@@ -156,6 +206,51 @@
         </details>
       </section>`;
   }
+
+  /* ── learn: per unit, every topic's method plus a worked example to try (answers here never change your level) ── */
+  const learnEx = {}, learnPick = {};
+  const learnUnit = () => { const id = ((data.ui.learn || {})[pack.id]); return pack.units.find((u) => u.id === id) || pack.units[0]; };
+  function exampleFor(t, fresh) {
+    if (fresh || !learnEx[t.id]) { learnEx[t.id] = makeQ(t, clamp(ts(t.id).r)); delete learnPick[t.id]; }
+    return learnEx[t.id];
+  }
+  function learnCard(t) {
+    const s = ts(t.id), q = exampleFor(t), pick = learnPick[t.id], done = pick != null;
+    return `<article class="panel el-lcard" id="lt-${t.id}" data-lt="${t.id}">
+      <div class="el-qhead"><strong>${esc(t.name)}</strong><span class="tabular">${s.n ? `YOUR LEVEL ${Math.round(s.r)}` : 'NOT DRILLED YET'}</span><button class="btn btn-sm btn-primary" data-topic="${t.id}">DRILL THIS</button></div>
+      <p class="el-idea">${t.lesson.idea}</p>
+      <ol class="el-steps">${t.lesson.how.map((h) => `<li>${h}</li>`).join('')}</ol>
+      <p class="el-trap"><b>TRAP</b> ${t.lesson.trap}</p>
+      ${q ? `<div class="el-example">
+        <div class="el-exhead"><span class="hud-label">WORKED EXAMPLE · TRY IT FIRST</span><button class="btn btn-sm btn-ghost" data-reex="${t.id}">ANOTHER EXAMPLE</button></div>
+        <div class="el-q">${q.q}</div>
+        ${q.fig ? `<div class="el-fig">${q.fig}</div>` : ''}
+        ${optsHtml(q, pick, done)}
+        ${done ? `${pick < 0 ? '' : `<div class="el-result ${pick === q.ans ? 'ok' : 'bad'}"><strong>${pick === q.ans ? 'RIGHT' : 'NOT QUITE'}</strong><span>PRACTICE · LEVEL UNCHANGED</span></div>`}
+          <div class="el-why"><div class="hud-label">WORKED ANSWER</div><div class="el-why-body">${q.why}</div></div>`
+        : '<button class="btn btn-sm btn-ghost el-reveal" data-reveal="' + t.id + '">JUST SHOW ME THE ANSWER</button>'}
+      </div>` : ''}
+    </article>`;
+  }
+  function renderLearn() {
+    const u = learnUnit(), tt = pack.topics.filter((t) => t.unit === u.id), i = pack.units.indexOf(u);
+    main().innerHTML = `<section class="view el el-learn">
+      <aside class="panel el-lnav">
+        <div class="hud-label">LEARN · ${esc(pack.name)}</div>
+        ${pack.units.map((x) => `<button class="${x === u ? 'on' : ''}" data-learn="${x.id}"><span>${esc(x.week)}</span>${esc(x.name)}<em class="tabular">${unitScore(x)}</em></button>`).join('')}
+      </aside>
+      <div class="el-lmain">
+        <div class="panel el-lhead">
+          <div class="eyebrow">${esc(u.week)} · ${tt.length} TOPIC${tt.length === 1 ? '' : 'S'}</div>
+          <h2>${esc(u.name)}</h2>
+          <p class="hero-desc">Just what the drills need: the idea, the steps, the trap, and one example in the exam's style. Pick an answer to check yourself; nothing here changes your level.</p>
+          <div class="el-actions"><button class="btn btn-primary" data-drillunit="${u.id}">DRILL THIS UNIT</button>${i < pack.units.length - 1 ? `<button class="btn btn-ghost" data-learn="${pack.units[i + 1].id}">NEXT UNIT →</button>` : ''}</div>
+        </div>
+        ${tt.map(learnCard).join('')}
+      </div>
+    </section>`;
+  }
+  const redrawCard = (id) => { const el = document.getElementById('lt-' + id); if (el) el.outerHTML = learnCard(topicById(id)); };
 
   /* ── drill ── */
   function startDrill(only) { drill = { only: only || null, last: null, q: null, picked: null, done: 0, right: 0, streak: 0, lesson: false }; nextQ(); go('drill'); }
@@ -287,7 +382,16 @@
     if (ds.nav) { if (ds.nav === 'drill' && !drill) return startDrill(); return go(ds.nav); }
     if (ds.go === 'drill') return startDrill();
     if (ds.go === 'mock') { mock = null; return go('mock'); }
-    if (ds.pack) { pack = PACKS.find((p) => p.id === ds.pack); data.ui.pack = pack.id; drill = null; mock = null; save(); return render(); }
+    if (ds.open || ds.drillpack || ds.learnpack) {
+      const p = PACKS.find((x) => x.id === (ds.open || ds.drillpack || ds.learnpack));
+      if (p !== pack) { pack = p; drill = null; mock = null; }
+      data.ui.pack = pack.id; save();
+      return ds.drillpack ? startDrill() : go(ds.learnpack ? 'learn' : 'home');
+    }
+    if (ds.learn) { data.ui.learn = data.ui.learn || {}; data.ui.learn[pack.id] = ds.learn; save(); return go('learn'); }
+    if (ds.reex) return redrawCard((exampleFor(topicById(ds.reex), true), ds.reex));
+    if (ds.reveal) { learnPick[ds.reveal] = -1; return redrawCard(ds.reveal); }
+    if (ds.drillunit) { data.ui.focus = data.ui.focus || {}; data.ui.focus[pack.id] = [ds.drillunit]; save(); toast('SMART DRILL SET TO THIS UNIT'); return startDrill(); }
     if (ds.topic) return startDrill(ds.topic);
     if (ds.focus) {
       const f = focus().slice(), i = f.indexOf(ds.focus);
@@ -297,6 +401,7 @@
     if (ds.opt != null) {
       const i = +ds.opt;
       if (view === 'drill') return answerDrill(i);
+      if (view === 'learn') { const c = b.closest('[data-lt]'); if (c && learnPick[c.dataset.lt] == null) { learnPick[c.dataset.lt] = i; redrawCard(c.dataset.lt); } return; }
       if (view === 'mock' && mock && !mock.done) { mock.picks[mock.at] = i; return renderMock(); }
     }
     if (ds.jump != null) { mock.at = +ds.jump; return renderMock(); }
@@ -318,7 +423,7 @@
     }
   });
   document.addEventListener('change', (ev) => {
-    if (ev.target.id === 'el-date') { data.ui.examDate = ev.target.value || null; save(); renderHome(); }
+    if (ev.target.id === 'el-date') { pd().examDate = ev.target.value || null; save(); renderHome(); }
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.target.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
@@ -334,7 +439,7 @@
     }
   });
   setInterval(() => { const c = $('#el-clock'); if (c && mock && !mock.done) c.textContent = clock(); }, 1000);
-  window.addEventListener('storage', (ev) => { if (ev.key === KEY) { data = load(); if (view === 'home') renderHome(); } });
+  window.addEventListener('storage', (ev) => { if (ev.key === KEY || ev.key === 'subject-stacks-v1') { if (ev.key === KEY) data = load(); if (view === 'home' || view === 'subjects') render(); } });
 
   nav();
   render();

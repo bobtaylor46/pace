@@ -598,7 +598,7 @@
   /* ═════════ W12 · sorting, meetings, MST ═════════ */
   T({
     id: 'pairs', unit: 'u7', name: 'Counting pairs',
-    lesson: { idea: 'Comparing every item with every other item once makes n(n − 1) / 2 pairs. That is why the simple way is O(n²).', how: ['First item: n − 1 partners. Second: n − 2 new ones. … Sum: n(n − 1) / 2.', 'Ordered pairs (A then B is not B then A): n(n − 1).'], trap: 'Do not count a pair twice, and do not pair an item with itself.' },
+    lesson: { idea: 'Comparing every item with every other item once makes n(n − 1) / 2 pairs. That is why the simple way (check every pair) is O(n²). The W12 idea: sort first, then only n − 1 neighbour checks are needed.', how: ['First item: n − 1 partners. Second: n − 2 new ones. … Sum: n(n − 1) / 2.', '3 meetings: 3 pairs. 1000 meetings: 499,500 pairs.', 'Ordered pairs (A then B is not B then A): n(n − 1).'], trap: 'Do not count a pair twice, and do not pair an item with itself.' },
     gen(d) {
       const n = lerp(d, 5, 40) + int(0, 5), what = pick(['people shake hands, each pair once', 'meetings are checked against each other, each pair once', 'numbers are compared, each pair once', 'teams play each other once']);
       const ans = (n * (n - 1)) / 2;
@@ -608,7 +608,7 @@
 
   T({
     id: 'insertion', unit: 'u7', name: 'Insertion sort passes',
-    lesson: { idea: 'Insertion sort grows a sorted part on the left. Each pass takes the next item and slides it left past every larger item.', how: ['Pass 1 inserts the 2nd item, pass 2 the 3rd, and so on.', 'Only the left part changes; the right part waits untouched.', 'Best case (already sorted): O(n). Worst: O(n²). It is stable.'], trap: 'Selection sort (swap the smallest into place) gives different middle steps.' },
+    lesson: { idea: 'Insertion sort keeps a sorted part on the left. Each pass takes the next item and shifts every larger item one place right, then drops the item into the gap. Class example: 5 2 8 1 → 2 5 8 1 → 2 5 8 1 → 1 2 5 8.', how: ['Pass 1 inserts the 2nd item, pass 2 the 3rd, and so on.', 'Only the left part changes; the right part waits untouched.', 'Best case (already sorted): O(n). Usual and worst: O(n²). Stable, in place.', 'Selection sort is a cousin: find the smallest, swap it to the front. O(n²) always, not stable.'], trap: 'Selection sort (swap the smallest into place) gives different middle steps.' },
     gen(d) {
       const n = lerp(d, 5, 8), a0 = distinct(n, 1, 50), k = int(1, Math.min(n - 2, lerp(d, 2, 5)));
       const a = J(S.insertionAfter(a0, k));
@@ -618,8 +618,27 @@
   });
 
   T({
+    id: 'insertmoves', unit: 'u7', name: 'Insertion sort: how many items move',
+    lesson: { idea: 'When insertion sort inserts x, every item in the sorted part that is LARGER than x shifts one place right. So the moves for one insert = how many sorted items are larger than x.', how: ['Sorted part 2 5 8, next item 1: 2, 5 and 8 are larger → 3 moves.', 'Whole sort: total moves = number of pairs that are out of order.', 'Already sorted: 0 moves (best case O(n)). Reversed: every pair is out of order → n(n − 1)/2 moves (4 items → 6).'], trap: 'Count the items LARGER than x, not the smaller ones, and an equal item does not move (that keeps it stable).' },
+    gen(d) {
+      const mode = d < 35 ? 0 : d < 60 ? pick([0, 1, 1]) : pick([0, 1, 1, 2]);
+      if (mode === 0) {
+        const k = lerp(d, 3, 7), all = distinct(k + 1, 1, 40), part = all.slice(0, k).sort((x, y) => x - y), x = all[k], ans = S.insertShifts(part, x);
+        return { q: `Insertion sort: the sorted part is <b>${J(part)}</b> and the next item is <b>${x}</b>. How many items move one place right to make room?`, a: String(ans), w: fill(ans, [k - ans, k, ans + 1, Math.max(0, ans - 1)], (i) => ans + i + 2), why: `<p>Items larger than ${x}: ${part.filter((y) => y > x).join(', ') || 'none'} → <b>${ans}</b>. ${x} then drops into the gap.</p>` };
+      }
+      if (mode === 1) {
+        const n = lerp(d, 4, 7), a0 = distinct(n, 1, 30), ans = S.insertionMoves(a0);
+        const rows = range(1, n - 1).map((i) => { const left = S.insertionAfter(a0, i - 1).slice(0, i); return [a0[i], J(left), S.insertShifts(left, a0[i])]; });
+        return { q: `Insertion sort (ascending) sorts this whole array. How many single moves (an item shifting one place right) happen in total?`, fig: arr(a0), a: String(ans), w: fill(ans, [(n * (n - 1)) / 2, n - 1, ans + 1, Math.max(0, ans - 1)], (i) => ans + i + 2), why: table(['insert', 'sorted part before', 'moves'], rows) + `<p>Total: <b>${ans}</b> (one for every pair that is out of order).</p>` };
+      }
+      const n = lerp(d, 4, 9), a0 = range(1, n).reverse(), ans = (n * (n - 1)) / 2;
+      return { q: `Insertion sort runs on ${n} items in reverse order (${J(a0)}). How many single moves happen in total?`, a: String(ans), w: fill(ans, [n - 1, n * n, n * (n - 1), n], (i) => ans + i + 1), why: `<p>Every item shifts past all the items before it: 0 + 1 + … + ${n - 1} = ${n} × ${n - 1} / 2 = <b>${ans}</b>. This is the worst case, O(n²).</p>` };
+    }
+  });
+
+  T({
     id: 'merge', unit: 'u7', name: 'Merging two sorted lists',
-    lesson: { idea: 'Merge looks at the front of both sorted lists and takes the smaller one, again and again.', how: ['Compare the two fronts; take the smaller; move that list forward.', 'When one list runs out, copy the rest of the other.', 'Merging n items costs O(n); merge sort is O(n log n) and stable.'], trap: 'Merge does not alternate between the lists; it always takes the smaller front.' },
+    lesson: { idea: 'Merge looks at the front of both sorted lists and takes the smaller one, again and again. Class example: A = 1 3 6, B = 2 4 → 1 2 3 4 6.', how: ['Compare the two fronts; take the smaller; move that list forward.', 'When one list runs out, copy the rest of the other.', 'Merging n items costs O(n).', 'Merge sort: split in half, sort each half, merge. log₂ n levels (8 items → 3 levels), O(n) work per level → O(n log n). Stable, but needs a second array.'], trap: 'Merge does not alternate between the lists; it always takes the smaller front.' },
     gen(d) {
       const na = lerp(d, 3, 5), nb = lerp(d, 3, 6), all = distinct(na + nb, 1, 60);
       const A = all.slice(0, na).sort((x, y) => x - y), B = all.slice(na).sort((x, y) => x - y), k = int(3, na + nb - 2);
@@ -631,8 +650,27 @@
   });
 
   T({
+    id: 'mergeback', unit: 'u7', name: 'Merge from the back (in place)',
+    lesson: { idea: 'LeetCode 88: A has free places at its back, B must go into A. Fill A from the BACK, always writing the LARGER of the two last items. Class example: A = 1 3 6 _ _, B = 2 4 → writes 6, 4, 3, 2; 1 is already in place.', how: ['Pointers on the last real item of A, the last item of B, and the last free place.', 'Write the larger of the two items into the free place; move that pointer and the write pointer left.', 'Stop when B is used up: what is left of A is already in place.', 'O(m + n) time, no second array.'], trap: 'From the back you take the LARGER item. Filling from the front would overwrite A\'s items before they are read.' },
+    gen(d) {
+      let A, B, r;
+      for (let i = 0; i < 40; i++) {
+        const na = lerp(d, 3, 5), nb = lerp(d, 2, 4), all = distinct(na + nb, 1, 30);
+        A = all.slice(0, na).sort((x, y) => x - y); B = all.slice(na).sort((x, y) => x - y); r = S.mergeBack(A, B);
+        if (r.writes.length >= 3) break;
+      }
+      const a = J(r.writes), allDesc = A.concat(B).sort((x, y) => y - x), bug = S.mergeBack(A, B, true).writes;
+      const w = fill(a, [J(allDesc), J(S.mergeSteps(A, B, r.writes.length)), J(bug), J(B.slice().reverse().concat(A.slice().reverse()).slice(0, r.writes.length))], () => J(randSwap(r.writes)));
+      const blanks = B.map(() => '_');
+      let i = A.length - 1, j = B.length - 1; const rows = [];
+      r.writes.forEach((x, k) => { rows.push([A.length + B.length - 1 - k, `${i >= 0 ? A[i] : '–'} vs ${B[j]}`, x]); if (i >= 0 && A[i] === x) i--; else j--; });
+      return { q: `A = [${L(A.concat(blanks))}] has ${B.length} free places at the back. B = [${L(B)}]. Merge B into A from the back, always writing the larger item. Which numbers are written, in order, until B is used up?`, a, w, why: table(['write into place', 'compare', 'written'], rows) + `<p>B is used up${r.stay.length ? `; ${L(r.stay)} ${r.stay.length === 1 ? 'is' : 'are'} already in place` : ''}.</p>` };
+    }
+  });
+
+  T({
     id: 'partition', unit: 'u7', name: 'Quicksort partition',
-    lesson: { idea: 'In class, the pivot is the LAST item. Walk left to right: every item smaller than the pivot is swapped with the first larger item before it. Finally the pivot is swapped with the first larger item.', how: ['Keep a boundary: items left of it are smaller than the pivot.', 'Smaller item found: swap it to the boundary, move the boundary right.', 'At the end, swap the pivot into the boundary spot. It is now in its final place.'], trap: 'Do not forget the final pivot swap.' },
+    lesson: { idea: 'In class, the pivot is the LAST item. Walk left to right: every item smaller than the pivot is swapped with the first larger item before it. Finally the pivot is swapped with the first larger item. Class example: 5 2 8 1 6 → 5 2 1 6 8 (pivot 6 is now in its final place).', how: ['Keep a boundary: items left of it are smaller than the pivot.', 'Smaller item found: swap it to the boundary, move the boundary right.', 'At the end, swap the pivot into the boundary spot. It is now in its final place.', 'Quick sort then sorts the two sides. Usual O(n log n); worst O(n²) on an already sorted array. In place, not stable.'], trap: 'Do not forget the final pivot swap.' },
     gen(d) {
       const n = lerp(d, 5, 8);
       let a0, r;
@@ -656,11 +694,19 @@
     [2, 'What does one partition step of quicksort guarantee?', 'The pivot ends in its final sorted place', ['Both halves are sorted', 'The two halves have the same size', 'The smallest item is first']],
     [3, 'You sort students by name, then sort them again by grade. With which sort do students with the same grade stay in name order?', 'A stable sort, such as merge sort', ['Any sort, because names are already sorted', 'Heap sort, because it is O(n log n)', 'Quicksort, because it is in place']],
     [3, 'Which is the average case of quicksort?', 'O(n log n)', ['O(n)', 'O(n²)', 'O(log n)']],
-    [3, 'Insertion sort on an array sorted in REVERSE order does how much work?', 'O(n²): every item slides all the way left', ['O(n): one pass is enough', 'O(n log n)', 'O(1): just flip it']]
+    [3, 'Insertion sort on an array sorted in REVERSE order does how much work?', 'O(n²): every item slides all the way left', ['O(n): one pass is enough', 'O(n log n)', 'O(1): just flip it']],
+    [0, 'Which sorting method has no bad case AND needs no second array?', 'Heap sort', ['Merge sort: no bad case, but it needs a second array', 'Quick sort: no second array, but sorted input is a bad case', 'Insertion sort: its usual cost is already O(n²)']],
+    [0, 'What is the usual cost of insertion sort?', 'O(n²)', ['O(n)', 'O(n log n)', 'O(log n)']],
+    [1, 'Merge sort on 8 items: how many levels of splitting?', '3 (log₂ 8)', ['8', '4', '7']],
+    [1, 'What does merge sort need that quick sort and heap sort do not?', 'A second array (it is not in place)', ['A sorted input', 'A pivot', 'A max-heap']],
+    [1, 'Selection sort on an array that is already sorted costs…', 'O(n²): it still scans for the smallest every time', ['O(n): it notices nothing moves', 'O(n log n)', 'O(1)']],
+    [2, 'Heap sort is O(n log n) always and in place. What does it give up?', 'Stability', ['Speed on random input', 'Its worst case', 'Nothing: it beats merge sort everywhere']],
+    [2, 'Why is sorting first worth it for "do any meetings overlap"?', 'Sorting costs O(n log n), then n − 1 neighbour checks, instead of n(n − 1)/2 pairs', ['Sorting makes every pair overlap-free', 'Sorting is O(n), so it is free', 'Without sorting it cannot be solved at all']],
+    [3, 'Kruskal on E edges: what does it cost?', 'O(E log E): sorting the edges dominates', ['O(V + E)', 'O(E²)', 'O(V log V) whatever E is']]
   ];
   T({
     id: 'sortfacts', unit: 'u7', name: 'Sorting facts',
-    lesson: { idea: 'Know the costs and the stability of each sort.', how: ['Insertion: O(n) best, O(n²) worst, stable, in place.', 'Selection: O(n²) always, not stable.', 'Merge: O(n log n) always, stable, O(n) extra memory.', 'Quicksort: O(n log n) average, O(n²) worst, in place, not stable.', 'Heap sort: O(n log n) always, in place, not stable.'], trap: 'Stable = equal keys keep their earlier order.' },
+    lesson: { idea: 'The class table: usual cost, worst cost, stable?, in place?', how: ['Insertion: O(n²) usual, O(n²) worst (O(n) if already sorted), stable, in place.', 'Selection: O(n²) always, not stable, in place.', 'Merge: O(n log n) always, stable, NOT in place (needs a second array).', 'Quick: O(n log n) usual, O(n²) worst (sorted input, last item as pivot), not stable, in place.', 'Heap: O(n log n) always, not stable, in place. No bad case and no second array.'], trap: 'Stable = equal keys keep their earlier order.' },
     gen(d) {
       const t = tier(d, 4), pool = SORTFACTS.filter((x) => x[0] <= t && x[0] >= t - 1), [, q, a, w] = pick(pool);
       return { q, a, w, why: `<b>${esc(a)}</b>.` };
@@ -669,7 +715,7 @@
 
   T({
     id: 'stable', unit: 'u7', name: 'Stable sorting',
-    lesson: { idea: 'A stable sort keeps items with equal keys in the order they had before.', how: ['Find the ties (equal keys).', 'In a stable result, tied items appear in their original order.'], trap: 'Anything else that is sorted by key is still a valid sort, just not a stable one.' },
+    lesson: { idea: 'A stable sort keeps items with equal keys in the order they had before. Class example: Amy 80, Ben 90, Cal 80 sorted by score → Amy 80, Cal 80, Ben 90 (Amy stays before Cal).', how: ['Find the ties (equal keys).', 'In a stable result, tied items appear in their original order.', 'Stable: insertion, merge. Not stable: selection, quick, heap.'], trap: 'Anything else that is sorted by key is still a valid sort, just not a stable one.' },
     gen(d) {
       const n = lerp(d, 5, 8), names = sample(['Ana', 'Ben', 'Chen', 'Dara', 'Eli', 'Fay', 'Gus', 'Hana', 'Ivo', 'Jin'], n);
       const keys = names.map(() => int(1, d < 50 ? 3 : 4)), recs = names.map((nm, i) => ({ nm, k: keys[i] }));
@@ -682,10 +728,10 @@
     }
   });
 
-  const fmtM = (m) => `[${m[0]}, ${m[1]})`;
+  const fmtM = (m) => `(${m[0]}, ${m[1]})`;
   T({
     id: 'meetings', unit: 'u7', name: 'Can one person attend every meeting?',
-    lesson: { idea: 'Sort the meetings by start time, then check each one against the one just before it.', how: ['Sort by start.', 'If a meeting starts before the previous one ends, they overlap.', 'A meeting ending at 10 and one starting at 10 do NOT overlap.', 'Sorting makes it O(n log n) instead of checking all n(n − 1)/2 pairs.'], trap: 'Touching times (end = start) are fine.' },
+    lesson: { idea: 'Meetings are (start, end) pairs like (1, 4) (6, 8) (3, 5). Sort them by start time, then check each one only against the one just before it.', how: ['Sort by start: (1, 4) (3, 5) (6, 8).', 'If a meeting starts BEFORE the previous one ends (start < end), they overlap: 3 < 4, so no.', 'Back-to-back is fine: (1, 4) and (4, 6) do not overlap.', 'n − 1 neighbour checks after an O(n log n) sort, instead of all n(n − 1)/2 pairs.', 'Test cases: no meetings → yes; one meeting → yes; back-to-back → yes; two equal meetings → no.'], trap: 'Comparing neighbours only works AFTER sorting. And use <, not ≤: touching times are not an overlap.' },
     gen(d) {
       const n = lerp(d, 3, 6), ms = [];
       let t = int(8, 10);
@@ -697,13 +743,28 @@
       const pairs = [];
       for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (!clash(s[i], s[j])) pairs.push(`No: ${fmtM(s[i])} and ${fmtM(s[j])} overlap.`);
       const w = fill(a, ['Yes: no two meetings overlap.', ...shuffle(pairs)], (i) => `No: ${fmtM(s[0])} and ${fmtM(s[0])} overlap.`.replace(fmtM(s[0]), fmtM([s[0][0] + i + 1, s[0][1] + i + 1])));
-      return { q: `Meetings (start, end), where [9, 10) ends at 10: <b>${shown.map(fmtM).join(' ')}</b>. Can one person attend all of them?`, a, w, why: `<p>Sorted by start: ${s.map(fmtM).join(' ')}.</p><p>${r.ok ? 'Every meeting starts at or after the previous one ends.' : `${fmtM(r.a)} starts at ${r.a[0]}, before ${fmtM(r.b)} ends at ${r.b[1]}.`}</p>` };
+      return { q: `Meetings (start, end), back-to-back allowed: <b>${shown.map(fmtM).join(' ')}</b>. Can one person attend all of them?`, a, w, why: `<p>Sorted by start: ${s.map(fmtM).join(' ')}.</p><p>${r.ok ? 'Every meeting starts at or after the previous one ends.' : `${fmtM(r.a)} starts at ${r.a[0]}, before ${fmtM(r.b)} ends at ${r.b[1]}.`}</p>` };
+    }
+  });
+
+  T({
+    id: 'sortfirst', unit: 'u7', name: 'Sort first, then one pass',
+    lesson: { idea: 'Signal words "overlap", "closest", "duplicates", "if only it were in order" → sort first, then one pass over neighbours. After sorting, the closest pair is always a pair of neighbours.', how: ['Sort: O(n log n).', 'Walk once, comparing each item with the one before it: n − 1 checks.', 'Total O(n log n) instead of n(n − 1)/2 pair checks.'], trap: 'Comparing neighbours WITHOUT sorting first is wrong: the closest two may be far apart in the original list.' },
+    gen(d) {
+      if (d < 45 && chance(0.35)) {
+        const n = pick([10, 20, 50, 100, 1000]), ans = n - 1;
+        return { q: `After sorting ${n} prices, how many neighbour comparisons find the closest pair?`, a: String(ans), w: fill(ans, [(n * (n - 1)) / 2, n, n * n], (i) => ans + i + 2), why: `<p>Each item is compared with the one just before it: <b>${ans}</b> checks. Without sorting it would be ${(n * (n - 1)) / 2} pairs.</p>` };
+      }
+      let xs, r, bug;
+      for (let i = 0; i < 40; i++) { xs = distinct(lerp(d, 5, 8), 10, 99); r = S.closestPair(xs); bug = S.closestPair(xs, true); if (bug.gap !== r.gap || d < 30) break; }
+      const s = r.sorted, ans = r.gap, gaps = range(1, s.length - 1).map((i) => s[i] - s[i - 1]);
+      return { q: `Prices: <b>${L(xs)}</b>. What is the smallest difference between any two prices?`, a: String(ans), w: fill(ans, [bug.gap, s[1] - s[0], s[s.length - 1] - s[0], Math.max(...gaps)], (i) => ans + i + 1), why: `<p>Sorted: ${L(s)}. Neighbour gaps: ${L(gaps)}. Smallest: <b>${ans}</b> (${r.pair[0]} and ${r.pair[1]}).</p>${bug.gap !== ans ? `<p>Neighbours in the unsorted list give ${bug.gap}: wrong, sort first.</p>` : ''}` };
     }
   });
 
   T({
     id: 'rooms', unit: 'u7', name: 'Meeting rooms needed',
-    lesson: { idea: 'Rooms needed = the most meetings running at the same moment. Walk through the times: +1 at a start, −1 at an end.', how: ['List every start (+1) and end (−1) in time order.', 'At the same time, do the end FIRST: it frees the room for the start.', 'The highest running total is the answer.'], trap: 'A meeting ending at 11 and one starting at 11 can share a room.' },
+    lesson: { idea: 'Rooms needed = the most meetings running at the same moment. Walk through the times: +1 at a start, −1 at an end. Class example: (1, 4) (3, 5) (6, 8) → 2 rooms.', how: ['List every start (+1) and end (−1) in time order.', 'At the same time, do the end FIRST: it frees the room for the start.', 'The highest running total is the answer.'], trap: 'A meeting ending at 11 and one starting at 11 can share a room.' },
     gen(d) {
       const n = lerp(d, 3, 7);
       let ms, r;
@@ -717,7 +778,7 @@
 
   T({
     id: 'kruskal', unit: 'u7', name: 'Kruskal\'s minimum spanning tree',
-    lesson: { idea: 'Kruskal builds the cheapest network that connects every node: take edges from cheapest to most expensive, skipping any edge that would make a cycle.', how: ['Sort the edges by weight.', 'Take an edge if its two ends are not yet connected; skip it if they are (cycle).', 'Stop after V − 1 edges.'], trap: 'Do not just add the V − 1 cheapest edges: some of them may close a cycle.' },
+    lesson: { idea: 'Kruskal builds the cheapest network that connects every node (a minimum spanning tree): sort the edges, then take the cheapest edge that joins two DIFFERENT groups. Class example: A–B 1, B–C 2, A–C 3 (skip), C–D 4, B–D 5 (skip) → total 7.', how: ['Sort the edges by weight.', 'Take an edge if its two ends are in different groups; skip it if they are already in the same group (it would close a cycle).', 'n cities need exactly n − 1 cables. Stop after V − 1 edges.', 'Cost O(E log E) for the sort; groups are tracked with union-find.'], trap: 'Do not just add the V − 1 cheapest edges: some of them may close a cycle.' },
     gen(d) {
       let ids, edges, r, naive;
       for (let i = 0; i < 40; i++) {
@@ -734,7 +795,7 @@
   /* ═════════ W13 · heaps at work, order of work ═════════ */
   T({
     id: 'kthlargest', unit: 'u8', name: 'k-th largest with a min-heap',
-    lesson: { idea: 'To keep the k largest items of a stream, keep a MIN-heap of size k. Its root is the k-th largest.', how: ['Add each new item to the min-heap.', 'If the heap now holds k + 1 items, remove the root (the smallest).', 'At the end, the root is the k-th largest. Cost: O(n log k).'], trap: 'A min-heap, not a max-heap: you throw away the smallest of the kept items.' },
+    lesson: { idea: 'k-th largest = the number in position k if you wrote them from large to small (5 2 9 1 7 → 9 7 5 2 1, the 2nd largest is 7). Sorting everything works but costs O(n log n) and orders numbers nobody reads. Instead keep a MIN-heap of size k: it holds the best k so far, and its top, the weakest of them, is the gate.', how: ['Push each new number.', 'If the heap now holds k + 1 numbers, pop the top (the smallest).', 'A new number stays only if it beats the gate. At the end the top is the k-th largest.', 'Cost O(n log k): 1M numbers, k = 10 → about 3M steps instead of 20M for sorting.', 'Equal numbers each take a position: in 5, 5, 3 the 2nd largest is 5.'], trap: 'A MAX-heap of size k pops the largest each time and ends with the k SMALLEST (5 2 9 1 7, k = 2 → 2 and 1). For the k largest the gate is a min-heap; for the k smallest, a max-heap.' },
     gen(d) {
       const n = lerp(d, 6, 10), xs = distinct(n, 1, 60), k = int(2, Math.min(4, n - 2)), r = S.kthLargest(xs, k);
       const desc = xs.slice().sort((x, y) => y - x), asc = desc.slice().reverse();
@@ -746,8 +807,26 @@
   });
 
   T({
+    id: 'kthgate', unit: 'u8', name: 'The heap gate: what is inside?',
+    lesson: { idea: 'A min-heap of size k reads numbers one by one. After each push, if it holds k + 1 numbers, the smallest (the top) leaves. So it always holds the k largest seen so far.', how: ['Class trace (k = 2): read 5 → 5; 2 → 2 5; 9 → 2 5 9, pop 2 → 5 9; 1 → pop 1 → 5 9; 7 → 5 7 9, pop 5 → 7 9.', 'The top (7) is the gate and the answer.', 'The heap never has more than k + 1 numbers.'], trap: 'A max-heap here would pop the LARGEST each time and end with the k smallest (2 and 1).' },
+    gen(d) {
+      const k = d < 50 ? 2 : int(2, 3), n = lerp(d, 4, 8), dup = d >= 60 && chance(0.5);
+      const xs = dup ? range(1, n).map(() => int(1, 9)) : distinct(n, 1, 30), m = int(Math.min(n, k + 1), n);
+      const seen = xs.slice(0, m), r = S.kthLargest(seen, k), f = (h) => (h.length ? h.join(' and ') : 'nothing');
+      const askTop = chance(0.35);
+      if (askTop) {
+        const ans = r.ans, desc = seen.slice().sort((x, y) => y - x);
+        return { q: `A min-heap of size ${k} reads <b>${L(seen)}</b>, popping its top whenever it holds ${k + 1}. What is the top (the gate) now?`, a: String(ans), w: fill(ans, [desc[0], Math.min(...seen), seen[seen.length - 1], desc[k] == null ? ans + 1 : desc[k]], (i) => ans + i + 1), why: `<p>The heap holds the ${k} largest so far, ${f(r.heap)}; the smallest of them, <b>${ans}</b>, is on top.</p>` };
+      }
+      const a = f(r.heap), asc = seen.slice().sort((x, y) => x - y);
+      const w = fill(a, [f(S.kthMaxHeapBug(seen, k)), f(seen.slice(-k).sort((x, y) => x - y)), f(asc.slice(-k - 1)), f(seen.slice(0, k).sort((x, y) => x - y))], (i) => f(i < 20 ? sample(seen, k).sort((x, y) => x - y) : r.heap.map((x, j) => (j === 0 ? Math.max(0, x - i + 19) - 1 : x))));
+      return { q: `A min-heap of size ${k} reads <b>${L(seen)}</b>, one by one. Whenever it holds ${k + 1} numbers, its top leaves. What is in the heap now (smallest first)?`, a, w, why: `<p>It keeps the ${k} largest seen so far: <b>${a}</b>. A max-heap would have thrown those away and kept ${f(S.kthMaxHeapBug(seen, k))}.</p>` };
+    }
+  });
+
+  T({
     id: 'heapsort', unit: 'u8', name: 'Heap sort steps',
-    lesson: { idea: 'Heap sort: build a max-heap, then repeatedly swap the root (the largest) with the last item of the heap, shrink the heap by one and sift the new root down.', how: ['Swap root with the last heap item; that item is now in its final place.', 'The heap is one shorter.', 'Sift down the new root within the shorter heap.', 'O(n log n) always, in place, not stable.'], trap: 'Items moved to the back are finished: the sift-down must not touch them.' },
+    lesson: { idea: 'Heap sort = take the largest, again and again. Build a max-heap, then repeatedly swap the top with the last heap item, shrink the heap by one and let the new top sink. Class example: 5 2 9 1 7 → build 9 7 5 1 2 → 7 2 5 1 | 9 → 5 2 1 | 7 9 → 2 1 | 5 7 9 → 1 | 2 5 7 9.', how: ['Swap the top with the last heap item; that item is now in its final place.', 'The heap is one shorter; the sorted part grows from the right.', 'The new top sinks below its LARGER child until it is larger than both.', 'n steps × O(log n) = O(n log n) always. In place (no second array), not stable.'], trap: 'Items moved to the back are finished: the sift-down must not touch them.' },
     gen(d) {
       const n = lerp(d, 6, 9), h = randHeap(n), s = d < 50 ? 1 : int(1, 2), r = S.heapSortSteps(h, s);
       const fmt = (x, m) => `${J(x.slice(0, m))} | ${J(x.slice(m))}`;
@@ -760,14 +839,59 @@
 
   T({
     id: 'alerts', unit: 'u8', name: 'Price alerts in a min-heap',
-    lesson: { idea: 'Keep price alerts in a min-heap. When the price changes, look only at the top: while the smallest alert is ≤ the price, send it and remove it.', how: ['Look at the top.', 'Top ≤ price: send it, pop it, look again.', 'Top > price: stop. No other alert can fire.'], trap: 'The last look (the one that stops) counts as a look too.' },
+    lesson: { idea: 'Users say "tell me when the price reaches X". Checking every alert at every price is O(n) per price. Idea: if the LOWEST alert is above the price, all the others are too, so keep the alerts in a min-heap and look only at the top.', how: ['Look at the top.', 'Top ≤ price (at or below): send it, pop it, look at the NEW top again.', 'Top > price: stop. No other alert can fire.', 'Class trace: alerts 120 150 135, prices 100 → none; 130 → 120; 140 → 135; 160 → 150.', 'Test cases: two alerts at the same level are both sent; an alert exactly equal to the price is sent.'], trap: 'Do not stop after one alert: look at the new top again. The last look (the one that stops) counts as a look too.' },
     gen(d) {
+      if (d >= 40 && chance(0.45)) {
+        const n = lerp(d, 4, 6), al = sample(range(10, 16).map((x) => x * 10).concat(range(10, 16).map((x) => x * 10 + 5)), n), m = int(3, 4);
+        const prices = range(1, m).map(() => pick(range(9, 16).map((x) => x * 10)));
+        const out = S.alertStream(al, prices), last = prices[m - 1], sentNow = out[m - 1];
+        const f = (s) => (s.length ? `sends ${L(s)}` : 'sends nothing');
+        const all = al.filter((x) => x <= last).sort((x, y) => x - y);
+        const w = fill(f(sentNow), [f(all), f(sentNow.slice(0, 1)), f(all.slice(0, 1)), f(al.filter((x) => x > last).sort((x, y) => x - y).slice(0, 1))], (i) => f(sample(al, 1 + (i % 2)).sort((x, y) => x - y)));
+        return { q: `Alerts are set at <b>${L(al)}</b> (min-heap; an alert is sent when the price is at or above its level, then removed). Prices arrive one by one: <b>${L(prices)}</b>. What happens when the LAST price, ${last}, arrives?`, a: f(sentNow), w, why: table(['price', 'sent'], prices.map((p, i) => [p, out[i].length ? L(out[i]) : '–'])) + '<p>Alerts already sent are gone from the heap. At each price, keep popping while the top is ≤ the price.</p>' };
+      }
       const n = lerp(d, 4, 7), al = distinct(n, 100, 160), sortedA = al.slice().sort((x, y) => x - y), k = int(1, n - 1), price = int(sortedA[k - 1], sortedA[k] - 1);
       const r = S.alerts(al, price);
       const f = (s, l) => `Sends ${L(s)}; looks at the top ${l} time${l > 1 ? 's' : ''}`;
       const a = f(r.sent, r.looks);
       const w = fill(a, [f(r.sent, r.looks - 1 || 2), f(r.sent, n + 1), f(sortedA.slice(0, k + 1), r.looks + 1), f(sortedA.slice(0, k + 1), r.looks)], (i) => f(sortedA.slice(0, Math.max(1, k - 1 + (i % 3))), r.looks + i));
       return { q: `Alerts are set at prices ${L(al)}, kept in a min-heap. The price moves to <b>${price}</b>. Which alerts fire (an alert fires when its price ≤ the new price), and how many times is the top looked at?`, a, w, why: `<p>${r.sent.map((x) => `Top ${x} ≤ ${price}: send, pop.`).join('<br>')}<br>Top ${sortedA[k]} > ${price}: stop.</p><p>${r.looks} looks.</p>` };
+    }
+  });
+
+  T({
+    id: 'laststone', unit: 'u8', name: 'Last stone (two heaviest, again and again)',
+    lesson: { idea: 'LeetCode 1046: each turn, smash the two heaviest stones; if they differ, a stone with the difference goes back. Signal: "the two heaviest, again and again" → a max-heap.', how: ['Pop the two largest.', 'Different weights: push the difference back. Equal: both are gone.', 'Repeat until at most one stone is left; the answer is its weight, or 0.', 'Class example: 5 2 9 1 7 → (9, 7) → 2 back → (5, 2) → 3 back → (3, 2) → 1 back → (1, 1) → nothing. Answer 0.', 'Why not sort once? A new stone goes back each turn; a heap takes it in O(log n).'], trap: 'Push the difference back into the heap: it can be heavier than stones still waiting.' },
+    gen(d) {
+      const n = lerp(d, 3, 7), xs = range(1, n).map(() => int(1, d < 40 ? 9 : 15)), r = S.lastStone(xs), ans = r.left;
+      const desc = xs.slice().sort((x, y) => y - x);
+      let alt = 0; for (let i = 0; i < desc.length; i++) alt += i % 2 ? -desc[i] : desc[i];
+      const noBack = (() => { let h = desc.slice(), sum = 0; while (h.length > 1) { sum += h[0] - h[1]; h = h.slice(2); } return h.length ? h[0] : 0; })();
+      return { q: `Stones weigh <b>${L(xs)}</b>. Each turn, smash the two heaviest; if they differ, a stone with the difference goes back. What is left at the end (0 if nothing)?`, a: String(ans), w: fill(ans, [Math.abs(alt), noBack, desc[0] - desc[1], Math.max(...xs) - Math.min(...xs)], (i) => ans + i + 1), why: table(['two heaviest', 'goes back', 'heap after'], r.rows) + `<p>Answer: <b>${ans}</b>.</p>` };
+    }
+  });
+
+  const PQFACTS = [
+    [0, 'In the max-heap 9 7 5 1 2, where is the smallest item?', 'Somewhere among the leaves', ['At the top', 'Always in the last position', 'In the middle level']],
+    [0, 'A queue gives the one that waited longest. What does a priority queue give?', 'The most important one (the heap\'s top)', ['The one that arrived last', 'The one that waited longest', 'A random one']],
+    [0, 'Heap sort starts from the max-heap 9 7 5 1 2. After the first step, which number is in its final place?', '9', ['7', '2', '1']],
+    [1, 'In C++, what does std::priority_queue&lt;int&gt; give by default?', 'A max-heap: top() is the largest', ['A min-heap: top() is the smallest', 'A sorted array', 'A FIFO queue']],
+    [1, 'How do you make std::priority_queue a min-heap?', 'Pass std::greater&lt;int&gt; as the comparator', ['Call reverse() after each push', 'Use std::less&lt;int&gt;', 'Pop from the back']],
+    [1, 'Costs in a heap-based priority queue: push, pop, top?', 'O(log n), O(log n), O(1)', ['O(1), O(1), O(1)', 'O(log n), O(1), O(log n)', 'O(n), O(log n), O(1)']],
+    [1, 'Insert 8 into the max-heap 9 7 5 1 2. Where does 8 end up?', 'Position 2, as the right child of 9 (it swaps with 5, then stops below 9)', ['At the top', 'At the bottom, it never moves', 'Left child of 9, swapping 7 down']],
+    [2, 'Top 10 of one million numbers with a min-heap of size 10 costs…', 'O(n log k): about 3 million steps', ['O(n log n): about 20 million steps', 'O(k log n)', 'O(n²)']],
+    [2, 'A min-heap of size k holds the best k so far. Why a MIN-heap?', 'The one to throw away is the weakest of the k, so the smallest must be on top', ['Min-heaps are faster than max-heaps', 'So that the largest number is on top', 'Because the input is sorted']],
+    [2, 'For the k SMALLEST numbers of a stream, which heap is the gate?', 'A max-heap of size k', ['A min-heap of size k', 'A max-heap of every number', 'No heap: sort once']],
+    [3, 'A computer always runs the job with the earliest deadline next, and new jobs keep arriving. Which tool?', 'A heap (priority queue)', ['A queue', 'Sort the jobs once', 'In-degrees and a ready queue']],
+    [3, 'Three kinds of "next": oldest first, most important first, whatever is ready. Which tools, in that order?', 'Queue; priority queue; in-degree 0 then a queue', ['Stack; queue; heap', 'Priority queue; queue; stack', 'Queue; sorting; DFS']],
+    [3, 'A stock app has thousands of stocks, each with its own alerts. Which pair of tools?', 'A hash map from stock name to that stock\'s min-heap of alerts', ['One big sorted array of all alerts', 'A queue per stock', 'One max-heap of every alert']]
+  ];
+  T({
+    id: 'pqfacts', unit: 'u8', name: 'Priority queue facts',
+    lesson: { idea: 'A priority queue lets the most important item leave first (an emergency room), where a queue lets the oldest leave first (a line at a shop). A heap implements it.', how: ['Max-heap: the largest is on top. Min-heap: the smallest is.', 'Children of position i are at 2i + 1 and 2i + 2.', 'push and pop O(log n), top O(1).', 'C++ std::priority_queue is a max-heap; with std::greater it is a min-heap.', 'Signal words: "the k best", "the most urgent", "the next smallest" → heap.'], trap: 'A max-heap only promises the largest on top: the smallest is somewhere among the leaves, not always last.' },
+    gen(d) {
+      const t = tier(d, 4), pool = PQFACTS.filter((x) => x[0] <= t && x[0] >= t - 1), [, q, a, w] = pick(pool);
+      return { q, a, w, why: `<b>${a}</b>.` };
     }
   });
 
@@ -779,7 +903,7 @@
   const dagFig = (ids, edges) => graphSvg(ring(ids), edges.map(([a, b]) => ({ a, b })), { directed: true });
   T({
     id: 'topo', unit: 'u8', name: 'Topological order',
-    lesson: { idea: 'A topological order lists tasks so that every arrow A → B has A before B (A must be done before B).', how: ['Count the arrows coming into each task.', 'Take any task with 0 incoming, write it, remove its arrows.', 'Repeat. If tasks are left but none has 0 incoming, there is a cycle and no order exists.'], trap: 'To check an answer, test every arrow: the tail must come before the head.' },
+    lesson: { idea: 'A topological order lists tasks so that every arrow A → B ("A must come before B") points forward. Trying every order is hopeless (5 courses: 120 orders). Instead count the arrows coming in (the in-degree): in-degree 0 = ready.', how: ['Count each task\'s in-degree.', 'Put every in-degree-0 task in a queue.', 'Take one from the queue, write it, remove its arrows; any task whose in-degree drops to 0 joins the queue.', 'Class example: P → DS, DS → DB, DS → AL, M → AL gives P, M, DS, DB, AL (M, P, DS, AL, DB is also correct).', 'Cost O(V + E): every task joins and leaves the queue once, every arrow is removed once.'], trap: 'There can be several correct orders. To check one, test every arrow: the tail must come before the head.' },
     gen(d) {
       const { ids, edges } = randDag(d), good = S.kahn(ids, edges).order, a = J(good, ' → ');
       const bad = new Set();
@@ -790,7 +914,7 @@
 
   T({
     id: 'ready', unit: 'u8', name: 'Which tasks are ready?',
-    lesson: { idea: 'A task is ready when all its prerequisites are done, that is, when nothing unfinished still points into it.', how: ['Cross out the finished tasks and their arrows.', 'Ready = not finished and no remaining incoming arrows.'], trap: 'A task with two prerequisites waits until BOTH are done.' },
+    lesson: { idea: 'A task is ready when its in-degree is 0: every arrow into it comes from a task that is already done.', how: ['Cross out the finished tasks and their arrows.', 'Ready = not finished and no remaining incoming arrows.', 'Class example: after P and M, DS is ready; AL still waits for DS.'], trap: 'A task is ready only when its in-degree reaches 0, not when one arrow is gone: AL with arrows from DS and M waits for BOTH.' },
     gen(d) {
       const { ids, edges } = randDag(d), order = S.kahn(ids, edges).order, k = int(0, Math.min(2, ids.length - 2)), done = order.slice(0, k);
       const left = ids.filter((x) => !done.includes(x));
@@ -805,7 +929,7 @@
 
   T({
     id: 'cycle', unit: 'u8', name: 'Cycles block the order',
-    lesson: { idea: 'If tasks wait on each other in a circle, none of them can ever start: there is no topological order for them, or for anything after them.', how: ['Run the 0-incoming method.', 'Tasks on a cycle never reach 0 incoming, and neither does anything that depends on them.', 'Those tasks are never output.'], trap: 'Tasks AFTER a cycle are stuck too, not just the cycle itself.' },
+    lesson: { idea: 'If A needs B and B needs A, neither is ever ready. The queue runs empty while tasks are still left: that is how the method reports that no order exists. The arrows form a cycle.', how: ['Run the in-degree method.', 'Tasks on a cycle never reach in-degree 0, and neither does anything that depends on them.', 'Those tasks are never output.'], trap: 'Tasks AFTER a cycle are stuck too, not just the cycle itself.' },
     gen(d) {
       const n = lerp(d, 5, 7), ids = LETTERS.slice(0, n);
       let edges, r, onCycle;
@@ -923,18 +1047,18 @@
     ['0-1 BFS with a deque', ['the cheapest path when every move costs either 0 or 1', 'the fewest walls to break in a grid where walking is free and breaking a wall costs 1']],
     ['Minimum spanning tree (Kruskal or Prim)', ['the cheapest set of cables that connects every office', 'the least total pipe needed to link every house to the network']],
     ['Topological sort', ['an order to take courses that respects every prerequisite', 'an order to build software modules that depend on each other', 'whether a set of task dependencies can be finished at all']],
-    ['Min-heap of size k', ['the 10 highest scores in a never-ending stream of games', 'the k largest files seen so far while scanning a disk']],
-    ['Priority queue (heap)', ['always serving the most urgent patient next as new patients arrive', 'running the job with the earliest deadline next as jobs keep coming']],
+    ['Min-heap of size k', ['the 10 highest scores in a never-ending stream of games', 'the k largest files seen so far while scanning a disk', 'the 10 largest of one million numbers, without sorting them all']],
+    ['Priority queue (heap)', ['always serving the most urgent patient next as new patients arrive', 'running the job with the earliest deadline next as jobs keep coming', 'smashing the two heaviest stones again and again', 'sending price alerts as soon as the price reaches their level']],
     ['Hash map or hash set', ['whether a username is already taken, checked millions of times', 'how often each word appears in a book', 'whether two numbers in a list add up to a target, in one pass']],
     ['Stack', ['checking that every bracket in code is closed in the right order', 'an undo button that reverts the latest change first', 'evaluating a postfix expression']],
     ['Queue', ['serving customers in the order they arrived', 'a printer handling documents first come, first served']],
     ['Binary search', ['finding a word quickly in a sorted dictionary', 'the first day a sorted log shows an error']],
-    ['Sort, then scan neighbours', ['whether any two meetings overlap', 'merging overlapping time ranges into one list']]
+    ['Sort, then scan neighbours', ['whether any two meetings overlap', 'merging overlapping time ranges into one list', 'the closest pair of prices in a list']]
   ];
-  const NEAR = { BFS: ['DFS', 'Dijkstra with a min-heap'], 'Dijkstra with a min-heap': ['BFS', 'Minimum spanning tree (Kruskal or Prim)'], 'Minimum spanning tree (Kruskal or Prim)': ['Dijkstra with a min-heap'], 'Min-heap of size k': ['Max-heap of every item'], 'Multi-source BFS': ['DFS from each source'], '0-1 BFS with a deque': ['BFS'], 'Topological sort': ['DFS'] };
+  const NEAR = { BFS: ['DFS', 'Dijkstra with a min-heap'], 'Dijkstra with a min-heap': ['BFS', 'Minimum spanning tree (Kruskal or Prim)'], 'Minimum spanning tree (Kruskal or Prim)': ['Dijkstra with a min-heap'], 'Min-heap of size k': ['Max-heap of every item'], 'Multi-source BFS': ['DFS from each source'], '0-1 BFS with a deque': ['BFS'], 'Topological sort': ['DFS'], 'Priority queue (heap)': ['Queue', 'Sort, then scan neighbours'], 'Sort, then scan neighbours': ['Hash map or hash set'] };
   T({
     id: 'tool', unit: 'u10', name: 'Pick the right tool',
-    lesson: { idea: 'Exam questions hide the method in signal words. Restate the problem, model it (graph? grid? stream?), then match the words to a tool.', how: ['"fewest steps", equal costs → BFS. Different non-negative costs → Dijkstra.', '"how many groups / islands" → flood fill. Many start points at once → multi-source BFS.', '"connect everything cheapest" → MST. "prerequisites / order" → topological sort.', '"top k", "most urgent next" → heap. "seen before? / count" → hash map.'], trap: 'Fewest steps is BFS only when every step costs the same.' },
+    lesson: { idea: 'Exam questions hide the method in signal words. Restate the problem, model it (graph? grid? stream?), then match the words to a tool.', how: ['"fewest steps", equal costs → BFS. Different non-negative costs → Dijkstra.', '"how many groups / islands" → flood fill. Many start points at once → multi-source BFS.', '"connect everything cheapest" → MST. "prerequisites / order" → topological sort.', '"top k", "most urgent next" → heap. "seen before? / count" → hash map.', '"overlap", "closest", "duplicates" → sort first, then one pass. "must come before" → in-degrees and a ready queue.'], trap: 'Fewest steps is BFS only when every step costs the same.' },
     gen(d) {
       const [tool, cases] = pick(TOOLS), task = pick(cases), others = TOOLS.map((x) => x[0]).filter((x) => x !== tool);
       const w = fill(tool, d >= 40 ? NEAR[tool] || [] : [], () => pick(others));
@@ -943,7 +1067,8 @@
   });
 
   window.EXAM_PACKS.push({
-    id: 'ds', name: 'DATA STRUCTURES', course: 'FINAL EXAM',
+    id: 'ds', name: 'DATA STRUCTURES', short: 'DATA STRUCT.', course: 'FINAL EXAM',
+    match: ['DATA STRUCTURES', 'DATA STRUCTURE', 'DS', 'CSIEB0100'], // STCK subject names this minilab answers for
     blurb: 'Weeks 3–14: Big-O and arrays through stacks, lists, trees, heaps, graphs, sorting, topological order and hashing.',
     units, topics
   });

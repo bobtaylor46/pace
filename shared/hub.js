@@ -146,16 +146,19 @@
 
   /* ── Performance matrix: one axis per category.
    * PROGRESS (solid) = mean of the category's lab scores (each lab's summarize().score, 0–100).
-   * CONSISTENCY (dashed) = share of the last 14 days with activity in any of the category's labs. ── */
+   * CONSISTENCY (dashed) = share of the last 14 days with activity in any of the category's labs.
+   * A lab marked `matrix: true` in shared/labs.js speaks for its whole category: when a category has one,
+   * only those labs count for its axis (both lines); the others still show and score everywhere else. ── */
   function matrix(m) {
     const cats = m.cats.filter((c) => c.id !== '_other');
     const cut = Date.now() - 14 * DAY;
     const axes = cats.map((c, i) => {
-      const rs = m.inCat(c.id).map(([r]) => r);
+      const all = m.inCat(c.id).map(([r]) => r), lead = all.filter((r) => r.lab.matrix);
+      const rs = lead.length ? lead : all;
       const sc = rs.map((r) => r.score).filter((v) => Number.isFinite(v));
       const days = new Set(rs.flatMap((r) => r.days || []).filter((t) => t >= cut).map(dayKey));
       return {
-        n: pad2(i + 1), name: c.name, accent: c.accent || '#a1a1aa', labs: rs.length,
+        n: pad2(i + 1), name: c.name, accent: c.accent || '#a1a1aa', labs: rs.length, by: lead.length ? lead.map((r) => r.lab.name).join(' + ') : null,
         score: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null,
         cons: rs.length ? Math.round((days.size / 14) * 100) : null
       };
@@ -194,7 +197,7 @@
         <div class="pm-row-head"><span class="pm-name">${a.n} ${esc(a.name)}</span><strong class="tabular">${a.score != null ? a.score : '—'}</strong></div>
         <div class="pm-bar" title="PROGRESS"><i style="width:${a.score || 0}%"></i></div>
         <div class="pm-bar cons" title="ACTIVE DAYS / 14"><i style="width:${a.cons || 0}%"></i></div>
-        <div class="pm-row-foot tabular"><span>${a.labs} ${a.labs === 1 ? 'LAB' : 'LABS'}</span><span>${a.cons != null ? `${a.cons}% ACTIVE · 14D` : '—'}</span></div>
+        <div class="pm-row-foot tabular"><span>${a.by ? `BY ${esc(a.by)}` : `${a.labs} ${a.labs === 1 ? 'LAB' : 'LABS'}`}</span><span>${a.cons != null ? `${a.cons}% ACTIVE · 14D` : '—'}</span></div>
       </div>`).join('');
 
     return `<section class="pm-panel">

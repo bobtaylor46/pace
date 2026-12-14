@@ -13,6 +13,24 @@
   const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
   const times = (list) => arr(list).map((s) => num(s && s.timestamp)).filter((t) => t);
 
+  /* Exam subjects. STCK's subject list (its syllabus) is the list of courses with an exam. Each EXAMLAB
+   * minilab (a subject pack) claims a subject by name: pack.match holds its aliases, saved into examlab.v1.
+   * coverage() rates every exam subject by its minilab's readiness, 0 when it has none or was never drilled,
+   * so the KNOWLEDGE axis grows with how many subjects you drill AND how well you know each one. */
+  const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const claims = (aliases, name) => { const n = norm(name); return arr(aliases).some((a) => { const x = norm(a); return x && (n === x || (x.length >= 4 && n.includes(x))); }); };
+  const stckSubjects = () => {
+    try { const d = JSON.parse(localStorage.getItem('subject-stacks-v1')); return arr(d && d.syllabus).map((c) => c && c.name).filter(Boolean); } catch (e) { return []; }
+  };
+  const coverage = (d) => {
+    const packs = Object.keys((d && d.packs) || {}).map((id) => Object.assign({ id }, d.packs[id])).filter((p) => arr(p.log).length);
+    const subj = stckSubjects(), owns = (p, name) => claims(arr(p.match).concat(p.name || []), name);
+    const rows = subj.map((name) => { const p = packs.find((x) => owns(x, name)); return { name, ready: p ? num(p.ready) || 0 : 0, drilled: !!p }; });
+    packs.forEach((p) => { if (!subj.some((n) => owns(p, n))) rows.push({ name: p.name || p.id, ready: num(p.ready) || 0, drilled: true }); });
+    return { rows, total: rows.length, drilled: rows.filter((r) => r.drilled).length, score: rows.length ? Math.round(rows.reduce((t, r) => t + r.ready, 0) / rows.length) : null };
+  };
+  window.PACE_EXAM = { norm, claims, stckSubjects, coverage };
+
   /* Categories, in display order. Every lab names one by id. accent = the category's color on the hub. */
   window.PACE_CATEGORIES = [
     { id: 'mind', accent: '#a78bfa', name: 'MIND', sub: 'COGNITIVE TRAINING · SPEED, ATTENTION, REASONING, WORKING MEMORY' },
@@ -267,16 +285,15 @@
       category: 'knowledge',
       name: 'EXAMLAB',
       sub: 'ADAPTIVE EXAM DRILL',
-      goal: 'Exam prep that always sets the next question a little above your level, one subject pack per course.',
+      matrix: true, // the hub's matrix measures KNOWLEDGE by this lab: readiness over every exam subject listed in STCK (STCK still runs and scores)
+      goal: 'Exam prep: one minilab per subject, each question a little above your level, across every subject in STCK.',
       key: 'examlab.v1',
       summarize(d) {
-        const packs = Object.values((d && d.packs) || {}).filter((p) => p && arr(p.log).length);
-        const log = [].concat(...packs.map((p) => arr(p.log))).sort((a, b) => a.t - b.t);
-        const recent = log.slice(-100);
-        const ready = packs.length ? Math.round(packs.reduce((s, p) => s + num(p.ready), 0) / packs.length) : null;
+        const cov = coverage(d);
+        const log = [].concat(...Object.values((d && d.packs) || {}).map((p) => arr(p && p.log))).sort((a, b) => a.t - b.t);
         return {
-          score: ready,
-          stats: [['READINESS', ready == null ? '—' : ready + '%'], ['QUESTIONS', log.length], ['ACCURACY', recent.length ? Math.round((100 * recent.filter((x) => x.ok).length) / recent.length) + '%' : '—']],
+          score: cov.score,
+          stats: [['SUBJECTS DRILLED', cov.total ? `${cov.drilled}/${cov.total}` : '—'], ['EXAM READINESS', cov.score == null ? '—' : cov.score + '%'], ['QUESTIONS', log.length]],
           last: log.length ? log[log.length - 1].t : null,
           days: log.map((x) => x.t)
         };
