@@ -270,3 +270,27 @@ p.el-sub { margin: 0; line-height: 1.6; }
 .ek-ce.off .ek-csrc, .ek-ce.off .ek-cpm, .ek-ce.off .ek-carrow, .ek-ce.off .ek-carrowhead { opacity: .18; }
 .ek-ce.off .ek-clab { fill: var(--text-dim); text-decoration: line-through; }
 .ek-opamp.cur { stroke-width: 2.8; fill: color-mix(in srgb, var(--signal) 14%, var(--bg-card)); }
+
+/* ── DISCRETE MATH figures: definitions, proofs, Koch snowflake, line maps, region squares ── */
+.dm-def { display: inline-block; padding: 10px 14px; border: 1px solid var(--border); border-left: 3px solid var(--signal); background: rgb(var(--bg-rgb, 0 0 0) / .35); font-family: var(--font-mono); font-size: .9rem; }
+.dm-def p { margin: 2px 0; color: var(--text); }
+.dm-dim { color: var(--text-dim); }
+.dm-proof { list-style: none; margin: 0; padding: 0; font-family: var(--font-mono); font-size: .86rem; display: flex; flex-direction: column; gap: 3px; }
+.dm-proof li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 5px 10px; border-left: 2px solid var(--border); background: rgb(var(--bg-rgb, 0 0 0) / .3); }
+.dm-proof li b { font-weight: 500; color: var(--text); }
+.dm-proof li i { font-style: normal; font-size: .76rem; color: var(--text-dim); }
+.dm-proof li.cur { border-left-color: var(--signal); background: color-mix(in srgb, var(--signal) 14%, transparent); }
+.dm-proof li.cur i { color: var(--signal); }
+.dm-proof li.ok { border-left-color: var(--ok, #34d399); }
+.dm-koch { max-width: 240px; }
+.dm-koch path { fill: color-mix(in srgb, var(--signal) 16%, transparent); stroke: var(--signal); stroke-width: 1.3; stroke-linejoin: round; }
+.dm-map { max-width: 320px; }
+.dm-map-bg { fill: var(--bg-card); }
+.dm-map-b { fill: color-mix(in srgb, var(--signal) 55%, var(--bg-card)); }
+.dm-map-l { stroke: var(--text); stroke-width: 2; }
+.dm-map-l.cur { stroke: var(--signal); stroke-width: 3.5; }
+.dm-map-edge { fill: none; stroke: var(--text-dim); stroke-width: 1.5; }
+.dm-sq { max-width: 150px; }
+.dm-sq rect { fill: color-mix(in srgb, var(--signal) 10%, var(--bg-card)); stroke: var(--signal); stroke-width: 1.5; }
+.dm-sq line { stroke: var(--signal); stroke-width: 1; }
+.dm-tree .ek-ntag { font-size: 10px; }
