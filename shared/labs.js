@@ -261,6 +261,26 @@
           days: t
         };
       }
+    },
+    {
+      id: 'examlab',
+      category: 'knowledge',
+      name: 'EXAMLAB',
+      sub: 'ADAPTIVE EXAM DRILL',
+      goal: 'Exam prep that always sets the next question a little above your level, one subject pack per course.',
+      key: 'examlab.v1',
+      summarize(d) {
+        const packs = Object.values((d && d.packs) || {}).filter((p) => p && arr(p.log).length);
+        const log = [].concat(...packs.map((p) => arr(p.log))).sort((a, b) => a.t - b.t);
+        const recent = log.slice(-100);
+        const ready = packs.length ? Math.round(packs.reduce((s, p) => s + num(p.ready), 0) / packs.length) : null;
+        return {
+          score: ready,
+          stats: [['READINESS', ready == null ? '—' : ready + '%'], ['QUESTIONS', log.length], ['ACCURACY', recent.length ? Math.round((100 * recent.filter((x) => x.ok).length) / recent.length) + '%' : '—']],
+          last: log.length ? log[log.length - 1].t : null,
+          days: log.map((x) => x.t)
+        };
+      }
     }
   ];
 })();
