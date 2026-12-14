@@ -218,24 +218,24 @@
       id: 'bodypace',
       category: 'physical',
       name: 'BODYPACE',
-      sub: 'BODYWEIGHT CALISTHENICS LAB',
-      goal: 'No-equipment calisthenics: adaptive workouts, a performance matrix, recovery and body metrics.',
-      key: 'bodypace.v1',
+      sub: 'EFFORT LOG',
+      goal: 'Any physical activity (volleyball, workouts): log how hard you went each day, 0–100 %, on a heat map.',
+      key: 'bodypace.effort.v1',
       summarize(d) {
-        const T = { pushup: [10, 25, 40, 55, 70], pike: [3, 8, 15, 22, 30], row: [3, 8, 15, 22, 30], superman: [30, 60, 90, 120, 180],
-          pistol: [1, 3, 6, 10, 15], hollow: [15, 30, 60, 90, 120], lsit: [3, 10, 20, 30, 45], handstand: [3, 10, 20, 40, 60] };
-        const score = (id, v) => { const s = [0].concat(T[id]); for (let i = 1; i < s.length; i++) if (v < s[i]) return ((i - 1) + (v - s[i - 1]) / (s[i] - s[i - 1])) * 20; return 100; };
-        const last = {};
-        arr(d && d.tests).filter((r) => r && T[r.test]).sort((a, b) => (a.date === b.date ? (a.t || 0) - (b.t || 0) : a.date < b.date ? -1 : 1)).forEach((r) => { last[r.test] = Number(r.value) || 0; });
-        const sc = Object.entries(last).map(([k, v]) => score(k, v));
-        const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
-        const week = arr(d && d.sessions).filter((s) => s && s.date && new Date(s.date + 'T00:00:00') >= mon).length;
-        const goal = (d && d.settings && d.settings.weeklyTarget) || 3;
-        const lv = Object.values((d && d.program && d.program.tracks) || {}).map((x) => num(x && x.level)).filter((x) => x != null).map((x) => x + 1);
-        const t = arr(d && d.log).map((e) => num(e && e.t)).filter((x) => x);
+        // score = last 7 days' effort points / 300 (three 100 % days = a full week), capped at 100
+        const days = (d && d.days && typeof d.days === 'object') ? d.days : {};
+        const at = (k) => { const [y, m, dd] = k.split('-').map(Number); return new Date(y, m - 1, dd).getTime(); };
+        const from = new Date(); from.setHours(0, 0, 0, 0); from.setDate(from.getDate() - 6);
+        let sum7 = 0, act7 = 0;
+        const t = [], vals = [];
+        Object.entries(days).forEach(([k, v]) => {
+          const e = num(v && v.e); if (!e) return;
+          const ms = at(k); t.push(ms); vals.push(e);
+          if (ms >= from.getTime()) { sum7 += e; act7++; }
+        });
         return {
-          score: sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null,
-          stats: [['PERFORMANCE INDEX', sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : '—'], ['SESSIONS THIS WEEK', `${week}/${goal}`], ['PROGRAM LEVEL', lv.length ? (lv.reduce((a, b) => a + b, 0) / lv.length).toFixed(1) : '—']],
+          score: t.length ? Math.min(100, Math.round(sum7 / 3)) : null,
+          stats: [['THIS WEEK', t.length ? `${Math.min(100, Math.round(sum7 / 3))}%` : '—'], ['ACTIVE DAYS (7D)', `${act7}/7`], ['AVG EFFORT', vals.length ? `${Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)}%` : '—']],
           last: t.length ? Math.max(...t) : null,
           days: t
         };
