@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PIANOLAB // SIGHT-READING SPEED</title>
+  <!-- PIANOLAB: sight-reading reaction training for PACE (05 // PERSONAL). Notes and note combinations appear on the
+       staff, from single treble notes to two-hand chords and lines of 8. You play them on your own keyboard.
+       Two ways to check you: MIDI (the keyboard is plugged in by USB; the lab hears every note, chords included),
+       or NO CABLE (press SPACE when you have played it, the answer appears, you mark yourself right or wrong).
+       A level clears at 90 % first try with a median time at or under the level's goal. Notes you miss or read
+       slowly come back more often. Self-contained: all styles and logic live in this file; shared PACE files only add
+       the theme colors, background sound and the ◂ PACE button. Saves to localStorage 'pace_pianolab_v1' (v: 2). -->
+  <style>
+    :root {
+      --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
+      --border: #25314f; --border-strong: #4a5a84;
+      --text: #edf1ff; --text-muted: #a6b1d0; --text-dim: #707c9e;
+      --accent: #fb7185; --signal-ink: #0a0a0b; --danger: #ff5a4f; --ok: #34d399;
+      --font-sans: "Helvetica Neue", "Neue Haas Grotesk", "Inter", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "JetBrains Mono", "Consolas", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    body { min-height: 100vh; }
+    button, input, select { font: inherit; color: inherit; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: stretch; justify-content: space-between; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
+    .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
+    .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
+    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+    .inputs { display: flex; align-items: center; gap: 14px; padding: 0 20px; border-left: 1px solid var(--border); font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; color: var(--text-dim); }
+    .inputs b { color: var(--text); font-weight: 700; }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); margin-right: 6px; vertical-align: 1px; }
+    .dot.on { background: var(--ok); }
+
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 120px; }
+    .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .cell { background: var(--bg); padding: 18px 20px; min-width: 0; }
+    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+    .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
+    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); text-align: right; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--signal-ink); }
+    .btn.primary:hover:not(:disabled) { background: transparent; color: var(--accent); }
+    .btn.sm { padding: 7px 11px; font-size: .6rem; }
+    .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sub { color: var(--text-muted); font-size: .86rem; line-height: 1.55; }
+    .check { display: flex; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; color: var(--text-muted); cursor: pointer; }
+    .check input { accent-color: var(--accent); }
+
+    /* Index */
+    .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+    .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: .95; letter-spacing: -.035em; font-weight: 800; margin: 14px 0 16px; }
+    .hero p { color: var(--text-muted); line-height: 1.6; max-width: 60ch; font-size: .95rem; }
+    .hero .cta { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+    .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
+    .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+    .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv b { color: var(--text); }
+    .setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .mode { text-align: left; padding: 12px; border: 1px solid var(--border); background: transparent; cursor: pointer; }
+    .mode b { display: block; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; }
+    .mode span { display: block; font-size: .78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+    .mode.on { border-color: var(--accent); }
+    .mode.on b { color: var(--accent); }
+
+    .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .lv { display: flex; flex-direction: column; gap: 8px; text-align: left; border: 0; cursor: pointer; }
+    .lv:hover:not(:disabled) { background: var(--bg-card); }
+    .lv:disabled { cursor: default; }
+    .lv:disabled > * { opacity: .38; }
+    .lv .num { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; color: var(--text-dim); }
+    .lv.cleared .num { color: var(--accent); }
+    .lv.next { box-shadow: inset 0 0 0 1px var(--accent); }
+    .lv h3 { font-size: .9rem; font-weight: 800; letter-spacing: .03em; line-height: 1.25; }
+    .lv .ex { font-size: .78rem; color: var(--text-muted); }
+    .lv .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .08em; color: var(--text-dim); padding-top: 8px; border-top: 1px solid var(--border); }
+    .lv .meta b { color: var(--text); font-weight: 700; }
+    .insight { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .chip { display: inline-block; padding: 4px 9px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .72rem; }
+    .chip small { color: var(--text-dim); margin-left: 4px; font-size: .6rem; }
+    .runs { margin-top: 10px; font-family: var(--font-mono); font-size: .64rem; }
+    .runs div { display: grid; grid-template-columns: 54px 1fr 60px 60px 56px; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+    .runs .p { color: var(--accent); }
+    .foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+
+    /* Drill */
+    .drill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .drill-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: .06em; }
+    .live { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
+    .live strong { display: block; font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .stage { margin-top: 18px; border: 1px solid var(--border); background: var(--bg); padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .staff { width: 100%; display: block; }
+    .staff.single { max-width: 460px; }
+    .staff line { stroke: var(--text-muted); stroke-width: 1.3; }
+    .staff .clef { fill: var(--text); font-family: "Segoe UI Symbol", "Noto Music", "Bravura", serif; }
+    .staff .it { fill: var(--text); }
+    .staff .it.todo { fill: var(--text-dim); }
+    .staff .it.done { fill: var(--ok); }
+    .staff .it.fixed { fill: color-mix(in srgb, var(--danger) 65%, var(--text-dim)); }
+    .staff .it.bad, .staff .it.wrong { fill: var(--danger); }
+    .staff .it.seen { fill: var(--text-muted); }
+    .staff .cursor { fill: color-mix(in srgb, var(--accent) 13%, transparent); }
+    .staff .acc { font-family: "Segoe UI Symbol", serif; }
+    .staff .nm { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+    .staff .hit { fill: transparent; cursor: pointer; }
+    .answer { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; letter-spacing: .06em; text-align: center; }
+    .fb { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .04em; min-height: 1.4em; text-align: center; }
+    .fb.good { color: var(--ok); } .fb.bad { color: var(--danger); }
+    .hint { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; color: var(--text-dim); text-align: center; }
+    .held { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; color: var(--text-dim); }
+    .held b { color: var(--text); }
+    .warn { margin-top: 18px; padding: 12px 16px; border: 1px solid var(--danger); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+
+    /* Summary */
+    .sum { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
+    .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; font-family: var(--font-mono); }
+    .sum small { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; color: var(--text-dim); margin-top: 4px; }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
+
+    /* Bottom bar */
+    .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
+      height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
+    .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
+    .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); white-space: nowrap; }
+    #pace-return { bottom: 10px !important; }
+
+    @media (max-width: 960px) {
+      .hero, .setup, .insight { grid-template-columns: 1fr; }
+      .levels { grid-template-columns: 1fr 1fr; }
+      .live, .sum { grid-template-columns: 1fr 1fr; }
+      .inputs { display: none; }
+    }
+    @media (max-width: 560px) { .brand-sub { display: none; } .labbar .lb-label { display: none; } .levels, .modes { grid-template-columns: 1fr; } }
+  </style>
+  <script src="../../shared/labs.js?v=19"></script>
+  <script src="../../shared/pace-theme.js?v=8"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=11" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <button class="brand" type="button" data-go="index" title="Lab index">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span><span class="brand-name">PIANOLAB // SIGHT-READING SPEED</span><span class="brand-sub">05 // PERSONAL · READ THE STAFF, PLAY IT, FASTER · V2</span></span>
+      </button>
+      <div class="inputs" id="inputs"></div>
+    </header>
+    <main id="view"></main>
+    <footer class="labbar" id="labbar" aria-label="Lab progress"></footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    const KEY = 'pace_pianolab_v1';
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+    const pick = (a) => a[Math.floor(Math.random() * a.length)];
+    const median = (a) => { if (!a.length) return null; const b = a.slice().sort((x, y) => x - y), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2; };
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const sec = (v) => (v == null ? '—' : v.toFixed(1) + 's');
+
+    /* ═══ Notes. A note is {L: letter, a: −1/0/1, o: octave, s: 't' treble or 'b' bass staff}. MIDI 60 = C4 (middle C). ═══ */
+    const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], LPC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const ACC = { '-1': '♭', 0: '', 1: '♯' }, SHARP = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const midiOf = (n) => 12 * (n.o + 1) + LPC[n.L] + n.a;
+    const nameOf = (n) => n.L + ACC[n.a] + n.o;
+    const plainName = (m) => SHARP[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+    const stepOf = (n) => n.o * 7 + LET.indexOf(n.L); // diatonic position: C4 = 28
+    const S_ = (s) => Number(s.slice(1)) * 7 + LET.indexOf(s[0]); // 'E4' → step
+    const at = (d, a, s) => ({ L: LET[((d % 7) + 7) % 7], a: a || 0, o: Math.floor(d / 7), s: s || (d >= 28 ? 't' : 'b') });
+    const accFor = (d) => { const L = LET[((d % 7) + 7) % 7], o = []; if (L !== 'E' && L !== 'B') o.push(1); if (L !== 'C' && L !== 'F') o.push(-1); return pick(o); };
+    const spell = (root, steps, semis) => steps.map((s, i) => {
+      const L = LET[(LET.indexOf(root.L) + s) % 7], want = (LPC[root.L] + root.a + semis[i]) % 12;
+      let a = ((want - LPC[L]) % 12 + 12) % 12; if (a > 6) a -= 12;
+      return { L, a };
+    });
+    const ROOT = (s) => ({ L: s[0], a: s.includes('♯') ? 1 : s.includes('♭') ? -1 : 0 });
+    const sortNotes = (ns) => ns.slice().sort((x, y) => midiOf(x) - midiOf(y));
+    const namesOf = (ns) => sortNotes(ns).map(nameOf).join(' ');
+
+    /* ═══ Generators: each returns one item (a list of notes to play together). ═══ */
+    const rA = (p, d) => (Math.random() < (p || 0) ? accFor(d) : 0);
+    const one = (lo, hi, s, accP) => () => { const d = rnd(S_(lo), S_(hi)); return [at(d, rA(accP, d), s)]; };
+    const ledger = () => { // grand staff; A3–E4 can sit on either staff, as in real music
+      const d = rnd(S_('F2'), S_('A5'));
+      const s = d >= S_('A3') && d <= S_('E4') ? pick(['t', 'b']) : d >= 28 ? 't' : 'b';
+      return [at(d, 0, s)];
+    };
+    const interval = (lo, hi, s, sizes, accP) => () => {
+      for (;;) {
+        const k = pick(sizes), b = rnd(S_(lo), S_(hi) - k);
+        const ns = [at(b, rA(accP, b), s), at(b + k, rA(accP, b + k), s)];
+        if (midiOf(ns[0]) < midiOf(ns[1])) return ns;
+      }
+    };
+    const twoHands = (accP) => () => {
+      for (;;) {
+        const l = rnd(S_('F2'), S_('C4')), r = rnd(S_('C4'), S_('G5'));
+        const ns = [at(l, rA(accP, l), 'b'), at(r, rA(accP, r), 't')];
+        if (midiOf(ns[0]) < midiOf(ns[1])) return ns;
+      }
+    };
+    const triad = (inv) => () => { // white-key triads, in the treble
+      for (;;) {
+        const r = rnd(S_('C4'), S_('A5')), k = inv == null ? rnd(1, 2) : inv;
+        const ds = [r, r + 2, r + 4].map((d, i) => (i < k ? d + 7 : d)).sort((x, y) => x - y);
+        if (ds[0] >= S_('B3') && ds[2] <= S_('C6')) return ds.map((d) => at(d, 0, 't'));
+      }
+    };
+    const MAJ_ROOTS = ['C', 'G', 'D', 'A', 'E', 'F', 'B♭', 'E♭', 'A♭', 'D♭'], MIN_ROOTS = ['A', 'E', 'B', 'D', 'G', 'C', 'F', 'F♯', 'C♯'];
+    const chordBass = () => { // right hand: a major/minor triad in any inversion; left hand: its root (sometimes in octaves)
+      const minor = Math.random() < 0.45, root = ROOT(pick(minor ? MIN_ROOTS : MAJ_ROOTS));
+      const pcs = spell(root, [0, 2, 4], minor ? [0, 3, 7] : [0, 4, 7]), inv = rnd(0, 2);
+      const ord = pcs.slice(inv).concat(pcs.slice(0, inv));
+      let d = S_('D4') + ((LET.indexOf(ord[0].L) - LET.indexOf('D') + 7) % 7);
+      const rh = ord.map((p, i) => { if (i) { d++; while (LET[d % 7] !== p.L) d++; } return at(d, p.a, 't'); });
+      let bd = S_('F2') + ((LET.indexOf(root.L) - LET.indexOf('F') + 7) % 7);
+      if (Math.random() < 0.5 && bd + 7 <= S_('C4')) bd += 7;
+      const lh = [at(bd, root.a, 'b')];
+      if (Math.random() < 0.4 && bd + 7 <= S_('A3')) lh.push(at(bd + 7, root.a, 'b'));
+      return lh.concat(rh);
+    };
+    const accMix = () => (Math.random() < 0.5 ? one('F2', 'G5', null, 1) : interval(...pick([['C4', 'C6'], ['G2', 'C4']]), null, [2, 3, 4, 5], 0.6))();
+    const mixed = () => pick([ledger, ledger, twoHands(0.25), interval('C4', 'C6', 't', [2, 3, 4, 7], 0.2), interval('F2', 'C4', 'b', [2, 4, 7]), triad(null), chordBass])();
+
+    /* ═══ Levels, easy to hard. t = goal median seconds per item. (shared/labs.js counts 12 levels: keep in step.) ═══ */
+    const LV = [
+      { name: 'SINGLE NOTES · TREBLE', ex: 'Middle C up to G (C4 – G4)', clef: 'treble', t: 2.0, gen: one('C4', 'G4', 't') },
+      { name: 'SINGLE NOTES · TREBLE STAFF', ex: 'Every line and space, E4 – F5', clef: 'treble', t: 2.0, gen: one('E4', 'F5', 't') },
+      { name: 'SINGLE NOTES · BASS STAFF', ex: 'Every line and space, G2 – A3', clef: 'bass', t: 2.2, gen: one('G2', 'A3', 'b') },
+      { name: 'GRAND STAFF + LEDGER LINES', ex: 'Both staves, F2 – A5, middle-C ledgers', clef: 'grand', t: 2.5, gen: ledger },
+      { name: 'INTERVALS · RIGHT HAND', ex: 'Two notes: 3rds, 5ths, octaves', clef: 'treble', t: 2.8, gen: interval('C4', 'C6', 't', [2, 4, 7]) },
+      { name: 'INTERVALS · LEFT HAND', ex: 'Two notes: 3rds to octaves', clef: 'bass', t: 3.0, gen: interval('F2', 'C4', 'b', [2, 3, 4, 5, 7]) },
+      { name: 'TWO HANDS · ONE NOTE EACH', ex: 'One bass note + one treble note', clef: 'grand', t: 3.0, gen: twoHands(0) },
+      { name: 'TRIADS · ROOT POSITION', ex: 'Three notes, white keys: C E G, D F A …', clef: 'treble', t: 3.2, gen: triad(0) },
+      { name: 'TRIADS · INVERSIONS', ex: 'E G C, G C E …', clef: 'treble', t: 3.5, gen: triad(null) },
+      { name: 'SHARPS AND FLATS', ex: '♯ / ♭ notes and intervals, both staves', clef: 'grand', t: 3.0, gen: accMix },
+      { name: 'CHORD + BASS NOTE', ex: 'Major / minor chord over its root, both hands', clef: 'grand', t: 4.5, gen: chordBass },
+      { name: 'READING LINES', ex: '8 in a row, mixed: keep your eyes moving', clef: 'grand', t: 3.0, gen: mixed, line: 8 }
+    ];
+    const PASS_ACC = 90, PER_RUN = 20, LINES_PER_RUN = 3;
+
+    /* ═══ Saved data ═══ */
+    const blank = () => ({ v: 2, cleared: 0, best: {}, runs: [], w: {}, sl: {}, mode: 'midi', anyOct: false });
+    let D;
+    try { const r = JSON.parse(localStorage.getItem(KEY)); D = r && r.v === 2 ? Object.assign(blank(), r) : blank(); } catch (e) { D = blank(); }
+    let saveOk = true;
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); saveOk = true; } catch (e) { saveOk = false; } };
+
+    /* Weakness of a note: misses (w) and slowness against the level goal (sl, 1 = on goal). Weak notes come back more. */
+    const weak = (nm) => 2.5 * (D.w[nm] || 0) + 2 * Math.max(0, (D.sl[nm] || 1) - 1);
+    function genItem(lv, prevKey) {
+      const c = [];
+      for (let i = 0; i < 7; i++) { const ns = LV[lv].gen(), key = namesOf(ns); if (key !== prevKey) c.push({ ns, key, wt: 1 + ns.reduce((t, n) => t + weak(nameOf(n)), 0) / ns.length }); }
+      if (!c.length) { const ns = LV[lv].gen(); c.push({ ns, key: namesOf(ns), wt: 1 }); }
+      let r = Math.random() * c.reduce((t, x) => t + x.wt, 0);
+      const it = c.find((x) => (r -= x.wt) <= 0) || c[c.length - 1];
+      return { ns: it.ns, key: it.key, ms: [...new Set(it.ns.map(midiOf))].sort((a, b) => a - b), state: 'todo' };
+    }
+
+    /* ═══ Staff drawing. items: [{ns, state, names}], one column each. ═══ */
+    const H = 8; // half the gap between staff lines = one diatonic step
+    function staffSvg(items, clef, o) {
+      o = o || {};
+      const line = items.length > 1, X0 = 120, GAP = 74;
+      const W = line ? X0 + items.length * GAP + 10 : 330;
+      const grand = clef === 'grand', showT = clef !== 'bass', showB = clef !== 'treble';
+      const tTop = 6 * H, bTop = grand ? tTop + 15 * H : tTop;
+      const yOf = (d, s) => (s === 't' ? tTop + (38 - d) * H : bTop + (26 - d) * H);
+      const bottom = (showB ? bTop : tTop) + 14 * H;
+      const named = items.filter((it) => o.names || it.names), rows = named.length ? Math.max(...named.map((it) => it.ns.length)) : 0;
+      const Ht = bottom + (rows ? rows * 15 + 6 : 0);
+      let g = '';
+      if (line && o.cursor != null) g += `<rect class="cursor" x="${X0 + o.cursor * GAP - GAP / 2 + 4}" y="0" width="${GAP - 8}" height="${bottom}"/>`;
+      const five = (t) => { for (let i = 0; i < 5; i++) g += `<line x1="14" x2="${W - 6}" y1="${t + i * 2 * H}" y2="${t + i * 2 * H}"/>`; };
+      if (showT) { five(tTop); g += `<text class="clef" x="16" y="${tTop + 9.3 * H}" font-size="${10 * H}">𝄞</text>`; }
+      if (showB) { five(bTop); g += `<text class="clef" x="18" y="${bTop + 6.3 * H}" font-size="${6.2 * H}">𝄢</text>`; }
+      if (grand) g += `<line x1="14" x2="14" y1="${tTop}" y2="${bTop + 8 * H}"/>`;
+      const rx = 1.2 * H, ry = 0.85 * H;
+      items.forEach((it, i) => {
+        const x = line ? X0 + i * GAP : W / 2 + 34;
+        let body = '';
+        ['t', 'b'].forEach((s) => {
+          const ns = it.ns.filter((n) => n.s === s).sort((p, q) => stepOf(p) - stepOf(q));
+          if (!ns.length) return;
+          const [lo, hi] = s === 't' ? [30, 38] : [18, 26];
+          let prevD = null, prevShift = false, anyShift = false;
+          const pos = ns.map((n) => { const d = stepOf(n), sh = prevD != null && d - prevD === 1 && !prevShift; prevD = d; prevShift = sh; anyShift = anyShift || sh; return { n, d, sh }; });
+          const l1 = x - rx - 5, l2 = x + (anyShift ? 3 * rx : rx) + 5;
+          for (let ld = lo - 2; ld >= pos[0].d; ld -= 2) body += `<line x1="${l1}" x2="${l2}" y1="${yOf(ld, s)}" y2="${yOf(ld, s)}"/>`;
+          for (let ld = hi + 2; ld <= pos[pos.length - 1].d; ld += 2) body += `<line x1="${l1}" x2="${l2}" y1="${yOf(ld, s)}" y2="${yOf(ld, s)}"/>`;
+          const cols = [];
+          pos.slice().sort((p, q) => q.d - p.d).forEach((p) => {
+            if (!p.n.a) return;
+            let c = 0; while (cols[c] && cols[c].some((dd) => Math.abs(dd - p.d) < 6)) c++;
+            (cols[c] = cols[c] || []).push(p.d);
+            body += `<text class="acc" x="${x - rx - 12 - c * 13}" y="${yOf(p.d, s) + 1.2 * H}" font-size="${3.6 * H}" text-anchor="middle">${ACC[p.n.a]}</text>`;
+          });
+          pos.forEach((p) => { const cx = x + (p.sh ? 2 * rx - 1.5 : 0), cy = yOf(p.d, s); body += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${cx} ${cy})"/>`; });
+        });
+        if (o.names || it.names) sortNotes(it.ns).reverse().forEach((n, k) => { body += `<text class="nm" x="${x}" y="${bottom + 14 + k * 15}" text-anchor="middle">${esc(nameOf(n))}</text>`; });
+        if (o.clickable) body += `<rect class="hit" data-i="${i}" x="${x - GAP / 2 + 4}" y="0" width="${GAP - 8}" height="${Ht}"/>`;
+        g += `<g class="it ${it.state || ''}">${body}</g>`;
+      });
+      return `<svg class="staff ${line ? 'line' : 'single'}" viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Notes on the staff">${g}</svg>`;
+    }
+
+    /* ═══ MIDI input ═══ */
+    let midiName = '', midiState = 'off'; // off | asking | ok | none | blocked | unsupported
+    const held = new Set(), fresh = new Set(); // fresh: keys pressed since the current item appeared, still held
+    function midiIn(m, on) {
+      if (!on) { held.delete(m); fresh.delete(m); renderHeld(); return; }
+      held.add(m); fresh.add(m);
+      judge(m);
+      renderHeld();
+    }
+    function connectMidi() {
+      if (!navigator.requestMIDIAccess) { midiState = 'unsupported'; refreshChrome(); return; }
+      midiState = 'asking'; refreshChrome();
+      navigator.requestMIDIAccess().then((acc) => {
+        const hook = () => {
+          const ins = [...acc.inputs.values()];
+          midiName = ins.map((i) => i.name).join(', ');
+          midiState = ins.length ? 'ok' : 'none';
+          ins.forEach((inp) => { inp.onmidimessage = (ev) => { const [st, n, v] = ev.data, t = st & 0xf0; if (t === 0x90 && v > 0) midiIn(n, true); else if (t === 0x80 || (t === 0x90 && v === 0)) midiIn(n, false); }; });
+          refreshChrome();
+        };
+        acc.onstatechange = hook; hook();
+      }, () => { midiState = 'blocked'; refreshChrome(); });
+    }
+    const midiText = () => ({ off: 'NOT CONNECTED', asking: 'ASKING THE BROWSER…', ok: midiName, none: 'ALLOWED · NO DEVICE PLUGGED IN', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'THIS BROWSER HAS NO WEB MIDI' }[midiState]);
+    function renderInputs() {
+      $('#inputs').innerHTML = `<span><span class="dot ${midiState === 'ok' ? 'on' : ''}"></span><b>MIDI</b> ${esc(midiText())}</span><span><b>CHECK</b> ${D.mode === 'midi' ? 'BY MIDI' : 'SELF (NO CABLE)'}</span>`;
+    }
+    function refreshChrome() { renderInputs(); if (view === 'index') renderIndex(); else if (view === 'drill') draw(); }
+    function renderHeld() { const el = $('#held'); if (el) el.innerHTML = held.size ? `HOLDING <b>${[...held].sort((a, b) => a - b).map(plainName).join(' ')}</b>` : 'HOLDING —'; }
+
+    /* ═══ A run ═══ */
+    let S = null, view = 'index';
+    function start(lv) {
+      if (lv > D.cleared || lv >= LV.length) return;
+      const L = LV[lv];
+      S = { lv, L, mode: D.mode, total: L.line ? L.line * LINES_PER_RUN : PER_RUN, done: 0, res: [], times: [], missed: {}, items: [], cur: 0, prevKey: null, phase: 'read', fb: '', wait: false, last: null };
+      view = 'drill';
+      newScreen();
+    }
+    function newScreen() {
+      const n = S.L.line || 1; let prev = S.prevKey;
+      S.items = [];
+      for (let i = 0; i < n; i++) { const it = genItem(S.lv, prev); prev = it.key; S.items.push(it); }
+      S.prevKey = prev; S.cur = 0; S.phase = 'read'; S.wait = false;
+      startItem();
+    }
+    function startItem() { const it = S.items[S.cur]; it.state = 'cur'; it.first = true; fresh.clear(); S.t0 = performance.now(); S.fb = ''; draw(); }
+    const eq = (a, b) => (D.anyOct ? a % 12 === b % 12 : a === b);
+    function judge(m) {
+      if (!S || view !== 'drill' || S.wait || S.mode !== 'midi' || S.phase !== 'read') return;
+      const it = S.items[S.cur];
+      if (!it.ms.some((t) => eq(t, m))) {
+        it.first = false; it.state = 'bad'; it.names = true;
+        S.fb = `bad|You played ${plainName(m)}. Play ${namesOf(it.ns)} to go on.`;
+        draw(); return;
+      }
+      if (it.ms.every((t) => [...fresh].some((f) => eq(f, t)))) complete(it.first, (performance.now() - S.t0) / 1000);
+    }
+    function record(it, ok, time) {
+      S.res.push(ok); if (ok) { S.times.push(time); S.last = time; }
+      it.ns.forEach((n) => {
+        const nm = nameOf(n);
+        D.w[nm] = Math.max(0, Math.min(4, (D.w[nm] || 0) * 0.8 + (ok ? 0 : 1))); if (D.w[nm] < 0.05) delete D.w[nm];
+        if (ok) D.sl[nm] = Math.round(((D.sl[nm] || 1) * 0.7 + 0.3 * Math.min(4, time / S.L.t)) * 1000) / 1000;
+      });
+      if (!ok) S.missed[it.key] = (S.missed[it.key] || 0) + 1;
+    }
+    function complete(ok, time) { // MIDI: the current item was played right
+      const it = S.items[S.cur];
+      record(it, ok, time); it.state = ok ? 'done' : 'fixed'; S.done++;
+      if (S.cur + 1 < S.items.length) { S.cur++; startItem(); return; }
+      S.fb = ok ? `good|${namesOf(it.ns)} · ${time.toFixed(2)}s` : `bad|${namesOf(it.ns)} · counted as a miss`;
+      S.wait = true; draw();
+      setTimeout(() => { if (S && view === 'drill') (S.done >= S.total ? finish() : newScreen()); }, S.L.line ? 500 : 280);
+    }
+    /* NO CABLE: SPACE when played; then mark yourself. */
+    function selfSpace() {
+      if (!S || S.mode !== 'self' || S.wait) return;
+      if (S.phase === 'read') {
+        const it = S.items[S.cur]; it.time = (performance.now() - S.t0) / 1000; it.state = 'seen';
+        if (S.cur + 1 < S.items.length) { S.cur++; startItem(); return; }
+        S.phase = 'check'; S.items.forEach((x) => { x.wrong = false; }); draw(); return;
+      }
+      selfConfirm(false);
+    }
+    function selfConfirm(markWrong) {
+      if (!S || S.phase !== 'check') return;
+      if (markWrong && S.items.length === 1) S.items[0].wrong = true;
+      S.items.forEach((it) => { record(it, !it.wrong, it.time); S.done++; });
+      if (S.done >= S.total) finish(); else newScreen();
+    }
+
+    function draw() {
+      if (!S) return;
+      const L = S.L, ok = S.res.filter(Boolean).length, acc = S.res.length ? Math.round((ok / S.res.length) * 100) : null, med = median(S.times);
+      const check = S.mode === 'self' && S.phase === 'check';
+      const items = S.items.map((it) => ({ ns: it.ns, names: !check && it.names, state: check ? (it.wrong ? 'wrong' : 'seen') : it.state }));
+      const svg = staffSvg(items, L.clef, { cursor: L.line && !check ? S.cur : null, names: check && !!L.line, clickable: check && !!L.line });
+      const [fbc, fbt] = S.fb ? S.fb.split('|') : ['', ''];
+      let hint;
+      if (S.mode === 'midi') hint = L.line ? 'PLAY EACH COLUMN, LEFT TO RIGHT · NOTES IN ONE COLUMN TOGETHER' : 'PLAY IT ON YOUR KEYBOARD · ALL NOTES TOGETHER';
+      else if (!check) hint = `PLAY IT ON YOUR KEYBOARD, THEN PRESS <span class="kbd">SPACE</span>${L.line ? ' FOR EACH COLUMN' : ''}`;
+      else hint = L.line ? 'CLICK EVERY COLUMN YOU GOT WRONG, THEN <span class="kbd">ENTER</span>' : '<span class="kbd">SPACE</span> I PLAYED IT RIGHT · <span class="kbd">X</span> I GOT IT WRONG';
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2>L${pad2(S.lv + 1)} · ${esc(L.name)}</h2><span class="label">PASS: ${PASS_ACC}% FIRST TRY · MEDIAN ≤ ${L.t.toFixed(1)}s · ESC TO QUIT</span></div>
+        <section class="grid live">
+          <div class="cell"><div class="label">ITEM</div><strong>${Math.min(S.done + (check ? 0 : 1), S.total)}/${S.total}</strong></div>
+          <div class="cell"><div class="label">FIRST TRY</div><strong>${acc == null ? '—' : acc + '%'}</strong></div>
+          <div class="cell"><div class="label">MEDIAN · GOAL ${L.t.toFixed(1)}s</div><strong style="${med != null && med > L.t ? 'color:var(--danger)' : ''}">${sec(med)}</strong></div>
+          <div class="cell"><div class="label">LAST</div><strong>${sec(S.last)}</strong></div>
+        </section>
+        ${S.mode === 'midi' && midiState !== 'ok' ? `<div class="warn"><span>NO MIDI KEYBOARD CONNECTED${midiState === 'off' ? '' : ` (${esc(midiText())})`}. Plug it in by USB, or check yourself without a cable.</span><span class="row"><button class="btn sm" data-midi>CONNECT MIDI</button><button class="btn sm" data-mode="self" data-restart>USE NO CABLE MODE</button></span></div>` : ''}
+        <section class="stage">
+          ${svg}
+          ${check && !L.line ? `<div class="answer">${esc(namesOf(S.items[0].ns))}</div>` : ''}
+          <div class="fb ${fbc}">${esc(fbt)}</div>
+          <div class="hint">${hint}</div>
+          ${S.mode === 'midi' ? '<div class="held" id="held"></div>' : ''}
+        </section>
+        <div class="drill-foot"><span>${D.anyOct ? 'ANY OCTAVE ACCEPTED' : 'EXACT KEYS: THE OCTAVE COUNTS'} · MIDDLE C = C4</span><button class="btn sm" data-go="index">QUIT <span class="kbd">ESC</span></button></div>`;
+      renderHeld(); renderBar();
+    }
+
+    function finish() {
+      const L = S.L, lv = S.lv, mode = S.mode, n = S.res.length, ok = S.res.filter(Boolean).length, acc = Math.round((ok / Math.max(1, n)) * 100), med = median(S.times);
+      const pass = acc >= PASS_ACC && med != null && med <= L.t;
+      const q = med == null ? 0 : Math.round((acc / 100) * Math.min(1, L.t / med) * 1000) / 1000;
+      const firstClear = pass && lv === D.cleared;
+      D.runs.push({ t: Date.now(), lv, acc, med: med == null ? null : Math.round(med * 100) / 100, n, pass, q, mode });
+      if (D.runs.length > 500) D.runs = D.runs.slice(-500);
+      const b = D.best[lv] || {}; b.acc = Math.max(b.acc || 0, acc); if (acc >= PASS_ACC && med != null) b.med = Math.min(b.med || 99, Math.round(med * 100) / 100); D.best[lv] = b;
+      if (firstClear) D.cleared = Math.min(LV.length, D.cleared + 1);
+      save();
+      const missed = Object.entries(S.missed).sort((a, c) => c[1] - a[1]).slice(0, 10);
+      S = null; view = 'summary';
+      const nextLv = firstClear && lv + 1 < LV.length ? lv + 1 : lv;
+      const why = pass ? '' : [acc < PASS_ACC ? `FIRST TRY ${acc}% (NEED ${PASS_ACC}%)` : '', med == null || med > L.t ? `MEDIAN ${sec(med)} (NEED ≤ ${L.t.toFixed(1)}s)` : ''].filter(Boolean).join(' · ');
+      $('#view').innerHTML = `
+        <div class="drill-head"><h2>L${pad2(lv + 1)} · ${esc(L.name)} · RESULT</h2><span class="label">${mode === 'self' ? 'SELF-CHECKED' : 'CHECKED BY MIDI'}</span></div>
+        <section class="grid sum">
+          <div class="cell"><div class="label">FIRST TRY</div><strong>${acc}%</strong><small>NEED ${PASS_ACC}%</small></div>
+          <div class="cell"><div class="label">MEDIAN TIME</div><strong>${sec(med)}</strong><small>GOAL ≤ ${L.t.toFixed(1)}s</small></div>
+          <div class="cell"><div class="label">ITEMS RIGHT</div><strong>${ok}/${n}</strong><small>ON THE FIRST TRY</small></div>
+          <div class="cell"><div class="label">BEST MEDIAN HERE</div><strong>${sec(b.med == null ? null : b.med)}</strong><small>FROM RUNS AT ${PASS_ACC}%+</small></div>
+        </section>
+        <div class="banner ${pass ? '' : 'no'}">${pass ? (firstClear ? `LEVEL ${lv + 1} CLEARED${lv + 1 < LV.length ? ` · L${pad2(lv + 2)} IS OPEN` : ' · ALL LEVELS CLEARED: KEEP PUSHING YOUR TIMES DOWN'}` : 'PASSED AGAIN') : `NOT YET: ${why}`}</div>
+        <div class="sec-head"><h2>MISSED THIS RUN</h2><span>MISSED AND SLOW NOTES COME BACK MORE OFTEN</span></div>
+        <div>${missed.length ? missed.map(([x, c]) => `<span class="chip">${esc(x)}<small>×${c}</small></span>`).join('') : '<p class="label">NOTHING MISSED</p>'}</div>
+        <div class="foot">
+          <button class="btn primary" id="again" data-start="${nextLv}">${nextLv !== lv ? `NEXT · L${pad2(nextLv + 1)}` : 'RUN AGAIN'} <span class="kbd">ENTER</span></button>
+          <button class="btn" data-go="index">BACK TO THE LAB <span class="kbd">ESC</span></button>
+        </div>`;
+      renderBar();
+    }
+
+    /* ═══ Score (same formula as the hub's summarizer in shared/labs.js) ═══ */
+    function labScore() {
+      if (!D.runs.length) return null;
+      const last = D.runs.slice(-5), q = last.reduce((t, r) => t + (r.q || 0), 0) / last.length;
+      return Math.round(70 * (D.cleared / LV.length) + 30 * q);
+    }
+    function renderBar() {
+      const seg = (label, pct) => `<div class="lb-seg"><span>${label}</span><i style="width:${Math.max(0, Math.min(100, pct))}%"></i></div>`;
+      const c = D.cleared, part = (a, b) => Math.max(0, Math.min(b - a, c - a));
+      const last = D.runs[D.runs.length - 1];
+      $('#labbar').innerHTML = `<span class="lb-label">PIANOLAB</span><div class="lb-track">
+        ${seg(`SINGLE NOTES ${part(0, 4)}/4`, (part(0, 4) / 4) * 100)}
+        ${seg(`COMBINATIONS ${part(4, 9)}/5`, (part(4, 9) / 5) * 100)}
+        ${seg(`HARD ${part(9, 12)}/3`, (part(9, 12) / 3) * 100)}
+        ${seg(`LAST RUN ${last ? Math.round(last.q * 100) + '% OF GOAL' : '—'}`, last ? last.q * 100 : 0)}</div>`;
+    }
+
+    /* ═══ Index ═══ */
+    function renderIndex() {
+      view = 'index'; S = null;
+      const sc = labScore(), nx = Math.min(D.cleared, LV.length - 1), bm = D.best[nx] && D.best[nx].med;
+      const wk = D.runs.filter((r) => r.t >= Date.now() - 7 * 864e5).length;
+      const slow = Object.entries(D.sl).filter(([, v]) => v > 1.05).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      const miss = Object.entries(D.w).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      $('#view').innerHTML = `
+        <section class="grid hero">
+          <div class="cell">
+            <div class="eyebrow">05 // PERSONAL · SIGHT-READING SPEED</div>
+            <h1>See it.<br>Play it. Faster.</h1>
+            <p>Notes appear on the staff and you play them on your keyboard as fast as you can read them. It starts with single treble notes and builds to intervals, two hands, chords and whole lines. A level clears at ${PASS_ACC}% right on the first try with a median time under its goal. Notes you miss or read slowly come back more often.</p>
+            <div class="cta">
+              <button class="btn primary" data-start="${nx}">${D.runs.length ? 'CONTINUE' : 'START'} · L${pad2(nx + 1)} ${esc(LV[nx].name)} <span class="kbd">ENTER</span></button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="label">READING SCORE · 70% LEVELS, 30% RECENT SPEED</div>
+            <div class="score-big"><strong>${sc == null ? '—' : sc}</strong><span>/ 100</span></div>
+            <div class="kv"><span>LEVELS CLEARED</span><b>${D.cleared} / ${LV.length}</b></div>
+            <div class="kv"><span>CURRENT LEVEL</span><b>L${pad2(nx + 1)} · GOAL ${LV[nx].t.toFixed(1)}s</b></div>
+            <div class="kv"><span>YOUR BEST THERE</span><b>${bm ? bm.toFixed(2) + 's' : '—'}</b></div>
+            <div class="kv"><span>RUNS · LAST 7 DAYS</span><b>${D.runs.length} · ${wk}</b></div>
+            ${saveOk ? '' : '<div class="kv"><span style="color:var(--danger)">NOT SAVING: BROWSER STORAGE IS BLOCKED</span></div>'}
+          </div>
+        </section>
+
+        <div class="sec-head"><h2>YOUR KEYBOARD</h2><span>HOW THE LAB KNOWS WHAT YOU PLAYED</span></div>
+        <section class="grid setup">
+          <div class="cell">
+            <div class="eyebrow">CHECKING</div>
+            <div class="modes">
+              <button class="mode ${D.mode === 'midi' ? 'on' : ''}" data-mode="midi"><b>MIDI · AUTOMATIC</b><span>Keyboard plugged in by USB. The lab hears every key, chords included, and times you to the millisecond.</span></button>
+              <button class="mode ${D.mode === 'self' ? 'on' : ''}" data-mode="self"><b>NO CABLE · SELF-CHECK</b><span>Play it, press SPACE. The answer appears and you mark yourself right or wrong.</span></button>
+            </div>
+          </div>
+          <div class="cell">
+            <div class="eyebrow">MIDI</div>
+            <p class="sub" style="margin-top:10px"><span class="dot ${midiState === 'ok' ? 'on' : ''}"></span>${esc(midiText())}</p>
+            <div class="row" style="margin-top:12px">${midiState === 'ok' ? '' : '<button class="btn sm" data-midi>CONNECT MIDI</button>'}<span class="held" id="held"></span></div>
+            <div class="row" style="margin-top:14px"><label class="check"><input type="checkbox" id="anyoct" ${D.anyOct ? 'checked' : ''}> ACCEPT ANY OCTAVE (FOR A SMALL KEYBOARD)</label></div>
+            <p class="sub" style="margin-top:10px;font-size:.78rem">Press a key on your keyboard: it shows up next to HOLDING. Middle C is C4.</p>
+          </div>
+        </section>
+
+        <div class="sec-head"><h2>LEVELS</h2><span>EASY TO HARD · CLEAR ONE TO OPEN THE NEXT · ${PER_RUN} ITEMS A RUN</span></div>
+        <section class="grid levels">${LV.map((L, i) => {
+          const b = D.best[i] || {}, locked = i > D.cleared;
+          return `<button class="cell lv ${i < D.cleared ? 'cleared' : ''} ${i === D.cleared ? 'next' : ''}" data-start="${i}" ${locked ? 'disabled' : ''}>
+            <span class="num">L${pad2(i + 1)}${i < D.cleared ? ' · CLEARED' : locked ? ' · LOCKED' : ' · OPEN'}</span>
+            <h3>${esc(L.name)}</h3><span class="ex">${esc(L.ex)}</span>
+            <span class="meta"><span>GOAL <b>${L.t.toFixed(1)}s</b></span><span>BEST <b>${b.med ? b.med.toFixed(2) + 's' : '—'}</b>${b.acc != null ? ` · ${b.acc}%` : ''}</span></span>
+          </button>`; }).join('')}</section>
+
+        <div class="sec-head"><h2>WHERE YOU ARE SLOW</h2><span>ACROSS ALL RUNS · THESE COME BACK MORE OFTEN</span></div>
+        <section class="grid insight">
+          <div class="cell">
+            <div class="eyebrow">SLOWEST NOTES · × YOUR GOAL TIME</div>
+            <div style="margin-top:12px">${slow.length ? slow.map(([nm, v]) => `<span class="chip">${esc(nm)}<small>×${v.toFixed(1)}</small></span>`).join('') : '<p class="label">NOTHING SLOW YET</p>'}</div>
+            <div class="eyebrow" style="margin-top:16px">MOST MISSED</div>
+            <div style="margin-top:12px">${miss.length ? miss.map(([nm]) => `<span class="chip">${esc(nm)}</span>`).join('') : '<p class="label">NO MISSES YET</p>'}</div>
+          </div>
+          <div class="cell">
+            <div class="eyebrow">RECENT RUNS</div>
+            <div class="runs">${D.runs.length ? D.runs.slice(-8).reverse().map((r) => `<div><span>L${pad2(r.lv + 1)}</span><span>${new Date(r.t).toLocaleDateString()}</span><span>${r.acc}%</span><span>${r.med == null ? '—' : r.med.toFixed(2) + 's'}</span><span class="${r.pass ? 'p' : ''}">${r.pass ? 'PASS' : '—'}</span></div>`).join('') : '<p class="label" style="margin-top:8px">NO RUNS YET</p>'}</div>
+          </div>
+        </section>
+        <div class="foot"><button class="btn sm danger" id="reset">DELETE ALL PIANOLAB DATA</button></div>`;
+      renderHeld(); renderBar(); renderInputs();
+    }
+
+    /* ═══ Events ═══ */
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      const md = t.closest('[data-mode]');
+      if (md) { D.mode = md.dataset.mode; save(); if (md.hasAttribute('data-restart') && S) { start(S.lv); renderInputs(); } else refreshChrome(); return; }
+      const st = t.closest('[data-start]'); if (st && !st.disabled) { start(Number(st.dataset.start)); return; }
+      if (t.closest('[data-go="index"]')) { renderIndex(); return; }
+      if (t.closest('[data-midi]')) { connectMidi(); return; }
+      const hit = t.closest('.hit');
+      if (hit && S && S.phase === 'check') { const it = S.items[Number(hit.dataset.i)]; it.wrong = !it.wrong; draw(); return; }
+      if (t.closest('#reset') && confirm('Delete every PIANOLAB run and note statistic saved in this browser? This cannot be undone.')) { D = Object.assign(blank(), { mode: D.mode, anyOct: D.anyOct }); save(); renderIndex(); }
+    });
+    document.addEventListener('change', (e) => { if (e.target.id === 'anyoct') { D.anyOct = e.target.checked; save(); } });
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (view === 'drill') {
+        if (k === 'Escape') { renderIndex(); return; }
+        if (S && S.mode === 'self') {
+          if (k === ' ') { e.preventDefault(); if (!e.repeat) selfSpace(); return; }
+          if (S.phase === 'check' && k === 'Enter') { e.preventDefault(); selfConfirm(false); return; }
+          if (S.phase === 'check' && (k === 'x' || k === 'X') && S.items.length === 1) { selfConfirm(true); return; }
+        }
+        return;
+      }
+      if (view === 'summary') { if (k === 'Escape') renderIndex(); else if (k === 'Enter') { e.preventDefault(); const b = $('#again'); if (b) b.click(); } return; }
+      if (view === 'index' && k === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, input'))) { e.preventDefault(); start(Math.min(D.cleared, LV.length - 1)); }
+    });
+
+    renderInputs();
+    renderIndex();
+    // Reconnect the MIDI keyboard silently when the browser already allows it; otherwise wait for CONNECT MIDI.
+    if (navigator.permissions && navigator.requestMIDIAccess) navigator.permissions.query({ name: 'midi' }).then((p) => { if (p.state === 'granted') connectMidi(); }).catch(() => {});
+    window.PIANOLAB = { LV, staffSvg, genItem, midiOf, nameOf, namesOf, midi: midiIn, labScore, get S() { return S; } }; // for tests
+  })();
+  </script>
+  <script defer src="../../shared/pace-ambient.js?v=1"></script>
+  <script defer src="../../shared/pace-return.js?v=4"></script>
+</body>
+</html>

@@ -20,7 +20,14 @@
   const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const claims = (aliases, name) => { const n = norm(name); return arr(aliases).some((a) => { const x = norm(a); return x && (n === x || (x.length >= 4 && n.includes(x))); }); };
   const stckSubjects = () => {
-    try { const d = JSON.parse(localStorage.getItem('subject-stacks-v1')); return arr(d && d.syllabus).map((c) => c && c.name).filter(Boolean); } catch (e) { return []; }
+    // Skips the retired music subjects and lists a subject only once, matching the one-time cleanup STCK applies
+    // to its own data when it next opens (labs/stck/index.html → cleanupSubjectsOnce).
+    const RETIRED = ['PIANOPLAYING', 'MUSICAPPRECIATION'];
+    try {
+      const d = JSON.parse(localStorage.getItem('subject-stacks-v1')), out = [];
+      arr(d && d.syllabus).map((c) => c && c.name).filter(Boolean).forEach((n) => { if (!RETIRED.includes(norm(n)) && !out.some((o) => norm(o) === norm(n))) out.push(n); });
+      return out;
+    } catch (e) { return []; }
   };
   const coverage = (d) => {
     const packs = Object.keys((d && d.packs) || {}).map((id) => Object.assign({ id }, d.packs[id])).filter((p) => arr(p.log).length);
@@ -227,6 +234,27 @@
         return {
           score: runs.length ? num(st.score) : null,
           stats: [['RUNS', runs.length], ['BEST WPM', best != null ? Math.round(best) : '—'], ['ACCURACY', acc != null ? `${acc.toFixed(1)}%` : '—']],
+          last: t.length ? Math.max(...t) : null,
+          days: t
+        };
+      }
+    },
+    {
+      id: 'pianolab',
+      accent: '#fb7185', // rose: its own shade within the category's pink family
+      category: 'personal',
+      name: 'PIANOLAB',
+      sub: 'SIGHT-READING SPEED LAB',
+      goal: 'Sight-reading speed: read notes and note combinations on the staff and play them on your keyboard, easy to hard, faster each week.',
+      key: 'pace_pianolab_v1',
+      summarize(d) {
+        // Same formula as labs/pianolab/index.html → labScore(): 70% levels cleared (of 12), 30% speed quality of the last 5 runs.
+        const runs = d && d.v === 2 ? arr(d.runs) : [], cleared = d && d.v === 2 ? num(d.cleared) || 0 : 0;
+        const last = runs.slice(-5), q = last.length ? last.reduce((t, r) => t + (num(r && r.q) || 0), 0) / last.length : 0;
+        const lr = runs[runs.length - 1], t = runs.map((r) => num(r && r.t)).filter((x) => x);
+        return {
+          score: runs.length ? Math.round(70 * (cleared / 12) + 30 * q) : null,
+          stats: [['LEVELS', `${cleared}/12`], ['LAST MEDIAN', lr && num(lr.med) != null ? `${num(lr.med).toFixed(1)}s` : '—'], ['RUNS', runs.length]],
           last: t.length ? Math.max(...t) : null,
           days: t
         };

@@ -626,7 +626,7 @@
   window.EXAM_PACKS = window.EXAM_PACKS || [];
   window.EXAM_PACKS.push({
     id: 'eec', name: 'ELECTRIC CIRCUITS', short: 'EEC', course: 'EEC · CH4–CH6',
-    match: ['EEC', 'ELECTRIC CIRCUITS', 'ELECTRICAL CIRCUITS', 'ELECTRIC CIRCUIT', 'CIRCUIT ANALYSIS', 'ELECTRICAL ENGINEERING'],
+    match: ['EEC', 'ELECTRIC AND ELECTRONIC CIRCUITS', 'ELECTRONIC CIRCUITS', 'ELECTRIC CIRCUITS', 'ELECTRICAL CIRCUITS', 'ELECTRIC CIRCUIT', 'CIRCUIT ANALYSIS', 'ELECTRICAL ENGINEERING'],
     blurb: 'Chapters 4–6: op-amps, linearity and superposition, Thevenin and Norton, maximum power, capacitors, inductors and RC op-amp circuits.',
     units, topics
   });

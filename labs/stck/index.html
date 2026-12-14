@@ -407,9 +407,9 @@
     }
   </style>
   <link rel="stylesheet" href="pace-skin.css?v=5" />
-  <script src="../../shared/labs.js?v=17"></script>
+  <script src="../../shared/labs.js?v=19"></script>
   <script src="../../shared/pace-theme.js?v=8"></script>
-  <link rel="stylesheet" href="../../shared/pace-nav.css?v=10" />
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=11" />
 </head>
 <body class="flex flex-col">
 
@@ -789,6 +789,32 @@
       }
     }
 
+    /* One-time cleanup (December 2026), run once per browser: drop the music subjects (piano practice moved to
+       PIANOLAB in PERSONAL) and merge subjects that appear twice under the same name into the copy with the most
+       chapters, keeping any chapter only the other copy had. */
+    function cleanupSubjectsOnce() {
+      const FLAG = 'stck-cleanup-2026-12';
+      try { if (localStorage.getItem(FLAG)) return false; localStorage.setItem(FLAG, '1'); } catch (err) { return false; }
+      const norm = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const DROP = ['piano playing', 'music appreciation'];
+      const before = JSON.stringify([items.length, syllabus]);
+      syllabus = syllabus.filter((c) => c && !DROP.includes(norm(c.name)));
+      items = items.filter((i) => !DROP.includes(norm(i && i.tag)));
+      const keep = [];
+      syllabus.forEach((c) => {
+        const twin = keep.find((k) => norm(k.name) === norm(c.name));
+        if (!twin) { keep.push(c); return; }
+        const [main, other] = (c.chapters || []).length > (twin.chapters || []).length ? [c, twin] : [twin, c];
+        main.chapters = main.chapters || [];
+        (other.chapters || []).forEach((ch) => { if (!main.chapters.some((m) => norm(m.title) === norm(ch.title))) main.chapters.push(ch); });
+        keep[keep.indexOf(twin)] = main;
+      });
+      syllabus = keep;
+      const changed = JSON.stringify([items.length, syllabus]) !== before;
+      if (changed) setTimeout(() => showToast('Removed Piano Playing, Music Appreciation and a duplicate subject.'), 600);
+      return changed;
+    }
+
     function setSyncBadge(state, label) {
       const dot = document.getElementById('cloudSyncDot');
       const text = document.getElementById('cloudSyncText');
@@ -905,6 +931,7 @@
         syllabus = getDefaultSyllabus();
         saveLocal(false);
       }
+      if (hadLocal && cleanupSubjectsOnce()) saveLocal();
       applyTheme();
       syncSyllabusVisibility();
       render();
