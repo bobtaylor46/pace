@@ -238,3 +238,35 @@ p.el-sub { margin: 0; line-height: 1.6; }
 .el-anim-dots button { flex: 1; height: 5px; min-width: 6px; padding: 0; border: 0; background: var(--border); cursor: pointer; }
 .el-anim-dots button.on { background: var(--signal); }
 @media (prefers-reduced-motion: reduce) { .ek-arr span.new, .ek-boxes b.new, .el-anim-note, .ek-g.new .ek-node { animation: none; } }
+
+/* EEC circuit drawings (packs/eec-kit.js): wires, elements, sources, op-amps, waveforms */
+.ek-ckt { max-width: 560px; }
+.ek-cw { stroke: var(--text-muted); stroke-width: 1.7; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ek-cw.ek-plate { stroke-width: 2.6; }
+.ek-cdot { fill: var(--text-muted); }
+.ek-cterm { fill: var(--bg-card); stroke: var(--text-muted); stroke-width: 1.6; }
+.ek-csrc { fill: var(--bg-card); stroke: var(--text-muted); stroke-width: 1.7; }
+.ek-carrow { stroke: var(--signal); stroke-width: 1.7; }
+.ek-carrowhead { fill: var(--signal); }
+.ek-cpm { fill: var(--text); font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-anchor: middle; }
+.ek-cpm2 { fill: var(--text-dim); font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+.ek-ct { font-family: var(--font-mono); }
+.ek-clab { fill: var(--text); font-size: 12px; font-weight: 700; }
+.ek-cnote { fill: var(--signal); font-size: 11.5px; font-weight: 700; }
+.ek-tick { fill: var(--text-dim); font-size: 10.5px; }
+.ek-opamp { fill: var(--bg-card); stroke: var(--signal); stroke-width: 1.9; }
+.ek-axis { stroke: var(--text-dim); stroke-width: 1.3; }
+.ek-gridl { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
+.ek-wave { fill: none; stroke: var(--signal); stroke-width: 2.4; stroke-linejoin: round; }
+.ek-wave.alt0 { stroke: var(--ok); stroke-dasharray: 6 4; }
+.ek-wmark { fill: var(--ok); stroke: var(--bg-card); stroke-width: 1.5; }
+.ek-wband { fill: color-mix(in srgb, var(--signal) 14%, transparent); }
+/* element states for animations */
+.ek-ce.cur .ek-cw, .ek-ce.cur .ek-csrc { stroke: var(--signal); stroke-width: 2.4; }
+.ek-ce.cur .ek-clab { fill: var(--signal); }
+.ek-ce.ok .ek-cw, .ek-ce.ok .ek-csrc { stroke: var(--ok); stroke-width: 2.4; }
+.ek-ce.ok .ek-clab { fill: var(--ok); }
+.ek-ce.dim { opacity: .3; }
+.ek-ce.off .ek-csrc, .ek-ce.off .ek-cpm, .ek-ce.off .ek-carrow, .ek-ce.off .ek-carrowhead { opacity: .18; }
+.ek-ce.off .ek-clab { fill: var(--text-dim); text-decoration: line-through; }
+.ek-opamp.cur { stroke-width: 2.8; fill: color-mix(in srgb, var(--signal) 14%, var(--bg-card)); }
