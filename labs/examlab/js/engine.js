@@ -100,7 +100,7 @@
     const items = [['subjects', 'SUBJECTS'], ['home', pack ? pack.short || pack.name : 'OVERVIEW'], ['learn', 'LEARN'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']];
     $('#topbar-nav').innerHTML = items.map(([id, label]) => `<button class="nav-pill${view === id ? ' active' : ''}" data-nav="${id}">${label}</button>`).join('');
   }
-  function go(v) { view = v; nav(); render(); window.scrollTo(0, 0); }
+  function go(v) { stopAllAnims(); view = v; nav(); render(); window.scrollTo(0, 0); }
   function render() {
     if (view === 'subjects' || !pack) return renderSubjects();
     if (view === 'drill') return renderDrill();
@@ -221,6 +221,7 @@
       <p class="el-idea">${t.lesson.idea}</p>
       <ol class="el-steps">${t.lesson.how.map((h) => `<li>${h}</li>`).join('')}</ol>
       <p class="el-trap"><b>TRAP</b> ${t.lesson.trap}</p>
+      ${t.anim ? animBlock(t) : ''}
       ${q ? `<div class="el-example">
         <div class="el-exhead"><span class="hud-label">WORKED EXAMPLE · TRY IT FIRST</span><button class="btn btn-sm btn-ghost" data-reex="${t.id}">ANOTHER EXAMPLE</button></div>
         <div class="el-q">${q.q}</div>
@@ -231,6 +232,45 @@
         : '<button class="btn btn-sm btn-ghost el-reveal" data-reveal="' + t.id + '">JUST SHOW ME THE ANSWER</button>'}
       </div>` : ''}
     </article>`;
+  }
+  /* Animation player: a topic's anim() returns the class example as frames [{ fig, note }]. Step through them or play. */
+  const animFrames = {}, animSt = {};
+  const framesOf = (t) => animFrames[t.id] || (animFrames[t.id] = t.anim());
+  function animBlock(t) {
+    const fr = framesOf(t), st = animSt[t.id] || (animSt[t.id] = { i: 0, timer: null }), f = fr[st.i], last = st.i === fr.length - 1;
+    return `<div class="el-anim" id="la-${t.id}">
+      <div class="el-exhead"><span class="hud-label">WATCH IT · STEP ${st.i + 1} / ${fr.length}</span>
+        <div class="el-anim-ctl">
+          <button class="btn btn-sm btn-ghost" data-anim-act="prev" data-aid="${t.id}" ${st.i ? '' : 'disabled'} aria-label="Previous step">◀</button>
+          <button class="btn btn-sm btn-primary" data-anim-act="play" data-aid="${t.id}">${st.timer ? '❚❚ PAUSE' : last ? '↺ REPLAY' : '▶ PLAY'}</button>
+          <button class="btn btn-sm btn-ghost" data-anim-act="next" data-aid="${t.id}" ${last ? 'disabled' : ''} aria-label="Next step">▶</button>
+        </div></div>
+      <div class="el-anim-stage">${f.fig ? `<div class="el-fig">${f.fig}</div>` : ''}<p class="el-anim-note">${f.note}</p></div>
+      <div class="el-anim-dots">${fr.map((x, k) => `<button class="${k <= st.i ? 'on' : ''}" data-anim-go="${k}" data-aid="${t.id}" aria-label="Step ${k + 1}"></button>`).join('')}</div>
+    </div>`;
+  }
+  const redrawAnim = (id) => { const el = document.getElementById('la-' + id); if (el) el.outerHTML = animBlock(topicById(id)); };
+  const stopAnim = (id) => { const st = animSt[id]; if (st && st.timer) { clearInterval(st.timer); st.timer = null; } };
+  const stopAllAnims = () => Object.keys(animSt).forEach(stopAnim);
+  function animAct(id, act, k) {
+    const st = animSt[id], n = framesOf(topicById(id)).length;
+    if (!st) return;
+    if (act === 'play') {
+      if (st.timer) stopAnim(id);
+      else {
+        stopAllAnims();
+        if (st.i >= n - 1) st.i = 0;
+        st.timer = setInterval(() => {
+          if (view !== 'learn' || !document.getElementById('la-' + id)) return stopAnim(id);
+          st.i++; if (st.i >= n - 1) { st.i = n - 1; stopAnim(id); }
+          redrawAnim(id);
+        }, 2000);
+      }
+    } else {
+      stopAnim(id);
+      st.i = act === 'go' ? k : Math.max(0, Math.min(n - 1, st.i + (act === 'next' ? 1 : -1)));
+    }
+    redrawAnim(id);
   }
   function renderLearn() {
     const u = learnUnit(), tt = pack.topics.filter((t) => t.unit === u.id), i = pack.units.indexOf(u);
@@ -389,6 +429,8 @@
       return ds.drillpack ? startDrill() : go(ds.learnpack ? 'learn' : 'home');
     }
     if (ds.learn) { data.ui.learn = data.ui.learn || {}; data.ui.learn[pack.id] = ds.learn; save(); return go('learn'); }
+    if (ds.animAct) return animAct(ds.aid, ds.animAct);
+    if (ds.animGo != null) return animAct(ds.aid, 'go', +ds.animGo);
     if (ds.reex) return redrawCard((exampleFor(topicById(ds.reex), true), ds.reex));
     if (ds.reveal) { learnPick[ds.reveal] = -1; return redrawCard(ds.reveal); }
     if (ds.drillunit) { data.ui.focus = data.ui.focus || {}; data.ui.focus[pack.id] = [ds.drillunit]; save(); toast('SMART DRILL SET TO THIS UNIT'); return startDrill(); }

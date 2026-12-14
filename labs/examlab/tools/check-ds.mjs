@@ -8,7 +8,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 globalThis.window = globalThis;
-for (const f of ['../js/kit.js', '../packs/ds-solve.js', '../packs/ds.js']) {
+for (const f of ['../js/kit.js', '../packs/ds-solve.js', '../packs/ds.js', '../packs/ds-anim.js']) {
   const p = path.join(here, f);
   if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: p });
 }
@@ -107,6 +107,21 @@ if (pack) {
       }
     }
   }
+  // ── LEARN animations: every frame renders, and the last frame states the class answer ──
+  const ends = { binsearch: 'found</b> after 3', naive: 'position 3</b>, after 11', stackorder: '3 4 2 1', circqueue: 'F = 2, R = 1', llreverse: 'head = prev = 4', traversal: 'B A D E F G C', levelqueue: 'E B G D F C A', rebuild: 'B F D P M K', bstsearch: '40 → 20 → 30 → 25', bstdelete: '40 is the new root', heapinsert: '92 75 81 68 55 73 30 40', heapdelete: '85 60 70 20 55 40', buildheap: '70 55 35 40 10 25', dfsorder: 'A B C G F E D', bfsqueue: 'A B D C E G F', islands: '5 islands', dijkstraorder: 'S B A C D', insertion: '4 moves', merge: '1 2 3 4 6', mergeback: '1 2 3 4 6', partition: '5 2 1 6 8', rooms: '2 rooms', sortfirst: 'difference <b>3', kruskal: 'total <b>7', kthgate: '<b>7</b>', heapsort: '1 2 5 7 9', laststone: 'answer <b>0', topo: 'P, M, DS, DB, AL', cycle: 'no order exists', twosum: 'indexes 1 and 2', window: '<b>4</b>', meetings: 'no overlap', brackets: 'not balanced', chaining: 'one chain', probing: 'slot <b>0', deletion: 'found' };
+  let animated = 0;
+  for (const t of pack.topics) {
+    if (!t.anim) continue;
+    animated++;
+    let fr;
+    try { fr = t.anim(); } catch (e) { fails++; console.log(`FAIL anim ${t.id} threw: ${e.stack}`); continue; }
+    if (!Array.isArray(fr) || fr.length < 2) { fails++; console.log(`FAIL anim ${t.id}: ${fr && fr.length} frames`); continue; }
+    const badF = fr.findIndex((f) => !f.note || /undefined|NaN|\[object/.test((f.fig || '') + f.note));
+    if (badF >= 0) { fails++; console.log(`FAIL anim ${t.id} frame ${badF}: ${(fr[badF].fig || '').slice(0, 200)} ${fr[badF].note}`); continue; }
+    if (ends[t.id] && !fr[fr.length - 1].note.includes(ends[t.id])) { fails++; console.log(`FAIL anim ${t.id} ends with: ${fr[fr.length - 1].note}`); continue; }
+    passes++;
+  }
+  console.log(`${animated} topics animated`);
   console.log(`${pack.topics.length} topics`);
 }
 console.log(`${passes} checks passed, ${fails} failed`);

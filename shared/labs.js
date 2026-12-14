@@ -283,6 +283,7 @@
     {
       id: 'examlab',
       category: 'knowledge',
+      accent: '#fb923c', // orange: its own shade within the category's warm family
       name: 'EXAMLAB',
       sub: 'ADAPTIVE EXAM DRILL',
       matrix: true, // the hub's matrix measures KNOWLEDGE by this lab: readiness over every exam subject listed in STCK (STCK still runs and scores)
