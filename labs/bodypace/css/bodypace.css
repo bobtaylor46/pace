@@ -27,6 +27,7 @@
 .bp-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 26px; background: var(--text); border: 2px solid var(--signal); }
 .bp-range::-moz-range-thumb { width: 20px; height: 26px; background: var(--text); border: 2px solid var(--signal); border-radius: 0; }
 .bp-quick, .bp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bp-when { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
 
 .bp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .bp-stat { display: flex; flex-direction: column; gap: 6px; padding: 18px; }

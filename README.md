@@ -39,7 +39,7 @@ Labs are grouped by category on the hub:
 | LANGUAGE: languages | SPEAKPACE: Mandarin speaking (TOCFL A2 → B1+) | `labs/speakpace` | `speakpace.v1` |
 | PERSONAL: personal goals | GOALPACE: goals, milestones & weekly actions | `labs/goalpace` | `goalpace.v1` |
 | PERSONAL | TYPELAB: adaptive typing, home row to code | `labs/typelab` | `pace_typelab_v1` |
-| PERSONAL | PIANOLAB: sight-reading speed, notes to two-hand chords, checked by MIDI or self-check | `labs/pianolab` | `pace_pianolab_v1` |
+| PERSONAL | PIANOLAB: sight-reading speed, notes to two-hand chords, checked by MIDI, microphone or self-check | `labs/pianolab` | `pace_pianolab_v1` |
 | PHYSICAL: body | BODYPACE: calisthenics benchmarks, training, recovery & body | `labs/bodypace` | `bodypace.v1` |
 
 SPEAKPACE speech recognition needs Chrome or Edge, an internet connection and microphone access, and sends your

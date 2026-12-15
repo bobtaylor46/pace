@@ -277,13 +277,17 @@
   /* ── Category tiles ── */
   const catImg = (id) => `shared/img/cat-${id}.jpg`;
 
-  function tile(m, c, i) {
+  // Image accordion: one tile stands open. It starts on the category you used last (else the first one);
+  // hovering or focusing another opens that one, and stays there. See .cat-grid in hub.css.
+  let openTile = null;
+  function tile(m, c, i, open) {
     const inCat = m.inCat(c.id);
     const active = inCat.filter(([r]) => m.isWeek(r)).length;
-    return `<button class="cat-tile" type="button" data-cat="${esc(c.id)}" style="--accent:${c.accent || '#a1a1aa'};--ti:${i}">
+    return `<button class="cat-tile ${open ? 'open' : ''}" type="button" data-cat="${esc(c.id)}" aria-expanded="${open}" style="--accent:${c.accent || '#a1a1aa'};--ti:${i}">
       <span class="cat-img" style="background-image:url('${catImg(c.id)}')"></span>
       <span class="cat-shade"></span>
-      <span class="cat-top tabular"><span>${pad2(i + 1)}</span><span>${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}${active ? ` · <b>${active} ACTIVE</b>` : ''}</span></span>
+      <span class="cat-top tabular"><span class="cat-n">${pad2(i + 1)}</span><span class="cat-count">${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}${active ? ` · <b>${active} ACTIVE</b>` : ''}</span></span>
+      <span class="cat-vert" aria-hidden="true">${esc(c.name)}</span>
       <span class="cat-info">
         <span class="cat-name">${esc(c.name)}</span>
         <span class="cat-sub tabular">${esc(c.sub)}</span>
@@ -362,6 +366,7 @@
     }
 
     const tiles = m.cats.filter((c) => c.id !== '_other' || m.inCat(c.id).length);
+    const openId = tiles.some((c) => c.id === openTile) ? openTile : (m.lastOverall && tiles.some((c) => c.id === m.catOf(m.lastOverall.lab)) ? m.catOf(m.lastOverall.lab) : tiles[0] && tiles[0].id);
     $('#hub').innerHTML = `
       <div class="hero-card">
         <div class="hero-photo" aria-hidden="true"></div>
@@ -379,7 +384,7 @@
       </div>
 
       <div class="cat-head"><h2>CATEGORIES</h2><span class="tabular">${tiles.length} AREAS · ${m.labs.length} LABS</span></div>
-      <div class="cat-grid">${tiles.map((c, i) => tile(m, c, i)).join('')}</div>
+      <div class="cat-grid">${tiles.map((c, i) => tile(m, c, i, c.id === openId)).join('')}</div>
 
       ${matrix(m)}
 
@@ -401,7 +406,9 @@
 
   document.addEventListener('click', (e) => {
     // Category tile → open it
+    // Category tile: a closed strip opens first (that is how touch screens open one); the open tile enters the category
     const t = e.target.closest('.cat-tile');
+    if (t && !t.classList.contains('open')) { setOpen(t); return; }
     if (t) { location.hash = t.dataset.cat; return; }
     // Close the opened category
     if (e.target.closest('[data-close]')) { closeCat(); return; }
@@ -422,6 +429,13 @@
     const tinted = a.closest('[style*="--accent"]');
     window.paceLeave(a.href, tinted ? getComputedStyle(tinted).getPropertyValue('--accent').trim() : '#ff3b1d');
   });
+  function setOpen(t) {
+    if (!t || t.classList.contains('open')) return;
+    document.querySelectorAll('.cat-tile.open').forEach((x) => { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); });
+    t.classList.add('open'); t.setAttribute('aria-expanded', 'true'); openTile = t.dataset.cat;
+  }
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') setOpen(e.target.closest && e.target.closest('.cat-tile')); });
+  document.addEventListener('focusin', (e) => setOpen(e.target.closest && e.target.closest('.cat-tile')));
   function closeCat() { history.pushState('', document.title, location.pathname + location.search); renderCat(model()); }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

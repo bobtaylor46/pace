@@ -1,5 +1,6 @@
 /* BODYPACE // EFFORT LOG: one number per day, how hard you went (0–100 %), shown as a year-long heat map.
- * Any activity counts: volleyball, a workout, a long walk. Click a day on the map to log or change it.
+ * Any activity counts: volleyball, a workout, a long walk. TODAY / YESTERDAY pick the day to log (forgot last night?);
+ * any other day: click it on the map.
  * Saved in localStorage 'bodypace.effort.v1' as { days: { 'YYYY-MM-DD': { e: 0–100, t: saved-at ms } } }.
  * The hub (shared/labs.js) reads the same key: score = last 7 days' effort / WEEK_FULL, capped at 100. */
 (function () {
@@ -12,6 +13,7 @@
   const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const dateOf = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
   const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const yesterday = () => { const d = today(); d.setDate(d.getDate() - 1); return d; };
   const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
   const DOW = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
@@ -66,7 +68,7 @@
   }
 
   function render() {
-    const s = stats(), e = effort(sel), isToday = sel === keyOf(today());
+    const s = stats(), e = effort(sel), isToday = sel === keyOf(today()), isYest = sel === keyOf(yesterday());
     const v = e == null ? 70 : e;
     $('#main').innerHTML = `
       <section class="view bp">
@@ -78,15 +80,18 @@
 
         <div class="bp-top">
           <div class="panel bp-log">
-            <div class="panel-head"><div><div class="hud-label">${isToday ? 'TODAY' : 'EDITING'}</div><div class="bp-date">${nice(sel)}</div></div>
+            <div class="panel-head"><div><div class="hud-label">${isToday ? 'TODAY' : isYest ? 'YESTERDAY' : 'EDITING'}</div><div class="bp-date">${nice(sel)}</div></div>
               ${e != null ? `<span class="bp-saved">LOGGED · ${e}%</span>` : '<span class="bp-saved dim">NOT LOGGED</span>'}</div>
+            <div class="bp-when" role="group" aria-label="Day to log">
+              <button class="btn btn-sm ${isToday ? 'btn-primary' : 'btn-ghost'}" data-act="today" aria-pressed="${isToday}">TODAY</button>
+              <button class="btn btn-sm ${isYest ? 'btn-primary' : 'btn-ghost'}" data-act="yesterday" aria-pressed="${isYest}">YESTERDAY${effort(keyOf(yesterday())) == null ? ' · NOT LOGGED' : ''}</button>
+            </div>
             <div class="bp-val tabular"><strong id="bp-out">${v}</strong><span>% EFFORT</span></div>
             <input id="bp-range" class="bp-range" type="range" min="0" max="100" step="5" value="${v}" aria-label="Effort percent" style="--v:${v}%" />
             <div class="bp-quick">${[25, 50, 75, 100].map((q) => `<button class="btn btn-ghost btn-sm" data-q="${q}">${q}%</button>`).join('')}</div>
             <div class="bp-actions">
               <button class="btn btn-primary" data-act="save">${e != null ? 'UPDATE' : 'LOG'} EFFORT</button>
               ${e != null ? '<button class="btn btn-ghost" data-act="clear">CLEAR DAY</button>' : ''}
-              ${isToday ? '' : '<button class="btn btn-ghost" data-act="today">BACK TO TODAY</button>'}
             </div>
           </div>
           <div class="bp-stats">
@@ -119,6 +124,7 @@
     } else if (act.dataset.act === 'clear') {
       delete data.days[sel]; save(); render(); toast('DAY CLEARED');
     } else if (act.dataset.act === 'today') { sel = keyOf(today()); render(); }
+    else if (act.dataset.act === 'yesterday') { sel = keyOf(yesterday()); render(); }
   });
   window.addEventListener('storage', (ev) => { if (ev.key === KEY) { data = load(); render(); } });
   render();
