@@ -153,6 +153,21 @@
 .cat-tile.open .cat-img { filter: grayscale(0) contrast(1.05) brightness(.8); transform: scale(1.04); }
 .cat-tile:not(.open):hover .cat-img { filter: grayscale(.4) contrast(1.1) brightness(.7); }
 .cat-tile.open::after { width: 100%; }
+/* 3D parallax on the open tile: the cursor tilts it, and its layers sit at different depths, so they slide
+   by different amounts. The photo sits far back (moves against the cursor), the text sits in front (moves with it),
+   and a glare follows the cursor. --mx/--my run -1..1, set by shared/hub.js. */
+.cat-tile.open {
+  transform: perspective(1200px) rotateY(calc(var(--mx, 0) * 5deg)) rotateX(calc(var(--my, 0) * -4deg));
+}
+.cat-tile.open .cat-img { transform: translate3d(calc(var(--mx, 0) * -26px), calc(var(--my, 0) * -18px), 0) scale(1.12); transition: filter .45s ease; }
+.cat-tile.open .cat-info { transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 9px), 0); }
+.cat-tile.open .cat-top { transform: translate3d(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 5px), 0); }
+.cat-tile::before { /* the glare */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+  background: radial-gradient(520px circle at calc(50% + var(--mx, 0) * 50%) calc(50% + var(--my, 0) * 50%), rgba(255,255,255,.13), transparent 60%);
+  mix-blend-mode: soft-light;
+}
+.cat-tile.open.tilting::before { opacity: 1; }
 @media (max-width: 720px) { /* phones: the strips stack, the open one grows tall */
   .cat-grid { flex-direction: column; height: auto; }
   .cat-tile { flex: none; height: 62px; transition: height .6s cubic-bezier(.2,.75,.2,1), border-color .25s ease; }
@@ -160,7 +175,11 @@
   .cat-vert { writing-mode: horizontal-tb; transform: none; left: 16px; bottom: auto; top: 50%; translate: 0 -50%; }
   .cat-tile .cat-top .cat-n { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .cat-tile, .cat-tile .cat-info, .cat-tile .cat-count { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .cat-tile, .cat-tile .cat-info, .cat-tile .cat-count { transition: none !important; }
+  .cat-tile.open, .cat-tile.open .cat-info, .cat-tile.open .cat-top { transform: none; }
+  .cat-tile.open .cat-img { transform: scale(1.04); }
+}
 
 /* ══ An opened category ══ */
 body.cat-lock { overflow: hidden; }
