@@ -357,3 +357,41 @@ html[data-pace-mode="light"] .hero-photo { filter: grayscale(1) contrast(1.05) b
 .hub-enter .pm-bar i { transform-origin: left; animation: pace-grow .9s cubic-bezier(.2,.7,.2,1) .7s both; }
 @media (max-width: 1000px) { .pm-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .pm-rows { grid-template-columns: 1fr; } }
+
+/* ══ 3D views ══ */
+/* 3D / 2D switch in the matrix and heatmap headers (one setting for both, kept by shared/hub.js) */
+.cat-head:has(.view-tog) > span.tabular { margin-left: auto; }
+.view-tog { display: inline-flex; margin-left: 16px; border: 1px solid var(--border-strong); align-self: center; }
+.view-tog button {
+  padding: 4px 9px; border: 0; background: transparent; color: var(--text-dim); cursor: pointer;
+  font: 700 .58rem var(--font-mono); letter-spacing: .14em;
+}
+.view-tog button + button { border-left: 1px solid var(--border-strong); }
+.view-tog button.on { background: var(--text); color: var(--bg); }
+.view-tog button:not(.on):hover { color: var(--text); }
+.is-3d .only-2d, .hm-panel:not(.is-3d) .only-3d, .pm-panel:not(.is-3d) .only-3d { display: none; }
+
+/* Activity skyline (shared/hub-skyline.js) */
+.hm-3d { display: none; position: relative; height: clamp(260px, 30vw, 400px); background: var(--bg-card); border: 1px solid var(--border); overflow: hidden; }
+.hm-panel.is-3d .hm-3d { display: block; }
+.hm-panel.is-3d .hm-wrap, .hm-panel.is-3d .hm-legend { display: none; }
+.sky-canvas, .pm3-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.sky-canvas:active, .pm3-canvas:active { cursor: grabbing; }
+.sky-tip {
+  position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .12s ease;
+  padding: 6px 9px; background: var(--bg-elevated); border: 1px solid var(--border-strong);
+  font-size: .6rem; letter-spacing: .08em; color: var(--text); white-space: nowrap; max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+}
+.sky-tip.on { opacity: 1; }
+
+/* Performance matrix in 3D (shared/hub-matrix3d.js) */
+.pm-3d { display: none; width: 100%; max-width: 560px; aspect-ratio: 1.15; }
+.pm-panel.is-3d .pm-3d { display: block; }
+.pm-panel.is-3d .pm-chart svg { display: none; }
+.pm-legend i.lg-weeks { border-top: 1px solid color-mix(in srgb, var(--text) 45%, transparent); box-shadow: 0 -4px 0 -3px color-mix(in srgb, var(--text) 25%, transparent); }
+
+/* Category photo in depth (shared/hub-depth.js): the canvas takes over from the flat photo */
+.cat-depth { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s ease; }
+.cat-tile.depth-on .cat-depth { opacity: 1; }
+.cat-tile.depth-on .cat-img { visibility: hidden; }
+.cat-tile:not(.open) .cat-depth { display: none; }

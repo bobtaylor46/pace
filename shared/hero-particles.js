@@ -3,6 +3,8 @@
  * - The cursor over the hero turns the cloud; with no cursor it sways slowly.
  * - It assembles from scattered points when the hub appears (after LOCK IN), and scatters as you scroll past it.
  * - Each SYSTEM STATUS heartbeat sends a small pulse through it (shared/hub.js calls paceHeroBeat).
+ * - Hovering a category tile swarms the points into that category's photo, tinted its color, and back into the
+ *   runner afterwards (shared/hub.js calls paceHeroMorph(id, accent) / paceHeroMorph(null); photos from shared/cat-photos.js).
  * Data: shared/hero-points.js. Falls back to the plain photo (CSS) without WebGL or with reduced motion.
  * shared/hub.js calls paceHeroMount(el) after each render; the same canvas moves into the new .hero-photo. */
 (function () {
@@ -10,22 +12,27 @@
   const P = window.PACE_HERO_POINTS;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   let canvas = null, gl = null, prog = null, count = 0, U = {}, host = null, ok = null, raf = 0, visible = true;
+  let runner = null, from = null, to = null, fromBuf = null, toBuf = null;
+  const morph = { id: null, p: 1, tint: 0, tintFrom: 0, tintTo: 0, accent: [1, 1, 1], shapes: {}, want: undefined };
   const st = { yaw: 0, pitch: 0, tYaw: 0, tPitch: 0, pointer: false, scatter: 1, intro: null, pulse: 0, color: [1, 1, 1], light: 0, colorAt: 0 };
 
   const VS = `
     attribute vec2 a_uv; attribute float a_lum; attribute float a_seed;
-    uniform float u_ba, u_ia, u_s, u_scatter, u_time, u_pulse, u_pr, u_depth;
+    attribute vec2 a_uv2; attribute float a_lum2; // the shape being morphed into
+    uniform float u_ba, u_ia, u_s, u_scatter, u_time, u_pulse, u_pr, u_depth, u_morph, u_fly;
     uniform vec2 u_rot;
     varying float v_a;
     void main() {
       // place like CSS background "cover" at 70% 50%: box height spans y -1..1, x spans -u_ba..u_ba
-      float x = (a_uv.x - 0.7) * 2.0 * u_ia * u_s + 0.4 * u_ba;
-      float y = -(a_uv.y - 0.5) * 2.0 * u_s;
-      float z = (a_lum - 0.35) * u_depth;
+      vec2 uv = mix(a_uv, a_uv2, u_morph);
+      float lum = mix(a_lum, a_lum2, u_morph);
+      float x = (uv.x - 0.7) * 2.0 * u_ia * u_s + 0.4 * u_ba;
+      float y = -(uv.y - 0.5) * 2.0 * u_s;
+      float z = (lum - 0.35) * u_depth;
       vec3 q = vec3(x, y, z);
       float r1 = fract(a_seed * 13.71), r2 = fract(a_seed * 71.37), ang = a_seed * 43.98;
       vec3 dir = normalize(vec3(cos(ang), sin(ang * 1.31), r1 * 2.0 - 1.0));
-      q += dir * u_scatter * (0.5 + r2) * 1.7;
+      q += dir * (u_scatter * 1.7 + u_fly * 0.5) * (0.5 + r2);
       q.z += sin(u_time * 1.4 + a_seed * 60.0) * 0.012;
       q *= 1.0 + u_pulse * 0.035 * (0.6 + a_lum);
       float cy = cos(u_rot.x), sy = sin(u_rot.x), cp = cos(u_rot.y), sp = sin(u_rot.y);
@@ -33,8 +40,8 @@
       q = vec3(q.x, cp * q.y - sp * q.z, sp * q.y + cp * q.z);
       float persp = 3.0 / (3.0 - q.z);
       gl_Position = vec4(q.x * persp / u_ba, q.y * persp, 0.0, 1.0);
-      gl_PointSize = u_pr * (0.9 + a_lum * 2.1) * persp * (1.0 + u_scatter * 0.8);
-      float l = clamp((a_lum - 0.5) * 1.2 + 0.5, 0.0, 1.0) * 0.85;
+      gl_PointSize = u_pr * (0.9 + lum * 2.1) * persp * (1.0 + u_scatter * 0.8);
+      float l = clamp((lum - 0.5) * 1.2 + 0.5, 0.0, 1.0) * 0.85;
       v_a = l * (1.0 - u_scatter * 0.75);
     }`;
   const FS = `
@@ -75,11 +82,20 @@
       data.push((i + rand()) / W, (j + rand()) / H, l, rand());
     }
     count = data.length / 4;
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
-    [['a_uv', 2, 0], ['a_lum', 1, 8], ['a_seed', 1, 12]].forEach(([n, size, off]) => { const loc = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 16, off); });
-    ['u_ba', 'u_ia', 'u_s', 'u_scatter', 'u_time', 'u_pulse', 'u_pr', 'u_depth', 'u_rot', 'u_color'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    // Three buffers: each point's seed (fixed), the shape it is leaving (a_uv, a_lum) and the shape it is going to (a_uv2, a_lum2).
+    runner = new Float32Array(count * 3); const seeds = new Float32Array(count);
+    for (let k = 0; k < count; k++) { runner.set([data[k * 4], data[k * 4 + 1], data[k * 4 + 2]], k * 3); seeds[k] = data[k * 4 + 3]; }
+    from = runner.slice(); to = runner.slice();
+    const attr = (arr, specs, dynamic) => {
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, dynamic ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
+      const stride = specs.reduce((a, x) => a + x[1], 0) * 4; let off = 0;
+      specs.forEach(([n, size]) => { const loc = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, gl.FLOAT, false, stride, off); off += size * 4; });
+      return b;
+    };
+    attr(seeds, [['a_seed', 1]], false);
+    fromBuf = attr(from, [['a_uv', 2], ['a_lum', 1]], true);
+    toBuf = attr(to, [['a_uv2', 2], ['a_lum2', 1]], true);
+    ['u_ba', 'u_ia', 'u_s', 'u_scatter', 'u_time', 'u_pulse', 'u_pr', 'u_depth', 'u_rot', 'u_color', 'u_morph', 'u_fly'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', () => { st.pointer = false; });
@@ -144,6 +160,10 @@
     const ty = st.pointer ? st.tYaw : Math.sin(tt * 0.23) * 0.16, tp = st.pointer ? st.tPitch : Math.sin(tt * 0.17) * 0.05;
     st.yaw += (ty - st.yaw) * Math.min(1, dt * 3); st.pitch += (tp - st.pitch) * Math.min(1, dt * 3);
     st.pulse *= Math.exp(-dt * 6);
+    if (morph.p < 1) morph.p = Math.min(1, morph.p + dt / 1.5);
+    const mk = morph.p * morph.p * (3 - 2 * morph.p);
+    morph.tint = morph.tintFrom + (morph.tintTo - morph.tintFrom) * mk;
+    const col = st.color.map((v, k) => v + (morph.accent[k] - v) * morph.tint * 0.75);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (st.light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
@@ -151,13 +171,59 @@
     gl.uniform1f(U.u_ba, ba); gl.uniform1f(U.u_ia, ia); gl.uniform1f(U.u_s, Math.max(ba / ia, 1));
     gl.uniform1f(U.u_scatter, st.scatter); gl.uniform1f(U.u_time, tt); gl.uniform1f(U.u_pulse, st.pulse);
     gl.uniform1f(U.u_pr, h / 420 * 1.15); gl.uniform1f(U.u_depth, 0.55);
-    gl.uniform2f(U.u_rot, st.yaw, st.pitch); gl.uniform3fv(U.u_color, st.color);
+    gl.uniform2f(U.u_rot, st.yaw, st.pitch); gl.uniform3fv(U.u_color, col);
+    gl.uniform1f(U.u_morph, mk); gl.uniform1f(U.u_fly, Math.sin(Math.PI * morph.p));
     gl.drawArrays(gl.POINTS, 0, count);
     loop();
+  }
+
+  // A category photo as a point shape with exactly `count` points: brightness picks the spots (as for the runner),
+  // then points are drawn from those spots at random, so they fly to new places when the shape changes.
+  function catShape(id) {
+    if (morph.shapes[id]) return Promise.resolve(morph.shapes[id]);
+    const ph = window.PACE_CAT_PHOTOS && window.PACE_CAT_PHOTOS[id];
+    if (!ph) return Promise.resolve(null);
+    const im = new Image(); im.src = ph.jpg;
+    return im.decode().then(() => {
+      const W = 180, H = Math.round(W * ph.h / ph.w), c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d'); g.drawImage(im, 0, 0, W, H);
+      const px = g.getImageData(0, 0, W, H).data, spots = [];
+      let seed = 11; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const k = (j * W + i) * 4, l = (0.2126 * px[k] + 0.7152 * px[k + 1] + 0.0722 * px[k + 2]) / 255;
+        if (l >= 0.1 && rand() <= 0.35 + l) spots.push(i, j, l);
+      }
+      const out = new Float32Array(count * 3), n = spots.length / 3;
+      for (let k = 0; k < count && n; k++) {
+        const s = Math.floor(rand() * n) * 3;
+        // centred in the box (the runner sits at 70% across, these at 50%), jittered inside the cell
+        out.set([(spots[s] + rand()) / W + 0.2, (spots[s + 1] + rand()) / H, spots[s + 2]], k * 3);
+      }
+      return (morph.shapes[id] = n ? out : null);
+    }).catch(() => null);
+  }
+  function morphTo(id, accentHex) {
+    if (!init() || !runner) return;
+    morph.want = id;
+    if (id === morph.id) return;
+    (id ? catShape(id) : Promise.resolve(runner)).then((shape) => {
+      if (!shape || morph.want !== id || id === morph.id) return;
+      // start from wherever the points are now
+      const mk = morph.p * morph.p * (3 - 2 * morph.p);
+      for (let k = 0; k < from.length; k++) from[k] += (to[k] - from[k]) * mk;
+      to.set(shape);
+      gl.bindBuffer(gl.ARRAY_BUFFER, fromBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, from);
+      gl.bindBuffer(gl.ARRAY_BUFFER, toBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, to);
+      morph.tintFrom = morph.tint; morph.tintTo = id ? 1 : 0;
+      if (id) { const m = /^#?([0-9a-f]{6})$/i.exec(accentHex || ''); morph.accent = m ? [0, 2, 4].map((k) => parseInt(m[1].slice(k, k + 2), 16) / 255) : [1, 1, 1]; }
+      morph.id = id; morph.p = 0;
+      loop();
+    });
   }
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = performance.now(); loop(); } });
   window.paceHeroMount = mount;
   window.paceHeroBeat = () => { st.pulse = 1; };
-  window.paceHeroState = () => ({ ok, count, scatter: +st.scatter.toFixed(3), yaw: +st.yaw.toFixed(3), intro: st.intro }); // for tests
+  window.paceHeroMorph = morphTo;
+  window.paceHeroState = () => ({ ok, count, scatter: +st.scatter.toFixed(3), yaw: +st.yaw.toFixed(3), intro: st.intro, morph: morph.id, p: +morph.p.toFixed(2) }); // for tests
 })();

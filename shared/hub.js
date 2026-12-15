@@ -145,6 +145,13 @@
     beatTimer = setTimeout(heartbeat, 60000 / currentBpm());
   }
 
+  /* ── 3D views of the matrix and the heatmap (shared/hub-matrix3d.js, shared/hub-skyline.js), switchable to the
+   * flat 2D ones; the choice is kept in localStorage. With reduced motion, 2D is the default. ── */
+  const V3KEY = 'pace.hub.view';
+  const view3d = { heat: null, matrix: null };
+  const use3d = () => { let v = null; try { v = localStorage.getItem(V3KEY); } catch (e) { /* ignore */ } return v ? v === '3d' : !reduced(); };
+  const viewToggle = () => `<span class="view-tog" role="group" aria-label="View"><button type="button" data-view="3d" class="${use3d() ? 'on' : ''}">3D</button><button type="button" data-view="2d" class="${use3d() ? '' : 'on'}">2D</button></span>`;
+
   /* ── Performance matrix: one axis per category.
    * PROGRESS (solid) = mean of the category's lab scores (each lab's summarize().score, 0–100).
    * CONSISTENCY (dashed) = share of the last 14 days with activity in any of the category's labs.
@@ -169,6 +176,15 @@
     const pt = (i, v) => { const r = (Math.max(0, Math.min(100, v)) / 100) * R; return [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r]; };
     const poly = (key) => axes.map((a, i) => pt(i, a[key] || 0).map((x) => x.toFixed(1)).join(',')).join(' ');
     const anyData = axes.some((a) => a.score != null && a.score > 0) || axes.some((a) => a.cons > 0);
+    // For the 3D view (shared/hub-matrix3d.js): each of the last 8 weeks as a layer, newest first,
+    // one value per axis = share of that week's 7 days with activity in the category's labs.
+    const now = Date.now();
+    const weeks = Array.from({ length: 8 }, (_, w) => cats.map((c) => {
+      const all = m.inCat(c.id).map(([r]) => r), lead = all.filter((r) => r.lab.matrix), rs = lead.length ? lead : all;
+      const lo = now - (w + 1) * 7 * DAY, hi = now - w * 7 * DAY;
+      return Math.round((new Set(rs.flatMap((r) => r.days || []).filter((t) => t >= lo && t < hi).map(dayKey)).size / 7) * 100);
+    }));
+    view3d.matrix = { axes: axes.map((a) => ({ name: a.name, accent: a.accent, score: a.score, cons: a.cons })), weeks, anyData };
 
     const rings = [25, 50, 75, 100].map((v) => {
       const r = (v / 100) * R;
@@ -201,10 +217,11 @@
         <div class="pm-row-foot tabular"><span>${a.by ? `BY ${esc(a.by)}` : `${a.labs} ${a.labs === 1 ? 'LAB' : 'LABS'}`}</span><span>${a.cons != null ? `${a.cons}% ACTIVE · 14D` : '—'}</span></div>
       </div>`).join('');
 
-    return `<section class="pm-panel">
-      <div class="cat-head"><h2>PERFORMANCE MATRIX</h2><span class="tabular">${n}-AXIS PROFILE · ONE AXIS PER CATEGORY · PROGRESS VS CONSISTENCY</span></div>
+    return `<section class="pm-panel ${use3d() ? 'is-3d' : ''}">
+      <div class="cat-head"><h2>PERFORMANCE MATRIX</h2><span class="tabular">${n}-AXIS PROFILE · ONE AXIS PER CATEGORY · PROGRESS VS CONSISTENCY</span>${viewToggle()}</div>
       <div class="pm-wrap">
         <div class="pm-chart ${anyData ? '' : 'is-ghost'}">
+          <div class="pm-3d" aria-hidden="true"></div>
           <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${n}-axis performance matrix across PACE categories">
             <circle cx="${cx}" cy="${cy}" r="${R}" class="pm-bg" />
             ${rings}${spokes}
@@ -212,7 +229,7 @@
               : `<polygon points="${axes.map((a, i) => pt(i, 55 + 25 * Math.sin(i * 2.1)).map((x) => x.toFixed(1)).join(',')).join(' ')}" class="pm-ghost" />`}
             ${marks}
           </svg>
-          <div class="pm-legend tabular"><span><i class="lg-solid"></i>PROGRESS</span><span><i class="lg-dash"></i>ACTIVE DAYS / 14</span></div>
+          <div class="pm-legend tabular"><span><i class="lg-solid"></i>PROGRESS</span><span><i class="lg-dash"></i>ACTIVE DAYS / 14</span><span class="only-3d"><i class="lg-weeks"></i>LAST 8 WEEKS · ACTIVE DAYS / 7</span></div>
           ${anyData ? '' : '<div class="hm-empty tabular">PREVIEW SHAPE · YOUR PROFILE DRAWS HERE AFTER THE FIRST SESSION</div>'}
         </div>
         <div class="pm-side">
@@ -232,14 +249,17 @@
   /* ── Overall heatmap: the last 53 weeks, one cell per day, shaded by how many labs were used that day ── */
   function heatmap(m) {
     const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r) }));
+    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r), accent: m.accentOf(r.lab), cat: (m.cats.find((c) => c.id === m.catOf(r.lab)) || {}).accent || '#a1a1aa' }));
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const start = new Date(today); start.setDate(start.getDate() - 52 * 7 - today.getDay()); // a Sunday, 53 columns back
     const days = [];
     for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
       const k = d.toDateString();
-      const labs = sets.filter((x) => x.set.has(k)).map((x) => x.name);
-      days.push({ d: new Date(d), labs });
+      const on = sets.filter((x) => x.set.has(k));
+      // the day's color in 3D: the category with the most labs used that day
+      const tally = {}; on.forEach((x) => { tally[x.cat] = (tally[x.cat] || 0) + 1; });
+      const color = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || null;
+      days.push({ d: new Date(d), labs: on.map((x) => x.name), color });
     }
     const lvl = (n) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
     const cells = days.map(({ d, labs }) => `<i class="hm-cell l${lvl(labs.length)} ${d.getTime() === today.getTime() ? 'is-today' : ''}"
@@ -258,8 +278,10 @@
     const top = active.slice().sort((a, b) => b.labs.length - a.labs.length)[0];
     const sessions = active.reduce((a, x) => a + x.labs.length, 0);
     const stat = (k, v) => `<div class="hm-stat"><span>${k}</span><strong>${v}</strong></div>`;
-    return `<section class="hm-panel ${active.length ? '' : 'is-empty'}">
-      <div class="cat-head"><h2>ACTIVITY // 12 MONTHS</h2><span class="tabular">EACH SQUARE = ONE DAY · STRONGER COLOR = MORE LABS USED</span></div>
+    view3d.heat = { days: days.map(({ d, labs, color }) => ({ t: d.getTime(), labs, color })), today: today.getTime() };
+    return `<section class="hm-panel ${active.length ? '' : 'is-empty'} ${use3d() ? 'is-3d' : ''}">
+      <div class="cat-head"><h2>ACTIVITY // 12 MONTHS</h2><span class="tabular"><span class="only-2d">EACH SQUARE = ONE DAY · STRONGER COLOR = MORE LABS USED</span><span class="only-3d">EACH COLUMN = ONE DAY · HEIGHT = LABS USED · DRAG TO TURN</span></span>${viewToggle()}</div>
+      <div class="hm-3d" aria-hidden="true"></div>
       <div class="hm-wrap">
         <div class="hm-days tabular"><span></span><span>MON</span><span></span><span>WED</span><span></span><span>FRI</span><span></span></div>
         <div class="hm-main">
@@ -393,6 +415,11 @@
 
     renderCat(m);
     if (window.paceHeroMount) window.paceHeroMount($('.hero-photo')); // the runner photo as a 3D point cloud (shared/hero-particles.js)
+    if (use3d()) {
+      if (window.paceSkyline) window.paceSkyline($('.hm-3d'), view3d.heat);
+      if (window.paceMatrix3d) window.paceMatrix3d($('.pm-3d'), view3d.matrix);
+    }
+    if (window.paceDepth) window.paceDepth($('.cat-tile.open')); // the open category photo in depth (shared/hub-depth.js)
   }
 
   // Count numbers up from 0 (first paint only).
@@ -412,6 +439,9 @@
     const t = e.target.closest('.cat-tile');
     if (t && !t.classList.contains('open')) { setOpen(t); return; }
     if (t) { location.hash = t.dataset.cat; return; }
+    // 3D / 2D view of the matrix and heatmap
+    const vb = e.target.closest('[data-view]');
+    if (vb) { try { localStorage.setItem(V3KEY, vb.dataset.view); } catch (err) { /* ignore */ } render(); return; }
     // Close the opened category
     if (e.target.closest('[data-close]')) { closeCat(); return; }
     // Theme picker: open/close the menu, or switch theme
@@ -435,7 +465,19 @@
     if (!t || t.classList.contains('open')) return;
     document.querySelectorAll('.cat-tile.open').forEach((x) => { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); });
     t.classList.add('open'); t.setAttribute('aria-expanded', 'true'); openTile = t.dataset.cat;
+    if (window.paceDepth) window.paceDepth(t);
   }
+  // Hovering a category turns the hero's point cloud into that category's photo (shared/hero-particles.js);
+  // 3 s after the pointer leaves the categories it turns back into the runner.
+  let morphBack = 0;
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest && e.target.closest('.cat-tile');
+    if (t && window.paceHeroMorph) { clearTimeout(morphBack); window.paceHeroMorph(t.dataset.cat, getComputedStyle(t).getPropertyValue('--accent').trim()); }
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (!e.target.closest || !e.target.closest('.cat-grid') || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.cat-grid'))) return;
+    clearTimeout(morphBack); morphBack = setTimeout(() => window.paceHeroMorph && window.paceHeroMorph(null), 3000);
+  });
   document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') setOpen(e.target.closest && e.target.closest('.cat-tile')); });
   document.addEventListener('focusin', (e) => setOpen(e.target.closest && e.target.closest('.cat-tile')));
   // 3D parallax on the open tile (layers and tilt in hub.css): eases --mx/--my toward the cursor, and back to 0
