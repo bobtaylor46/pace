@@ -9,6 +9,8 @@
   const DAY = 86400000;
   const dayKey = (t) => new Date(t).toDateString();
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Descriptions read faster in sentence case than in capitals: "CAREER PLAN · PROGRAMMING" → "Career plan · programming"
+  const sentence = (s) => { const t = String(s || '').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
 
   function read(lab) {
     let data = null;
@@ -19,10 +21,13 @@
   }
 
   function ago(t) {
-    if (!t) return 'NO ACTIVITY YET';
-    const d = Math.floor((Date.now() - t) / DAY);
-    return d <= 0 ? 'ACTIVE TODAY' : d === 1 ? 'LAST: YESTERDAY' : `LAST: ${d}D AGO`;
+    if (!t) return 'NOT STARTED';
+    const d = daysSince(t);
+    return d <= 0 ? 'USED TODAY' : d === 1 ? 'USED YESTERDAY' : `USED ${d} DAYS AGO`;
   }
+
+  // Whole calendar days between t and today (0 = today).
+  function daysSince(t) { const a = new Date(t), b = new Date(); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.round((b - a) / DAY); }
 
   // The last 7 calendar days, oldest first, ending today.
   function last7() {
@@ -59,9 +64,38 @@
       today: rows.filter(isToday).length,
       week: rows.filter(isWeek).length,
       streak: streak(rows.flatMap((r) => r.days || [])),
+      // days in the last 7 with any session: forgiving (a missed day costs one, not everything)
+      days7: (() => { const s = new Set(rows.flatMap((r) => [...daySet(r)])); return last7().filter((d) => s.has(d.toDateString())).length; })(),
       inCat: (id) => rows.map((r, i) => [r, i]).filter(([r]) => catOf(r.lab) === id),
       isWeek
     };
+  }
+
+  // overall progress: the sum of every lab's 0–100 score, as a share of the maximum
+  const overallPct = (m) => { const t = m.rows.reduce((a, r) => a + (Number.isFinite(r.score) ? r.score : 0), 0); return m.rows.length ? (t / (m.rows.length * 100)) * 100 : 0; };
+  // "NEUROPACE" → "NeuroPace"-ish: lab names read better in title case inside sentences and buttons
+  const cap = (n) => String(n).charAt(0) + String(n).slice(1).toLowerCase().replace(/(pace|lab)$/, (x) => x.charAt(0).toUpperCase() + x.slice(1));
+
+  /* ── Hero: today's date, a greeting and one concrete next step ──
+   * The next step is the category that has waited longest (never used counts as longest),
+   * so the suggestion rotates through your goals instead of always pointing at the same lab. */
+  function nextStep(m) {
+    const cats = m.cats.filter((c) => c.id !== '_other' && m.inCat(c.id).length);
+    if (!cats.length) return null;
+    const lastOf = (c) => Math.max(0, ...m.inCat(c.id).map(([r]) => r.last || 0));
+    const c = cats.slice().sort((a, b) => lastOf(a) - lastOf(b))[0];
+    const labs = m.inCat(c.id).map(([r]) => r);
+    const r = labs.filter((x) => x.last).sort((a, b) => b.last - a.last)[0] || labs[0];
+    return { cat: c, row: r, wait: lastOf(c) ? daysSince(lastOf(c)) : null };
+  }
+  function heroLine(m, next) {
+    const h = new Date().getHours();
+    const hi = h < 5 ? 'Late night.' : h < 12 ? 'Good morning.' : h < 18 ? 'Good afternoon.' : 'Good evening.';
+    if (!m.lastOverall) return `${hi} Start with one short session; any lab counts.`;
+    const done = m.today ? `${m.today} ${m.today === 1 ? 'lab' : 'labs'} done today. ` : '';
+    if (!next || (next.wait != null && next.wait <= 1)) return `${hi} ${done}Every area is up to date.`;
+    const area = sentence(next.cat.name);
+    return `${hi} ${done}${area} ${next.wait == null ? 'hasn\'t been started yet' : `has waited ${next.wait} days`}.`;
   }
 
   /* ── SYSTEM STATUS: overall progress ring that beats like a heart ──
@@ -70,63 +104,14 @@
   const bpmFor = (today) => Math.min(120, 60 + today * 8);
   const RKEY = 'pace.hub.rate'; // 'auto' or a fixed BPM (40–140)
   const rateSetting = () => { try { return localStorage.getItem(RKEY) || 'auto'; } catch (e) { return 'auto'; } };
+  // MOTION: CALM (default) holds the decorative effects still until you hover, drag or scroll them; FULL lets them drift.
+  const MKEY = 'pace.hub.motion';
+  const motion = () => { try { return localStorage.getItem(MKEY) === 'full' ? 'full' : 'calm'; } catch (e) { return 'calm'; } };
+  const applyMotion = () => document.documentElement.classList.toggle('motion-calm', motion() === 'calm');
+  applyMotion();
   let autoBpm = 60;
   const currentBpm = () => { const r = rateSetting(); return r === 'auto' ? autoBpm : Math.max(40, Math.min(140, Number(r) || 60)); };
 
-  function statusPanel(m) {
-    const { rows } = m;
-    autoBpm = bpmFor(m.today);
-    const max = rows.length * 100;
-    const total = rows.reduce((a, r) => a + (Number.isFinite(r.score) ? r.score : 0), 0);
-    const pct = max ? (total / max) * 100 : 0;
-    const R = 78, C = 2 * Math.PI * R;
-    const len = pct > 0 ? Math.max(6, (pct / 100) * C) : 0; // always show at least a tick once there is any progress
-    const chip = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" /><rect x="9.5" y="9.5" width="5" height="5" />
-      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" /></svg>`;
-    const stat = (k, v) => `<div class="st-cell"><span>${k}</span><strong>${v}</strong></div>`;
-    const on = sound.enabled();
-    return `<div class="hero-index-card status-card">
-      <div class="status-head">
-        <div class="chip-icon">${chip}</div>
-        <div class="status-name"><div class="status-title">SYSTEM STATUS</div>
-          <div class="status-sync tabular">SYNC: ${m.today ? '<b class="on">ACTIVE</b>' : '<b>STANDBY</b>'}${m.lastOverall ? ` · LAST: ${esc(m.lastOverall.lab.name)}` : ''}</div></div>
-        <button class="sound-btn ${on ? 'on' : ''}" type="button" title="${on ? 'Mute background sound' : 'Turn background sound on'}" aria-pressed="${on}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" />${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />' : '<path d="M17 9l5 6M22 9l-5 6" />'}</svg>
-        </button>
-      </div>
-      <div class="status-ring">
-        <svg viewBox="0 0 220 220" aria-hidden="true">
-          <circle cx="110" cy="110" r="104" class="sr-dash" />
-          <circle cx="110" cy="110" r="${R}" class="sr-ripple" />
-          <circle cx="110" cy="110" r="${R}" class="sr-ripple sr-ripple-2" />
-          <g class="sr-heart">
-            <circle cx="110" cy="110" r="${R}" class="sr-track" />
-            <circle cx="110" cy="110" r="${R}" class="sr-arc" transform="rotate(-90 110 110)"
-              style="stroke-dasharray:${C.toFixed(1)};--c:${C.toFixed(1)};--off:${(C - len).toFixed(1)}" />
-            <circle cx="110" cy="110" r="60" class="sr-core" />
-            <polyline class="sr-ecg" points="84,150 96,150 99,147 102,150 105,150 108,138 112,160 115,146 118,150 124,150 127,148 130,150 136,150" />
-          </g>
-        </svg>
-        <div class="sr-center"><strong class="tabular">${pct.toFixed(1)}%</strong><span>PROGRESS</span></div>
-      </div>
-      <div class="st-row tabular">${stat('PULSE', `<span class="bpm">${currentBpm()}</span> BPM`)}${stat('STREAK', `${m.streak}D`)}${stat('THIS WEEK', `${m.week}/${rows.length}`)}</div>
-      <div class="status-total tabular"><span>TOTAL_SCORE</span><strong><span data-count="${total}">${total}</span> / ${max}</strong></div>
-      <div class="status-bar"><i style="width:${pct}%"></i></div>
-      <div class="status-controls tabular">
-        <label class="sc-row"><span>SOUND</span>
-          <select class="sound-pick" aria-label="Background sound">${sound.VOICES.map(([id, name]) => `<option value="${id}" ${id === sound.voice() ? 'selected' : ''}>${name}</option>`).join('')}</select>
-        </label>
-        <label class="sc-row"><span>VOLUME</span>
-          <input class="sc-range vol-range" type="range" min="0" max="100" step="5" value="${sound.volume()}" aria-label="Background sound volume" />
-          <b class="vol-val">${sound.volume()}%</b>
-        </label>
-        <div class="sc-row"><span>RATE</span>
-          <input class="sc-range rate-range" type="range" min="40" max="140" step="2" value="${currentBpm()}" aria-label="Pulse rate in beats per minute" />
-          <button class="rate-auto ${rateSetting() === 'auto' ? 'on' : ''}" type="button" title="AUTO: 60 BPM at rest, +8 for each lab used today">AUTO</button>
-        </div>
-      </div>
-    </div>`;
-  }
 
   /* Background sound lives in shared/pace-ambient.js (it also plays inside the labs); these are its controls. */
   const sound = window.paceAmbient || { VOICES: [], enabled: () => false, voice: () => '', volume: () => 0, unlock() {}, toggle() {}, setVoice() {}, setVolume() {} };
@@ -135,13 +120,7 @@
   let beatTimer = null;
   function heartbeat() {
     clearTimeout(beatTimer);
-    const ring = $('.status-ring');
-    if (ring && !reduced()) {
-      ring.classList.remove('beat');
-      void ring.offsetWidth;
-      ring.classList.add('beat');
-      if (window.paceHeroBeat) window.paceHeroBeat();
-    }
+    if (!reduced() && window.paceHeroBeat) window.paceHeroBeat();
     beatTimer = setTimeout(heartbeat, 60000 / currentBpm());
   }
 
@@ -152,6 +131,98 @@
   const use3d = () => { let v = null; try { v = localStorage.getItem(V3KEY); } catch (e) { /* ignore */ } return v ? v === '3d' : !reduced(); };
   const viewToggle = () => `<span class="view-tog" role="group" aria-label="View"><button type="button" data-view="3d" class="${use3d() ? 'on' : ''}">3D</button><button type="button" data-view="2d" class="${use3d() ? '' : 'on'}">2D</button></span>`;
 
+
+  /* ── Overall heatmap: the last 53 weeks, one cell per day, shaded by how many labs were used that day ── */
+  function heatmap(m) {
+    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r), accent: m.accentOf(r.lab), cat: (m.cats.find((c) => c.id === m.catOf(r.lab)) || {}).accent || '#a1a1aa' }));
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const start = new Date(today); start.setDate(start.getDate() - 52 * 7 - today.getDay()); // a Sunday, 53 columns back
+    const days = [];
+    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
+      const k = d.toDateString();
+      const on = sets.filter((x) => x.set.has(k));
+      // the day's color in 3D: the category with the most labs used that day
+      const tally = {}; on.forEach((x) => { tally[x.cat] = (tally[x.cat] || 0) + 1; });
+      const color = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || null;
+      days.push({ d: new Date(d), labs: on.map((x) => x.name), color });
+    }
+    const lvl = (n) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
+    const cells = days.map(({ d, labs }) => `<i class="hm-cell l${lvl(labs.length)} ${d.getTime() === today.getTime() ? 'is-today' : ''}"
+      title="${d.toDateString().toUpperCase()} · ${labs.length ? `${labs.length} ${labs.length === 1 ? 'LAB' : 'LABS'}: ${esc(labs.join(', '))}` : 'NO ACTIVITY'}"></i>`).join('');
+    // Month labels above the first column that starts in that month
+    const cols = Math.ceil(days.length / 7);
+    let months = '', lastM = -1;
+    for (let c = 0; c < cols; c++) {
+      const d = days[c * 7].d;
+      if (d.getMonth() !== lastM && d.getDate() <= 7) { months += `<span style="grid-column:${c + 1}">${MON[d.getMonth()]}</span>`; lastM = d.getMonth(); }
+    }
+    // Stats
+    const active = days.filter((x) => x.labs.length);
+    let best = 0, run = 0;
+    days.forEach((x) => { run = x.labs.length ? run + 1 : 0; best = Math.max(best, run); });
+    const top = active.slice().sort((a, b) => b.labs.length - a.labs.length)[0];
+    const sessions = active.reduce((a, x) => a + x.labs.length, 0);
+    const stat = (k, v) => `<div class="hm-stat"><span>${k}</span><strong>${v}</strong></div>`;
+    view3d.heat = { days: days.map(({ d, labs, color }) => ({ t: d.getTime(), labs, color })), today: today.getTime() };
+    return `<section class="hm-panel ${active.length ? '' : 'is-empty'} ${use3d() ? 'is-3d' : ''}">
+      <div class="cat-head"><h2>Activity</h2><span class="desc"><span class="only-2d">Each square is a day; stronger color means more labs used</span><span class="only-3d">Each column is a day; taller means more labs used. Drag to turn.</span></span>${viewToggle()}</div>
+      <div class="hm-3d" aria-hidden="true"></div>
+      <div class="hm-wrap">
+        <div class="hm-days tabular"><span></span><span>MON</span><span></span><span>WED</span><span></span><span>FRI</span><span></span></div>
+        <div class="hm-main">
+          <div class="hm-months tabular" style="grid-template-columns:repeat(${cols},1fr)">${months}</div>
+          <div class="hm-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
+        </div>
+      </div>
+      <div class="hm-foot tabular">
+        ${active.length ? `<div class="hm-stats">${stat('ACTIVE DAYS', `${active.length}/${days.length}`)}${stat('LAB SESSIONS', sessions)}${stat('BEST RUN', `${best} ${best === 1 ? 'DAY' : 'DAYS'}`)}${stat('BUSIEST DAY', top ? `${top.d.toDateString().slice(4).toUpperCase()} · ${top.labs.length}` : '—')}</div>` : ''}
+        <div class="hm-legend"><span>LESS</span><i class="hm-cell l0"></i><i class="hm-cell l1"></i><i class="hm-cell l2"></i><i class="hm-cell l3"></i><i class="hm-cell l4"></i><span>MORE</span></div>
+      </div>
+      ${active.length ? '' : '<div class="hm-empty desc">No activity yet. Finish a session in any lab to light up today.</div>'}
+    </section>`;
+  }
+
+  /* ── Category tiles ── */
+  const catImg = (id) => `shared/img/cat-${id}.jpg`;
+
+  // Image accordion: one tile stands open. It starts on the category you used last (else the first one);
+  // hovering or focusing another opens that one, and stays there. See .cat-grid in hub.css.
+  let openTile = null;
+  function tile(m, c, i, open) {
+    const inCat = m.inCat(c.id);
+    const active = inCat.filter(([r]) => m.isWeek(r)).length;
+    return `<button class="cat-tile ${open ? 'open' : ''}" type="button" data-cat="${esc(c.id)}" aria-expanded="${open}" style="--accent:${c.accent || '#a1a1aa'};--ti:${i}">
+      <span class="cat-img" style="background-image:url('${catImg(c.id)}')"></span>
+      <span class="cat-shade"></span>
+      <span class="cat-top tabular"><span class="cat-n">${pad2(i + 1)}</span><span class="cat-count">${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}${active ? ` · <b>${active} ACTIVE</b>` : ''}</span></span>
+      <span class="cat-vert" aria-hidden="true">${esc(c.name)}</span>
+      <span class="cat-info">
+        <span class="cat-name">${esc(c.name)}</span>
+        <span class="cat-sub desc">${esc(sentence(c.sub))}</span>
+        <span class="cat-open tabular">OPEN →</span>
+      </span>
+    </button>`;
+  }
+
+  function labCard(m, r, i) {
+    const fresh = r.last && Date.now() - r.last < 7 * DAY;
+    const set = daySet(r);
+    const strip = last7().map((d, k) => `<i class="ws-cell ${set.has(d.toDateString()) ? 'on' : ''} ${k === 6 ? 'is-today' : ''}"></i>`).join('');
+    return `<article class="module-card lab-card ${fresh ? 'current' : ''} ${r.hasData ? '' : 'is-new'}" style="--accent:${m.accentOf(r.lab)}">
+      <div class="module-top"><span class="module-tag">${pad2(i + 1)} // ${esc(r.lab.sub)}</span>
+        <span class="module-best tabular">${r.last && dayKey(r.last) === dayKey(Date.now()) ? '<span class="status-active">ACTIVE</span>' : r.hasData ? 'SAVED' : 'NEW'}</span></div>
+      <h3>${esc(r.lab.name)}</h3>
+      <p>${esc(r.lab.goal)}</p>
+      <div class="meta-list tabular">
+        ${(r.stats || []).map(([k, v]) => `<div class="meta-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
+      </div>
+      <div class="lab-foot"><div class="week-strip" title="LAST 7 DAYS">${strip}</div><div class="lab-last tabular">${r.hasData ? ago(r.last) : 'NOT STARTED'}</div></div>
+      <a class="btn btn-secondary btn-full" href="labs/${r.lab.id}/index.html">${r.hasData ? 'ENTER' : 'START'} ${esc(r.lab.name)} →</a>
+    </article>`;
+  }
+
+  /* ── Opened category ── */
   /* ── Performance matrix: one axis per category.
    * PROGRESS (solid) = mean of the category's lab scores (each lab's summarize().score, 0–100).
    * CONSISTENCY (dashed) = share of the last 14 days with activity in any of the category's labs.
@@ -218,7 +289,7 @@
       </div>`).join('');
 
     return `<section class="pm-panel ${use3d() ? 'is-3d' : ''}">
-      <div class="cat-head"><h2>PERFORMANCE MATRIX</h2><span class="tabular">${n}-AXIS PROFILE · ONE AXIS PER CATEGORY · PROGRESS VS CONSISTENCY</span>${viewToggle()}</div>
+      <div class="cat-head"><h2>Performance matrix</h2><span class="desc">${n} axes, one per category: progress against consistency</span>${viewToggle()}</div>
       <div class="pm-wrap">
         <div class="pm-chart ${anyData ? '' : 'is-ghost'}">
           <div class="pm-3d" aria-hidden="true"></div>
@@ -230,120 +301,42 @@
             ${marks}
           </svg>
           <div class="pm-legend tabular"><span><i class="lg-solid"></i>PROGRESS</span><span><i class="lg-dash"></i>ACTIVE DAYS / 14</span><span class="only-3d"><i class="lg-weeks"></i>LAST 8 WEEKS · ACTIVE DAYS / 7</span></div>
-          ${anyData ? '' : '<div class="hm-empty tabular">PREVIEW SHAPE · YOUR PROFILE DRAWS HERE AFTER THE FIRST SESSION</div>'}
+          ${anyData ? '' : '<div class="hm-empty desc">Preview shape. Your profile draws here after your first session.</div>'}
         </div>
         <div class="pm-side">
           <div class="pm-rows">${rowsHtml}</div>
-          <div class="hm-stats pm-stats tabular">
-            ${stat('PEAK AXIS', cal.length ? `${cal[0].name} · ${cal[0].score}` : '—')}
-            ${stat('LOWEST AXIS', cal.length > 1 ? `${cal[cal.length - 1].name} · ${cal[cal.length - 1].score}` : '—')}
-            ${stat('MEAN PROGRESS', cal.length ? mean(cal.map((a) => a.score)) : '—')}
-            ${stat('MEAN ACTIVE DAYS', withLabs.length ? `${mean(withLabs.map((a) => a.cons))}%` : '—')}
-            ${stat('SPREAD (Δ)', cal.length > 1 ? `${cal[0].score - cal[cal.length - 1].score} PTS` : '—')}
-          </div>
+          ${anyData ? `<div class="hm-stats pm-stats tabular">
+            ${stat('STRONGEST', cal.length ? `${cal[0].name} · ${cal[0].score}` : '—')}
+            ${stat('NEEDS WORK', cal.length > 1 ? `${cal[cal.length - 1].name} · ${cal[cal.length - 1].score}` : '—')}
+            ${stat('AVERAGE', cal.length ? mean(cal.map((a) => a.score)) : '—')}
+          </div>` : ''}
         </div>
       </div>
     </section>`;
   }
 
-  /* ── Overall heatmap: the last 53 weeks, one cell per day, shaded by how many labs were used that day ── */
-  function heatmap(m) {
-    const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r), accent: m.accentOf(r.lab), cat: (m.cats.find((c) => c.id === m.catOf(r.lab)) || {}).accent || '#a1a1aa' }));
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const start = new Date(today); start.setDate(start.getDate() - 52 * 7 - today.getDay()); // a Sunday, 53 columns back
-    const days = [];
-    for (const d = new Date(start); d <= today; d.setDate(d.getDate() + 1)) {
-      const k = d.toDateString();
-      const on = sets.filter((x) => x.set.has(k));
-      // the day's color in 3D: the category with the most labs used that day
-      const tally = {}; on.forEach((x) => { tally[x.cat] = (tally[x.cat] || 0) + 1; });
-      const color = Object.keys(tally).sort((a, b) => tally[b] - tally[a])[0] || null;
-      days.push({ d: new Date(d), labs: on.map((x) => x.name), color });
-    }
-    const lvl = (n) => (n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : n <= 4 ? 3 : 4);
-    const cells = days.map(({ d, labs }) => `<i class="hm-cell l${lvl(labs.length)} ${d.getTime() === today.getTime() ? 'is-today' : ''}"
-      title="${d.toDateString().toUpperCase()} · ${labs.length ? `${labs.length} ${labs.length === 1 ? 'LAB' : 'LABS'}: ${esc(labs.join(', '))}` : 'NO ACTIVITY'}"></i>`).join('');
-    // Month labels above the first column that starts in that month
-    const cols = Math.ceil(days.length / 7);
-    let months = '', lastM = -1;
-    for (let c = 0; c < cols; c++) {
-      const d = days[c * 7].d;
-      if (d.getMonth() !== lastM && d.getDate() <= 7) { months += `<span style="grid-column:${c + 1}">${MON[d.getMonth()]}</span>`; lastM = d.getMonth(); }
-    }
-    // Stats
-    const active = days.filter((x) => x.labs.length);
-    let best = 0, run = 0;
-    days.forEach((x) => { run = x.labs.length ? run + 1 : 0; best = Math.max(best, run); });
-    const top = active.slice().sort((a, b) => b.labs.length - a.labs.length)[0];
-    const sessions = active.reduce((a, x) => a + x.labs.length, 0);
-    const stat = (k, v) => `<div class="hm-stat"><span>${k}</span><strong>${v}</strong></div>`;
-    view3d.heat = { days: days.map(({ d, labs, color }) => ({ t: d.getTime(), labs, color })), today: today.getTime() };
-    return `<section class="hm-panel ${active.length ? '' : 'is-empty'} ${use3d() ? 'is-3d' : ''}">
-      <div class="cat-head"><h2>ACTIVITY // 12 MONTHS</h2><span class="tabular"><span class="only-2d">EACH SQUARE = ONE DAY · STRONGER COLOR = MORE LABS USED</span><span class="only-3d">EACH COLUMN = ONE DAY · HEIGHT = LABS USED · DRAG TO TURN</span></span>${viewToggle()}</div>
-      <div class="hm-3d" aria-hidden="true"></div>
-      <div class="hm-wrap">
-        <div class="hm-days tabular"><span></span><span>MON</span><span></span><span>WED</span><span></span><span>FRI</span><span></span></div>
-        <div class="hm-main">
-          <div class="hm-months tabular" style="grid-template-columns:repeat(${cols},1fr)">${months}</div>
-          <div class="hm-grid" style="grid-template-columns:repeat(${cols},1fr)">${cells}</div>
-        </div>
-      </div>
-      <div class="hm-foot tabular">
-        <div class="hm-stats">${stat('ACTIVE DAYS', `${active.length}/${days.length}`)}${stat('LAB SESSIONS', sessions)}${stat('LONGEST STREAK', `${best}D`)}${stat('CURRENT STREAK', `${m.streak}D`)}${stat('BUSIEST DAY', top ? `${top.d.toDateString().slice(4).toUpperCase()} · ${top.labs.length}` : '—')}</div>
-        <div class="hm-legend"><span>LESS</span><i class="hm-cell l0"></i><i class="hm-cell l1"></i><i class="hm-cell l2"></i><i class="hm-cell l3"></i><i class="hm-cell l4"></i><span>MORE</span></div>
-      </div>
-      ${active.length ? '' : '<div class="hm-empty tabular">NO ACTIVITY YET · FINISH A SESSION IN ANY LAB TO LIGHT UP TODAY</div>'}
-    </section>`;
-  }
-
-  /* ── Category tiles ── */
-  const catImg = (id) => `shared/img/cat-${id}.jpg`;
-
-  // Image accordion: one tile stands open. It starts on the category you used last (else the first one);
-  // hovering or focusing another opens that one, and stays there. See .cat-grid in hub.css.
-  let openTile = null;
-  function tile(m, c, i, open) {
-    const inCat = m.inCat(c.id);
-    const active = inCat.filter(([r]) => m.isWeek(r)).length;
-    return `<button class="cat-tile ${open ? 'open' : ''}" type="button" data-cat="${esc(c.id)}" aria-expanded="${open}" style="--accent:${c.accent || '#a1a1aa'};--ti:${i}">
-      <span class="cat-img" style="background-image:url('${catImg(c.id)}')"></span>
-      <span class="cat-shade"></span>
-      <span class="cat-top tabular"><span class="cat-n">${pad2(i + 1)}</span><span class="cat-count">${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}${active ? ` · <b>${active} ACTIVE</b>` : ''}</span></span>
-      <span class="cat-vert" aria-hidden="true">${esc(c.name)}</span>
-      <span class="cat-info">
-        <span class="cat-name">${esc(c.name)}</span>
-        <span class="cat-sub tabular">${esc(c.sub)}</span>
-        <span class="cat-open tabular">OPEN →</span>
-      </span>
-    </button>`;
-  }
-
-  function labCard(m, r, i) {
-    const fresh = r.last && Date.now() - r.last < 7 * DAY;
-    const set = daySet(r);
-    const strip = last7().map((d, k) => `<i class="ws-cell ${set.has(d.toDateString()) ? 'on' : ''} ${k === 6 ? 'is-today' : ''}"></i>`).join('');
-    return `<article class="module-card lab-card ${fresh ? 'current' : ''} ${r.hasData ? '' : 'is-new'}" style="--accent:${m.accentOf(r.lab)}">
-      <div class="module-top"><span class="module-tag">${pad2(i + 1)} // ${esc(r.lab.sub)}</span>
-        <span class="module-best tabular">${r.last && dayKey(r.last) === dayKey(Date.now()) ? '<span class="status-active">ACTIVE</span>' : r.hasData ? 'SAVED' : 'NEW'}</span></div>
-      <h3>${esc(r.lab.name)}</h3>
-      <p>${esc(r.lab.goal)}</p>
-      <div class="meta-list tabular">
-        ${(r.stats || []).map(([k, v]) => `<div class="meta-row"><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}
-      </div>
-      <div class="lab-foot"><div class="week-strip" title="LAST 7 DAYS">${strip}</div><div class="lab-last tabular">${r.hasData ? ago(r.last) : 'NOT STARTED'}</div></div>
-      <a class="btn btn-secondary btn-full" href="labs/${r.lab.id}/index.html">${r.hasData ? 'ENTER' : 'START'} ${esc(r.lab.name)} →</a>
-    </article>`;
-  }
-
-  /* ── Opened category ── */
   function openCat() { return decodeURIComponent(location.hash.slice(1)); }
 
   function renderCat(m) {
     const view = $('#cat-view');
     const id = openCat();
+    // #matrix: the performance matrix, opened from the sidebar in the same overlay as a category
+    if (id === 'matrix') {
+      view.style.setProperty('--accent', 'var(--signal)');
+      view.innerHTML = `<div class="cv-backdrop" data-close></div>
+        <section class="cv-panel mx-panel" role="dialog" aria-modal="true" aria-label="Performance matrix">
+          <button class="cv-close mx-close" type="button" data-close aria-label="Close">ESC ✕</button>
+          ${matrix(m)}
+        </section>`;
+      view.classList.add('open');
+      view.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('cat-lock');
+      if (window.paceLiquid) window.paceLiquid(null);
+      if (use3d() && window.paceMatrix3d) window.paceMatrix3d($('.pm-3d'), view3d.matrix);
+      return;
+    }
     const c = m.cats.find((x) => x.id === id);
-    if (!c) { view.classList.remove('open'); view.setAttribute('aria-hidden', 'true'); document.body.classList.remove('cat-lock'); return; }
+    if (!c) { view.classList.remove('open'); view.setAttribute('aria-hidden', 'true'); document.body.classList.remove('cat-lock'); if (window.paceLiquid) window.paceLiquid(null); return; }
     const inCat = m.inCat(c.id);
     view.style.setProperty('--accent', c.accent || '#a1a1aa');
     view.innerHTML = `<div class="cv-backdrop" data-close></div>
@@ -355,33 +348,105 @@
           <div class="cv-title">
             <span class="cv-kicker tabular">${pad2(m.cats.indexOf(c) + 1)} // CATEGORY · ${inCat.length} ${inCat.length === 1 ? 'LAB' : 'LABS'}</span>
             <h2>${esc(c.name)}</h2>
-            <p class="tabular">${esc(c.sub)}</p>
+            <p class="desc">${esc(sentence(c.sub))}</p>
           </div>
         </header>
-        <div class="cv-body">${inCat.length ? inCat.map(([r, i]) => labCard(m, r, i)).join('') : '<div class="cv-empty tabular">NO LABS HERE YET · ADD ONE IN shared/labs.js</div>'}</div>
+        <div class="cv-body">${inCat.length ? inCat.map(([r, i]) => labCard(m, r, i)).join('') : '<div class="cv-empty desc">No labs here yet. Add one in shared/labs.js.</div>'}</div>
       </section>`;
     view.classList.add('open');
     view.setAttribute('aria-hidden', 'false');
     document.body.classList.add('cat-lock');
+    if (window.paceLiquid) window.paceLiquid($('.cv-head'), c.id); // the header photo as liquid (shared/hub-liquid.js)
+  }
+
+  /* ── Wins: when you come back with a new session logged today, say so (once) ──
+   * Remembers what the hub last saw today in localStorage 'pace.hub.seen'. */
+  const SKEY = 'pace.hub.seen';
+  function checkWins(m) {
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch (e) { seen = null; }
+    const d = dayKey(Date.now());
+    const now = { d, n: m.today, w: m.days7 };
+    try { localStorage.setItem(SKEY, JSON.stringify(now)); } catch (e) { /* ignore */ }
+    if (!seen || seen.d !== d) return;
+    let msg = '';
+    if (m.days7 === 7 && (seen.w || 0) < 7) msg = 'Seven active days out of seven. That is a full week.';
+    else if (m.today > (seen.n || 0)) msg = `${m.lastOverall ? cap(m.lastOverall.lab.name) + ' logged. ' : ''}${m.today} ${m.today === 1 ? 'lab' : 'labs'} today.`;
+    if (msg) setTimeout(() => toast(msg), 700);
+  }
+  function toast(msg) {
+    let t = $('.hub-toast');
+    if (!t) { t = document.createElement('div'); t.className = 'hub-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); document.body.appendChild(t); }
+    t.innerHTML = `<i class="ht-mark" aria-hidden="true"></i><span>${esc(msg)}</span>`;
+    t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('on'), 4200);
+    const ring = $('.status-ring');
+    if (ring) { ring.classList.remove('win'); void ring.offsetWidth; ring.classList.add('win'); }
+    if (window.paceDitherBeat) window.paceDitherBeat();
+  }
+
+  /* ── Sections ease in the first time they scroll into view (once per page load) ── */
+  let revealed = false;
+  function reveal() {
+    if (revealed || reduced() || !('IntersectionObserver' in window)) return;
+    revealed = true;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('#hub > :not(.lx-hero)').forEach((el) => { el.classList.add('reveal'); io.observe(el); });
   }
 
   /* ── Page ── */
   function render() {
     const m = model();
+    const next = nextStep(m);
+    autoBpm = bpmFor(m.today);
 
-    $('#topbar-nav').innerHTML = `<button class="nav-pill active">HUB</button>` +
+    // Sidebar: every lab, grouped by category (a lab used in the last 7 days gets a lit dot)
+    $('#side-nav').innerHTML = `<a class="side-link active" href="#" data-side="top"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>HUB</a>
+      <button class="side-link" type="button" data-spiral><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8.2a.9.9 0 1 1 .9-.9c0 2-1.6 3.4-3.4 3.2-2.4-.2-3.7-2.8-2.9-5C3.6 3.1 6.3 1.8 9 2.6c3.2 1 4.8 4.6 3.7 7.7-1 2.8-3.9 4.3-6.6 3.7" /></svg>ALL LABS <em class="tabular">${m.labs.length}</em></button>
+      <a class="side-link ${openCat() === 'matrix' ? 'is-open' : ''}" href="#matrix"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 4.4-2.3 7.1H4.3L2 5.9z" /><path d="M8 5l2.9 2.1-1.1 3.4H6.2L5.1 7.1z" /></svg>MATRIX</a>` +
       m.cats.map((c) => {
-        const ls = m.labs.filter((l) => m.catOf(l) === c.id);
+        const ls = m.inCat(c.id);
         if (!ls.length) return '';
-        return `<span class="nav-group" style="--accent:${c.accent || '#a1a1aa'}">${esc(c.name)}</span>` +
-          ls.map((l) => `<a class="nav-pill" style="--accent:${m.accentOf(l)}" href="labs/${l.id}/index.html"><i class="nav-dot"></i>${esc(l.name)}</a>`).join('');
+        return `<div class="side-group" style="--accent:${c.accent || '#a1a1aa'}">
+          <button class="side-cat tabular" type="button" data-cat-open="${esc(c.id)}">${esc(c.name)}<em>${ls.length}</em></button>
+          ${ls.map(([r]) => `<a class="side-lab ${m.isWeek(r) ? 'is-active' : ''}" style="--accent:${m.accentOf(r.lab)}" href="labs/${r.lab.id}/index.html"><i class="nav-dot"></i>${esc(r.lab.name)}</a>`).join('')}
+        </div>`;
       }).join('');
 
-    // Theme picker, at the right end of the top bar (themes live in shared/pace-theme.js)
+    // Settings in the sidebar footer: background sound, pulse rate, motion. (The status card shows status only.)
+    // all of it folds into one "Settings" button at the foot of the sidebar
+    let box = $('.side-settings');
+    if (!box) {
+      box = document.createElement('details'); box.className = 'side-settings';
+      box.innerHTML = '<summary>Settings<i aria-hidden="true"></i></summary><div class="side-set"></div>';
+      $('#side-foot').prepend(box);
+    }
+    const ss = box.querySelector('.side-set');
+    const on = sound.enabled();
+    ss.innerHTML = `
+      <div class="ss-row"><span>SOUND</span>
+        <button class="sound-btn ${on ? 'on' : ''}" type="button" title="${on ? 'Mute background sound' : 'Turn background sound on'}" aria-pressed="${on}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" />${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" />' : '<path d="M17 9l5 6M22 9l-5 6" />'}</svg>
+        </button>
+        <select class="sound-pick" aria-label="Background sound">${sound.VOICES.map(([id, name]) => `<option value="${id}" ${id === sound.voice() ? 'selected' : ''}>${name}</option>`).join('')}</select>
+      </div>
+      <label class="ss-row"><span>VOLUME</span>
+        <input class="sc-range vol-range" type="range" min="0" max="100" step="5" value="${sound.volume()}" aria-label="Background sound volume" />
+        <b class="vol-val tabular">${sound.volume()}%</b>
+      </label>
+      <div class="ss-row"><span>RATE</span>
+        <input class="sc-range rate-range" type="range" min="40" max="140" step="2" value="${currentBpm()}" aria-label="Pulse rate in beats per minute" />
+        <button class="rate-auto ${rateSetting() === 'auto' ? 'on' : ''}" type="button" title="AUTO: 60 BPM at rest, +8 for each lab used today">AUTO</button>
+      </div>
+      <div class="ss-row"><span>MOTION</span>
+        <div class="seg" role="group" aria-label="Motion">${['calm', 'full'].map((k) => `<button type="button" data-motion="${k}" aria-pressed="${motion() === k}" class="${motion() === k ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
+      </div>`;
+
+    // Theme picker, under the settings in the sidebar footer (themes live in shared/pace-theme.js)
     const themes = window.PACE_THEMES || [];
     const cur = themes.find((t) => t.id === window.PACE_THEME) || themes[0];
     let tp = $('.theme-pick');
-    if (!tp && cur) { tp = document.createElement('div'); tp.className = 'theme-pick'; $('.topbar').appendChild(tp); }
+    if (!tp && cur) { tp = document.createElement('div'); tp.className = 'theme-pick'; box.appendChild(tp); }
     if (tp && cur) {
       const sw = (t) => `<i class="theme-sw" style="--a:${t.swatch[0]};--b:${t.swatch[1]}"></i>`;
       tp.innerHTML = `<button class="theme-btn" type="button" aria-haspopup="true" title="Theme">${sw(cur)}THEME: ${esc(cur.name)}</button>
@@ -390,35 +455,48 @@
 
     const tiles = m.cats.filter((c) => c.id !== '_other' || m.inCat(c.id).length);
     const openId = tiles.some((c) => c.id === openTile) ? openTile : (m.lastOverall && tiles.some((c) => c.id === m.catOf(m.lastOverall.lab)) ? m.catOf(m.lastOverall.lab) : tiles[0] && tiles[0].id);
+    const pct = overallPct(m);
+    const firstRun = !m.lastOverall;
+    const go = m.lastOverall ? m.lastOverall.lab : next ? next.row.lab : m.labs[0];
+    const tryNext = m.lastOverall && next && next.row.lab.id !== m.lastOverall.lab.id && !(next.wait != null && next.wait <= 1) ? next.row.lab : null;
     $('#hub').innerHTML = `
-      <div class="hero-card">
-        <div class="hero-photo" aria-hidden="true"></div>
-        <div class="hero-copy">
-          <div class="hero-copy-inner">
-            <div class="eyebrow">00 // LEVEL-UP HUB · ${m.labs.length} LABS</div>
-            <h1>PACE<span class="h1-dot">.</span></h1>
-            <p class="hero-desc tabular">ONE LAB PER GOAL. PICK A CATEGORY BELOW, OR PICK UP WHERE YOU LEFT OFF.</p>
-            <div class="hero-cta-row">
-              ${m.lastOverall ? `<a class="btn btn-primary btn-lg" href="labs/${m.lastOverall.lab.id}/index.html">RESUME // ${esc(m.lastOverall.lab.name)}</a>` : `<a class="btn btn-primary btn-lg" href="labs/${m.labs[0] ? m.labs[0].id : ''}/index.html">START</a>`}
-            </div>
+      <section class="lx-hero">
+        <div class="lx-intro">
+          <div class="lx-copy">
+            <p class="lx-kicker">${esc(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+            <h1 class="lx-title">${esc(heroLine(m, next))}</h1>
+          </div>
+          <div class="lx-actions">
+            ${go ? `<a class="lx-pill lx-pill-solid" href="labs/${go.id}/index.html">${m.lastOverall ? 'Resume' : 'Start'} ${esc(cap(go.name))}<i aria-hidden="true"></i></a>` : ''}
+            ${tryNext ? `<a class="lx-pill" href="labs/${tryNext.id}/index.html">Try ${esc(cap(tryNext.name))}</a>` : ''}
           </div>
         </div>
-        ${statusPanel(m)}
-      </div>
+        <div class="lx-stage">
+          <div class="hero-photo" data-fit="contain"></div>
+          <div class="lx-marks" aria-hidden="true"><span>+</span><span>+</span><span class="lx-scroll">Scroll to explore</span><span>+</span><span>+</span></div>
+        </div>
+      </section>
 
-      <div class="cat-head"><h2>CATEGORIES</h2><span class="tabular">${tiles.length} AREAS · ${m.labs.length} LABS</span></div>
+      <section class="lx-block">
+        <h2 class="lx-big">${firstRun ? 'Nothing logged yet.<br>Today is a good start.' : `${m.days7} of the last 7 days.<br>${m.today ? 'Trained today.' : 'Not yet today.'}`}</h2>
+        <div class="lx-aside">
+          <p>${firstRun ? 'Every lab saves its own progress. Finish one session anywhere and this page starts tracking your week.' : `You used ${m.week} of ${m.labs.length} labs this week. Across all of them, overall progress is ${pct.toFixed(1)}%.`}</p>
+          <dl class="lx-nums">
+            <div><dt>Today</dt><dd>${m.today}</dd></div>
+            <div><dt>Active days</dt><dd>${m.days7}<small>/7</small></dd></div>
+            <div><dt>Progress</dt><dd>${pct.toFixed(1)}<small>%</small></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <div class="cat-head"><h2>Categories</h2></div>
       <div class="cat-grid">${tiles.map((c, i) => tile(m, c, i, c.id === openId)).join('')}</div>
-
-      ${matrix(m)}
 
       ${heatmap(m)}`;
 
     renderCat(m);
     if (window.paceHeroMount) window.paceHeroMount($('.hero-photo')); // the runner photo as a 3D point cloud (shared/hero-particles.js)
-    if (use3d()) {
-      if (window.paceSkyline) window.paceSkyline($('.hm-3d'), view3d.heat);
-      if (window.paceMatrix3d) window.paceMatrix3d($('.pm-3d'), view3d.matrix);
-    }
+    if (use3d() && window.paceSkyline) window.paceSkyline($('.hm-3d'), view3d.heat);
     if (window.paceDepth) window.paceDepth($('.cat-tile.open')); // the open category photo in depth (shared/hub-depth.js)
   }
 
@@ -442,6 +520,36 @@
     // 3D / 2D view of the matrix and heatmap
     const vb = e.target.closest('[data-view]');
     if (vb) { try { localStorage.setItem(V3KEY, vb.dataset.view); } catch (err) { /* ignore */ } render(); return; }
+    // Sidebar: open/close (narrow screens), jump to the top, open a category
+    const sd = e.target.closest('[data-side]');
+    if (sd) {
+      if (sd.dataset.side === 'top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' }); }
+      // wide screens: the sidebar docks and collapses (remembered as 'pace.side'); narrow screens: it is a drawer
+      if (matchMedia('(min-width: 901px)').matches && (sd.dataset.side === 'open' || sd.dataset.side === 'close')) {
+        const collapse = sd.dataset.side === 'close';
+        document.documentElement.classList.toggle('side-collapsed', collapse);
+        try { localStorage.setItem('pace.side', collapse ? 'collapsed' : 'open'); } catch (err) { /* ignore */ }
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 320); // canvases re-measure after the slide
+        return;
+      }
+      document.body.classList.toggle('side-on', sd.dataset.side === 'open');
+      return;
+    }
+    // ALL LABS: the spiral gallery (shared/hub-spiral.js)
+    if (e.target.closest('[data-spiral]') && window.paceSpiral) {
+      const m = model();
+      document.body.classList.remove('side-on');
+      window.paceSpiral.open(m.rows.map((r) => {
+        const c = m.cats.find((x) => x.id === m.catOf(r.lab)) || {};
+        return { id: r.lab.id, name: r.lab.name, accent: m.accentOf(r.lab), cat: c.id, catName: c.name || '', last: r.last ? ago(r.last).replace('LAST: ', '') : '' };
+      }));
+      return;
+    }
+    const co = e.target.closest('[data-cat-open]');
+    if (co) { document.body.classList.remove('side-on'); location.hash = co.dataset.catOpen; return; }
+    // Status ring: a tap toggles the exploded view (touch screens have no hover)
+    const ring = e.target.closest('.status-ring');
+    if (ring) { ring.classList.toggle('exploded'); return; }
     // Close the opened category
     if (e.target.closest('[data-close]')) { closeCat(); return; }
     // Theme picker: open/close the menu, or switch theme
@@ -454,6 +562,8 @@
     if (e.target.closest('.rate-auto')) { try { localStorage.setItem(RKEY, 'auto'); } catch (err) { /* ignore */ } render(); return; }
     // Sound on/off
     if (e.target.closest('.sound-btn')) { sound.toggle(); render(); return; }
+    const mo = e.target.closest('[data-motion]');
+    if (mo) { try { localStorage.setItem(MKEY, mo.dataset.motion); } catch (err) { /* ignore */ } applyMotion(); render(); return; }
     // Entering a lab: a quick wipe in that lab's color (shared/pace-theme.js), then navigate.
     const a = e.target.closest('a[href^="labs/"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0 || !window.paceLeave) return;
@@ -467,16 +577,47 @@
     t.classList.add('open'); t.setAttribute('aria-expanded', 'true'); openTile = t.dataset.cat;
     if (window.paceDepth) window.paceDepth(t);
   }
+  // Before/after hero: a divider across the hero photo, the point cloud on its left and the real photo (in color) on its
+  // right. Drag it, or focus it and use the arrow keys. The real photo follows the point cloud's shape (runner or category).
+  let heroSplit = 62, heroRealId = null, splitDrag = false;
+  function setSplit(v) {
+    heroSplit = Math.max(0, Math.min(100, Math.round(v * 10) / 10));
+    const hp = $('.hero-photo'); if (!hp) return;
+    hp.style.setProperty('--split', `${heroSplit}%`);
+    const h = $('.hero-split'); if (h) h.setAttribute('aria-valuenow', Math.round(heroSplit));
+  }
+  function heroReal(id) {
+    heroRealId = id;
+    const r = $('.hero-real'); if (!r) return;
+    r.style.backgroundImage = id ? `url('${catImg(id)}')` : '';
+    r.classList.toggle('is-cat', !!id);
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (!e.target.closest('.hero-split')) return;
+    splitDrag = true; e.preventDefault();
+    document.documentElement.classList.add('split-dragging');
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!splitDrag) return;
+    const r = $('.hero-photo').getBoundingClientRect();
+    setSplit(((e.clientX - r.left) / r.width) * 100);
+  });
+  window.addEventListener('pointerup', () => { splitDrag = false; document.documentElement.classList.remove('split-dragging'); });
+  document.addEventListener('keydown', (e) => {
+    if (!e.target.closest || !e.target.closest('.hero-split')) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSplit(heroSplit + (e.key === 'ArrowLeft' ? -5 : 5)); }
+  });
+
   // Hovering a category turns the hero's point cloud into that category's photo (shared/hero-particles.js);
   // 3 s after the pointer leaves the categories it turns back into the runner.
   let morphBack = 0;
   document.addEventListener('pointerover', (e) => {
     const t = e.target.closest && e.target.closest('.cat-tile');
-    if (t && window.paceHeroMorph) { clearTimeout(morphBack); window.paceHeroMorph(t.dataset.cat, getComputedStyle(t).getPropertyValue('--accent').trim()); }
+    if (t && window.paceHeroMorph) { clearTimeout(morphBack); window.paceHeroMorph(t.dataset.cat, getComputedStyle(t).getPropertyValue('--accent').trim()); heroReal(t.dataset.cat); }
   });
   document.addEventListener('pointerout', (e) => {
     if (!e.target.closest || !e.target.closest('.cat-grid') || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.cat-grid'))) return;
-    clearTimeout(morphBack); morphBack = setTimeout(() => window.paceHeroMorph && window.paceHeroMorph(null), 3000);
+    clearTimeout(morphBack); morphBack = setTimeout(() => { if (window.paceHeroMorph) window.paceHeroMorph(null); heroReal(null); }, 3000);
   });
   document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') setOpen(e.target.closest && e.target.closest('.cat-tile')); });
   document.addEventListener('focusin', (e) => setOpen(e.target.closest && e.target.closest('.cat-tile')));
@@ -533,6 +674,9 @@
   window.addEventListener('hashchange', () => renderCat(model()));
 
   render();
+  reveal();
+  checkWins(model());
+  window.addEventListener('focus', () => checkWins(model()));
   $('#hub').classList.add('hub-enter');
   countUp();
   setTimeout(() => $('#hub').classList.remove('hub-enter'), 2000);

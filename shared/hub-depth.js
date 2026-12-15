@@ -9,6 +9,7 @@
   'use strict';
   const PH = window.PACE_CAT_PHOTOS;
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => document.documentElement.classList.contains('motion-calm'); // MOTION: CALM in the hub sidebar
   let canvas = null, gl = null, prog = null, U = {}, ok = null, tile = null, cat = null, raf = 0, io = null, visible = false;
   const tex = {}; // id → { img, dep, aspect } once loaded
   const m = { x: 0, y: 0 };
@@ -55,6 +56,7 @@
     ['u_img', 'u_dep', 'u_cover', 'u_m', 'u_k'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     gl.uniform1i(U.u_img, 0); gl.uniform1i(U.u_dep, 1);
     document.addEventListener('visibilitychange', kick);
+    document.addEventListener('pointermove', () => { if (visible) kick(); }, { passive: true }); // CALM stops the loop when still
     ok = true;
     return true;
   }
@@ -113,7 +115,8 @@
     // the tile's tilt (--mx/--my, set by hub.js while the cursor is on it); otherwise a slow drift
     const sx = parseFloat(tile.style.getPropertyValue('--mx')), sy = parseFloat(tile.style.getPropertyValue('--my'));
     const t = now / 1000;
-    const tx = Number.isFinite(sx) ? sx : Math.sin(t * 0.45) * 0.45, ty = Number.isFinite(sy) ? sy : Math.cos(t * 0.33) * 0.3;
+    const still = calm();
+    const tx = Number.isFinite(sx) ? sx : still ? 0 : Math.sin(t * 0.45) * 0.45, ty = Number.isFinite(sy) ? sy : still ? 0 : Math.cos(t * 0.33) * 0.3;
     m.x += (tx - m.x) * Math.min(1, dt * 6); m.y += (ty - m.y) * Math.min(1, dt * 6);
     // "cover", with a little room at the edges for the shift
     const ba = w / h, zoom = 0.9;
@@ -124,6 +127,7 @@
     gl.uniform2f(U.u_cover, cover[0], cover[1]); gl.uniform2f(U.u_m, m.x, m.y); gl.uniform1f(U.u_k, 0.075);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     tile.classList.add('depth-on');
+    if (still && !Number.isFinite(sx) && Math.abs(m.x) + Math.abs(m.y) < 0.002) return; // CALM: settled, wait for the cursor
     kick();
   }
 

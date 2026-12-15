@@ -8,6 +8,7 @@
 (function () {
   'use strict';
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => document.documentElement.classList.contains('motion-calm'); // MOTION: CALM in the hub sidebar
   const DIST = 9, GAP = 0.16, FRONT = 0.3; // camera distance; spacing between weeks; gap between PROGRESS and this week
   let canvas = null, g = null, host = null, data = null, raf = 0, visible = false, io = null, css = {};
   const view = { yaw: 0.36, pitch: 0.26, touched: false, drag: null, grow: 0, growStart: null };
@@ -69,7 +70,7 @@
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); readCss(); }
     let busy = false;
     if (view.growStart != null && view.grow < 1) { view.grow = Math.min(1, (now - view.growStart) / 1600); busy = true; }
-    if (!view.touched && !reduced()) { view.yaw = 0.36 + Math.sin(now / 1000 * 0.3) * 0.22; busy = true; }
+    if (!view.touched && !reduced() && !calm()) { view.yaw = 0.36 + Math.sin(now / 1000 * 0.3) * 0.22; busy = true; }
     cyw = Math.cos(view.yaw); syw = Math.sin(view.yaw); cp = Math.cos(view.pitch); sp = Math.sin(view.pitch);
     S = Math.min(w, h) / 2 / 1.75; cx = w / 2; cy = h / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -121,7 +122,7 @@
         const o = pt(i, 0, L.z), e = pt(i, 1, L.z);
         g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(e[0], e[1]); g.strokeStyle = rgba(css.text, 0.12); g.stroke();
         const lp = pt(i, 1.2, L.z);
-        g.fillStyle = a.accent; g.font = `700 10px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = a.accent; g.font = `700 12px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(a.name, lp[0], lp[1]);
       });
       const ps = poly(L.vs, L.z);
@@ -143,7 +144,7 @@
       // label the newest and the oldest week, at the bottom of their layer
       if (L.w === 0 || L.w === 7) {
         const p = proj(0, -1.08, L.z);
-        g.fillStyle = css.dim; g.font = `9px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = css.dim; g.font = `11px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(L.w === 0 ? 'THIS WEEK' : '8 WEEKS AGO', p[0], p[1]);
       }
     });

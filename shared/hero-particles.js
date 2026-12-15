@@ -1,5 +1,5 @@
 /* PACE // HERO PARTICLES: the runner photo in the hub's hero as a 3D cloud of points (WebGL, no library).
- * Each bright spot of the photo becomes a point; brighter points sit nearer, so the picture has depth.
+ * Each cell of the baked grid (shared/hero-points.js) becomes a point; stronger cells are bigger, brighter and nearer, so it has depth.
  * - The cursor over the hero turns the cloud; with no cursor it sways slowly.
  * - It assembles from scattered points when the hub appears (after LOCK IN), and scatters as you scroll past it.
  * - Each SYSTEM STATUS heartbeat sends a small pulse through it (shared/hub.js calls paceHeroBeat).
@@ -19,14 +19,14 @@
   const VS = `
     attribute vec2 a_uv; attribute float a_lum; attribute float a_seed;
     attribute vec2 a_uv2; attribute float a_lum2; // the shape being morphed into
-    uniform float u_ba, u_ia, u_s, u_scatter, u_time, u_pulse, u_pr, u_depth, u_morph, u_fly;
+    uniform float u_ba, u_ia, u_s, u_cx, u_scatter, u_time, u_pulse, u_pr, u_depth, u_morph, u_fly;
     uniform vec2 u_rot;
     varying float v_a;
     void main() {
       // place like CSS background "cover" at 70% 50%: box height spans y -1..1, x spans -u_ba..u_ba
       vec2 uv = mix(a_uv, a_uv2, u_morph);
       float lum = mix(a_lum, a_lum2, u_morph);
-      float x = (uv.x - 0.7) * 2.0 * u_ia * u_s + 0.4 * u_ba;
+      float x = (uv.x - 0.7) * 2.0 * u_ia * u_s + u_cx * u_ba;
       float y = -(uv.y - 0.5) * 2.0 * u_s;
       float z = (lum - 0.35) * u_depth;
       vec3 q = vec3(x, y, z);
@@ -95,7 +95,7 @@
     attr(seeds, [['a_seed', 1]], false);
     fromBuf = attr(from, [['a_uv', 2], ['a_lum', 1]], true);
     toBuf = attr(to, [['a_uv2', 2], ['a_lum2', 1]], true);
-    ['u_ba', 'u_ia', 'u_s', 'u_scatter', 'u_time', 'u_pulse', 'u_pr', 'u_depth', 'u_rot', 'u_color', 'u_morph', 'u_fly'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    ['u_ba', 'u_ia', 'u_s', 'u_cx', 'u_scatter', 'u_time', 'u_pulse', 'u_pr', 'u_depth', 'u_rot', 'u_color', 'u_morph', 'u_fly'].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
     gl.enable(gl.BLEND);
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', () => { st.pointer = false; });
@@ -168,7 +168,16 @@
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     if (st.light) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     const ba = w / h, ia = P.aspect;
-    gl.uniform1f(U.u_ba, ba); gl.uniform1f(U.u_ia, ia); gl.uniform1f(U.u_s, Math.max(ba / ia, 1));
+    // data-fit="contain" (a wide stage): the whole picture, its subject (P.focus, 0–1 across) in the middle;
+    // otherwise "cover" at 70% 50%, like the CSS photo
+    const contain = host.dataset.fit === 'contain', fs = 0.92, focus = P.focus != null ? P.focus : 0.5;
+    gl.uniform1f(U.u_ba, ba); gl.uniform1f(U.u_ia, ia); gl.uniform1f(U.u_s, contain ? fs : Math.max(ba / ia, 1));
+    gl.uniform1f(U.u_cx, contain ? (0.7 - focus) * 2 * ia * fs / ba : 0.4);
+    if (contain) { // tell the CSS where the picture sits (CSS px), so its edges can fade: centre x and half-width
+      const cw = host.clientWidth, chh = host.clientHeight, half = ia * fs * chh / 2;
+      const fx = Math.round(cw / 2 + (0.5 - focus) * ia * fs * chh), fr = Math.round(half);
+      if (host._fit !== fx + ':' + fr) { host._fit = fx + ':' + fr; host.style.setProperty('--fit-x', fx + 'px'); host.style.setProperty('--fit-r', fr + 'px'); }
+    }
     gl.uniform1f(U.u_scatter, st.scatter); gl.uniform1f(U.u_time, tt); gl.uniform1f(U.u_pulse, st.pulse);
     gl.uniform1f(U.u_pr, h / 420 * 1.15); gl.uniform1f(U.u_depth, 0.55);
     gl.uniform2f(U.u_rot, st.yaw, st.pitch); gl.uniform3fv(U.u_color, col);

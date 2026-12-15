@@ -14,21 +14,75 @@ html.pace-arrive::after {
   animation: pace-uncover .42s cubic-bezier(.7,0,.3,1) .05s both;
 }
 
-/* ◂ PACE: the way back to the hub (added by shared/pace-return.js) */
+/* ══ PACE sidebar in the labs (built by shared/pace-return.js): a drawer that matches the hub's sidebar.
+   A "PACE" pill at the bottom left opens it; ✕, the backdrop or Esc close it. Explicit sans font and !important corners
+   because each lab has its own font and pace-base.css squares every corner. ══ */
 #pace-return {
-  position: fixed; left: 12px; bottom: 12px; z-index: 2147483000;
-  display: inline-flex; align-items: center; gap: 7px;
-  font: 700 11px/1 "IBM Plex Mono", "JetBrains Mono", Consolas, monospace; letter-spacing: .1em;
-  padding: 8px 11px; color: #e8e8e8; text-decoration: none;
-  background: rgba(11, 11, 12, .72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border: 1px solid #3a3a3d; opacity: .8;
+  position: fixed; left: 16px; bottom: 16px; z-index: 2147483000;
+  display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 16px 0 14px; cursor: pointer;
+  font: 500 13px/1 "Helvetica Neue", "Neue Haas Grotesk", Inter, Arial, sans-serif; letter-spacing: .06em;
+  color: var(--text, #f5f5f2); background: rgb(var(--bg-rgb, 11 11 12) / .78);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border, #3a3a3d); border-radius: 999px !important; opacity: .9;
   transition: opacity .15s ease, border-color .15s ease, transform .15s ease;
 }
-#pace-return i { width: 6px; height: 6px; background: var(--accent, #ff3b1d); }
-#pace-return:hover { opacity: 1; border-color: var(--accent, #ff3b1d); transform: translateX(-2px); }
+#pace-return i { display: block; width: 14px; height: 1.5px; background: currentColor; margin-right: 6px; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
+#pace-return i + i { display: none; }
+#pace-return:hover { opacity: 1; border-color: var(--accent, #ff3b1d); }
+#pace-return:active { transform: scale(.97); }
+html.ps-open #pace-return { opacity: 0; pointer-events: none; }
+
+#pace-side-scrim { position: fixed; inset: 0; z-index: 2147483001; background: rgba(5, 5, 6, .5); opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+html.ps-open #pace-side-scrim { opacity: 1; pointer-events: auto; }
+#pace-side {
+  position: fixed; left: 0; top: 0; bottom: 0; width: 248px; z-index: 2147483002; display: flex; flex-direction: column;
+  font-family: "Helvetica Neue", "Neue Haas Grotesk", Inter, Arial, sans-serif; color: var(--text, #f5f5f2);
+  background: rgb(var(--bg-rgb, 11 11 12) / .94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-right: 1px solid var(--border, #2a2a30); box-shadow: 24px 0 60px -30px rgba(0, 0, 0, .7);
+  transform: translateX(-102%); visibility: hidden; transition: transform .3s cubic-bezier(.2,.7,.2,1), visibility .3s;
+}
+html.ps-open #pace-side { transform: none; visibility: visible; }
+#pace-side * { box-sizing: border-box; letter-spacing: inherit; }
+#pace-side svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.ps-brand { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border, #2a2a30); }
+.ps-mark { width: 24px; height: 24px; border: 2px solid var(--signal, #ff3b1d); position: relative; flex: none; }
+.ps-mark::after { content: ""; position: absolute; inset: 5px; background: var(--signal, #ff3b1d); }
+.ps-brand b { display: block; font-size: 15px; font-weight: 800; letter-spacing: .06em; }
+.ps-brand small { display: block; font-size: 12px; color: var(--text-dim, #86868e); letter-spacing: .04em; margin-top: 2px; }
+.ps-close {
+  margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: transparent; color: var(--text-dim, #86868e); border: 1px solid var(--border, #2a2a30); border-radius: 999px !important;
+}
+.ps-close svg { stroke-width: 1.8 !important; stroke-linecap: round; stroke-linejoin: round; width: 14px !important; height: 14px !important; }
+.ps-close:hover { color: var(--text, #f5f5f2); border-color: var(--text-dim, #86868e); }
+.ps-nav { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 12px 0 24px; scrollbar-width: thin; }
+.ps-link, .ps-cat, .ps-lab {
+  display: flex; align-items: center; gap: 8px; margin: 0 8px; padding: 8px 12px; text-decoration: none;
+  font-size: 12px; border-radius: 999px !important; transition: color .15s ease, background-color .15s ease, padding-left .15s ease;
+}
+.ps-link { font-weight: 700; letter-spacing: .06em; color: var(--text-muted, #a1a1aa); }
+.ps-link svg { color: var(--text-dim, #86868e); }
+.ps-group { margin-top: 8px; }
+.ps-cat { padding-bottom: 4px; font-weight: 700; letter-spacing: .06em; color: var(--accent); }
+.ps-cat em { margin-left: 4px; font-style: normal; font-weight: 400; color: var(--text-dim, #86868e); }
+.ps-lab { padding: 4px 12px 4px 16px; min-height: 26px; letter-spacing: .04em; color: var(--text-muted, #a1a1aa); }
+.ps-lab i { width: 6px; height: 6px; flex: none; background: var(--accent); opacity: .45; transition: transform .15s ease, opacity .15s ease; }
+.ps-link:hover, .ps-lab:hover { color: var(--text, #f5f5f2); background: rgb(var(--hi-rgb, 255 255 255) / .06); }
+.ps-lab:hover { padding-left: 20px; color: var(--accent); }
+.ps-lab:hover i { opacity: 1; transform: scale(1.4); }
+.ps-cat:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ps-lab.is-here { color: var(--text, #f5f5f2); background: rgb(var(--hi-rgb, 255 255 255) / .08); font-weight: 700; }
+.ps-lab.is-here i { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+#pace-side :is(a, button):focus-visible, #pace-return:focus-visible { outline: 2px solid var(--signal, #ff3b1d); outline-offset: 2px; }
+
+/* ══ The hub's look in the labs: rounded boxes and pill buttons ══ */
+html[data-pace-lab] :is(.hero-card, .panel, .module-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena) { border-radius: 16px !important; }
+html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) .grid { border-radius: 16px !important; overflow: hidden; }
+html[data-pace-lab] :is(.btn, .lab-btn) { border-radius: 999px !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-wipe { transition: none !important; }
+  #pace-side, #pace-side-scrim, #pace-return { transition: none !important; }
   html.pace-arrive::after { display: none; }
 }
 

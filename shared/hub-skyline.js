@@ -9,6 +9,7 @@
 (function () {
   'use strict';
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = () => document.documentElement.classList.contains('motion-calm'); // MOTION: CALM in the hub sidebar
   const P = 1.24;            // cell pitch (a cell is 1 wide, so the gap is .24)
   const DIST = 95;           // camera distance: how strong the perspective is
   const HMAX = 0.5 + 6 * 1.2; // tallest possible column, for fitting the view
@@ -112,7 +113,7 @@
     // rise: a wave from the oldest column to the newest, about 2 s in all
     if (view.riseStart != null && view.rise < 1) { view.rise = Math.min(1, (now - view.riseStart) / 2000); busy = true; }
     // sway until the first drag
-    if (!view.touched && !reduced()) { view.yaw = -0.28 + Math.sin(now / 1000 * 0.18) * 0.2; busy = true; }
+    if (!view.touched && !reduced() && !calm()) { view.yaw = -0.28 + Math.sin(now / 1000 * 0.18) * 0.2; busy = true; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     setCam(w, h);
@@ -156,7 +157,7 @@
       tops[idx] = [P8[4], P8[5], P8[6], P8[7]];
     });
     // month labels along the front edge, weekday labels down the left
-    g.fillStyle = css.dim; g.font = `10px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = css.dim; g.font = `12px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     let lastM = -1;
     for (let c = 0; c < cols; c++) {
       const d = new Date(data.days[c * 7].t);

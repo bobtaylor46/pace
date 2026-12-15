@@ -11,7 +11,13 @@ All category photos are from Unsplash, used under the Unsplash License (free to 
 | cat-language.jpg | https://unsplash.com/photos/artist-creating-calligraphy-on-white-paper-with-brush-4zfxE7vDues |
 | cat-personal.jpg | https://unsplash.com/photos/majestic-mountain-peak-illuminated-by-sunrise-light-mmcSaJrRuCM |
 
-hero-runner.jpg was supplied by you.
+hero-runner.jpg was supplied by you (no longer used on the homepage).
+
+## Homepage
+
+| File | Photo |
+|---|---|
+| hero-pace.jpg | https://unsplash.com/photos/woman-running-on-rocky-trail-I1EWTM5mFEM (Venti Views), the runner at sunrise behind the homepage point cloud |
 
 ## Lab backgrounds
 

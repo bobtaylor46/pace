@@ -12,31 +12,31 @@
     dark: {
       name: 'DARK', mode: 'dark',
       bg: '#0a0a0b', elevated: '#111114', card: '#141417', cardHover: '#1b1b20', inset: '#0c0c0f',
-      border: '#2a2a30', borderStrong: '#52525b', text: '#f5f5f2', muted: '#a1a1aa', dim: '#71717a',
+      border: '#2a2a30', borderStrong: '#52525b', text: '#f5f5f2', muted: '#a1a1aa', dim: '#86868e',
       signal: '#ff3b1d', ink: '#0a0a0b', danger: '#ff3b1d', h1: ['#ffffff', '#c9c9cf']
     },
     light: {
       name: 'LIGHT', mode: 'light',
       bg: '#f3f2ee', elevated: '#fbfaf7', card: '#ffffff', cardHover: '#f1efea', inset: '#ebe9e3',
-      border: '#dad7ce', borderStrong: '#a29e93', text: '#16161a', muted: '#4a4a53', dim: '#74747d',
-      signal: '#e0301a', ink: '#ffffff', danger: '#d92d14', h1: ['#16161a', '#3d3d45']
+      border: '#dad7ce', borderStrong: '#a29e93', text: '#16161a', muted: '#4a4a53', dim: '#686871',
+      signal: '#c92b16', ink: '#ffffff', danger: '#d92d14', h1: ['#16161a', '#3d3d45']
     },
     neon: {
       name: 'NEON', mode: 'dark',
       bg: '#0b0716', elevated: '#120c22', card: '#171029', cardHover: '#21173b', inset: '#0e0a1c',
-      border: '#2f2452', borderStrong: '#5f4c92', text: '#f4edff', muted: '#b6a8d8', dim: '#7f72a6',
+      border: '#2f2452', borderStrong: '#5f4c92', text: '#f4edff', muted: '#b6a8d8', dim: '#8d82b0',
       signal: '#ff2bd6', ink: '#0b0716', danger: '#ff4d6d', h1: ['#ffffff', '#7df9ff']
     },
     terminal: {
       name: 'TERMINAL', mode: 'dark',
       bg: '#040905', elevated: '#07100a', card: '#0a150d', cardHover: '#0f1f13', inset: '#050c07',
-      border: '#17301d', borderStrong: '#2c6338', text: '#d6ffde', muted: '#8cc499', dim: '#588a63',
+      border: '#17301d', borderStrong: '#2c6338', text: '#d6ffde', muted: '#8cc499', dim: '#679571',
       signal: '#39ff6a', ink: '#03140a', danger: '#ff5f4a', h1: ['#e6ffea', '#39ff6a']
     },
     midnight: {
       name: 'MIDNIGHT', mode: 'dark',
       bg: '#0a0f1e', elevated: '#0f162a', card: '#131b32', cardHover: '#1a2440', inset: '#0c1224',
-      border: '#25314f', borderStrong: '#4a5a84', text: '#edf1ff', muted: '#a6b1d0', dim: '#707c9e',
+      border: '#25314f', borderStrong: '#4a5a84', text: '#edf1ff', muted: '#a6b1d0', dim: '#8791ae',
       signal: '#ffb347', ink: '#0a0f1e', danger: '#ff5a4f', h1: ['#ffffff', '#b9c6ee']
     }
   };
@@ -56,11 +56,17 @@
   if (T.mode === 'light') {
     (window.PACE_CATEGORIES || []).forEach(function (c) { if (c.accent) c.accent = forMode(c.accent); });
     (window.PACE_LABS || []).forEach(function (l) { if (l.accent) l.accent = forMode(l.accent); });
+  } else {
+    // On dark backgrounds, fully saturated colors "vibrate": take a little of the saturation out (toward a mid gray).
+    var soften = function (c) { return mix(c, '#a0a0a8', 0.14); };
+    (window.PACE_CATEGORIES || []).forEach(function (c) { if (c.accent) c.accent = soften(c.accent); });
+    (window.PACE_LABS || []).forEach(function (l) { if (l.accent) l.accent = soften(l.accent); });
   }
 
   /* Surfaces from the theme, faintly tinted by tint (the lab's color, or the theme's own signal). */
   function applyPalette(tint, signal) {
     var k = T.mode === 'light' ? 0.6 : 1; // tint less on light backgrounds
+    if (tint === T.signal) k *= 0.4;      // the hub: near-neutral surfaces, so the category colors don't fight a red cast
     set('--accent', signal);
     set('--signal', signal);
     set('--rose', signal);
@@ -88,6 +94,8 @@
   set('color-scheme', T.mode);
   root.setAttribute('data-pace-theme', id);
   root.setAttribute('data-pace-mode', T.mode);
+  // the PACE sidebar's docked/collapsed state, set before paint so it doesn't jump (hub and labs)
+  try { if (localStorage.getItem('pace.side') === 'collapsed') root.classList.add('side-collapsed'); } catch (e) { /* storage blocked */ }
 
   var m = location.pathname.match(/\/labs\/([^\/]+)\//);
   var lab = m && (window.PACE_LABS || []).filter(function (l) { return l.id === m[1]; })[0];
