@@ -33,6 +33,9 @@
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 80%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 80%, transparent 100%);
 }
+.hero-photo.pc-on { background: none; filter: none; mix-blend-mode: normal; } /* the point cloud replaces the photo */
+.hero-pc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hub-enter .hero-photo.pc-on { animation: none; } /* it assembles itself instead */
 .hero-card::after { /* darkens the left so the title stays readable */
   content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(90deg, rgb(var(--bg-rgb, 10 10 11) / .85) 0%, rgb(var(--bg-rgb, 10 10 11) / .55) 26%, rgb(var(--bg-rgb, 10 10 11) / .05) 44%, rgb(var(--bg-rgb, 10 10 11) / .2) 100%);

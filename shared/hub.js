@@ -140,6 +140,7 @@
       ring.classList.remove('beat');
       void ring.offsetWidth;
       ring.classList.add('beat');
+      if (window.paceHeroBeat) window.paceHeroBeat();
     }
     beatTimer = setTimeout(heartbeat, 60000 / currentBpm());
   }
@@ -391,6 +392,7 @@
       ${heatmap(m)}`;
 
     renderCat(m);
+    if (window.paceHeroMount) window.paceHeroMount($('.hero-photo')); // the runner photo as a 3D point cloud (shared/hero-particles.js)
   }
 
   // Count numbers up from 0 (first paint only).
