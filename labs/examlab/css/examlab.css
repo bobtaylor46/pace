@@ -294,3 +294,10 @@ p.el-sub { margin: 0; line-height: 1.6; }
 .dm-sq rect { fill: color-mix(in srgb, var(--signal) 10%, var(--bg-card)); stroke: var(--signal); stroke-width: 1.5; }
 .dm-sq line { stroke: var(--signal); stroke-width: 1; }
 .dm-tree .ek-ntag { font-size: 10px; }
+
+/* Discrete Math ch. 4: street grids (packs/dm4.js) */
+.dm4-grid .dm4-st { stroke: var(--text-dim); stroke-width: 1.4; opacity: .7; }
+.dm4-grid .dm4-path { fill: none; stroke: var(--signal); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.dm4-grid .dm4-end { fill: var(--signal); }
+.dm4-grid .dm4-mark { fill: var(--bg-card); stroke: var(--ok, #34d399); stroke-width: 2.4; }
+.ek-grid td.hl { background: color-mix(in srgb, var(--signal) 26%, transparent); color: var(--text); }
