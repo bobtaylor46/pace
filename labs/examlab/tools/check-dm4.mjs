@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 globalThis.window = globalThis;
-for (const f of ['../js/kit.js', '../packs/dm.js', '../packs/dm-anim.js', '../packs/dm4.js']) {
+for (const f of ['../js/kit.js', '../packs/dm.js', '../packs/dm-anim.js', '../packs/dm4.js', '../packs/dm4r.js']) {
   const p = path.join(here, f);
   vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: p });
 }
@@ -56,9 +56,25 @@ eq('4.4 3 boys of 10/20 ≈ 0.105', Math.round((C(10, 3) / C(20, 3)) * 1000) / 1
 eq('4.4 E(heads in 3 flips) = 1.5', (0 * 1 + 1 * 3 + 2 * 3 + 3 * 1) / 8, 1.5);
 eq('4.4 T→B 4 east, 3 south', C(7, 4), 35);
 
+// ── 4.4b ──
+const R4 = window.DM4R, fr = window.DM.fr;
+eq('4.4b 4 flips, 2 or fewer heads = 11/16', fr(C(4, 0) + C(4, 1) + C(4, 2), 16), '11/16');
+{ const T = []; for (let i = 1; i <= 50; i++) if (String(i).includes('2')) T.push(i); eq('4.4b 1–50: |T| = 14, 9 even', [T.length, T.filter((x) => x % 2 === 0).length], [14, 9]); }
+eq('4.4b urn 6 red 4 green: P(red, green) = (6/10)(4/9)', fr(6 * 4, 10 * 9), '4/15');
+eq('4.4b urn-coin: P(R) = 9/28, P(H | R) = 5/9', [fr(5 * 7 + 2 * 14, 2 * 14 * 7), fr(5 * 7, 5 * 7 + 2 * 14)], ['9/28', '5/9']);
+eq('4.4b spam 80/10/2 ≈ 0.952', Math.round((0.8 * 0.1) / (0.8 * 0.1 + 0.2 * 0.02) * 1000) / 1000, 0.952);
+eq('4.4b disease 0.005/98/3 ≈ 0.141', Math.round((0.005 * 0.98) / (0.005 * 0.98 + 0.995 * 0.03) * 1000) / 1000, 0.141);
+eq('4.4b bulbs P(M ∩ W) = 0.95·0.97', Math.round(0.95 * 0.97 * 10000) / 10000, 0.9215);
+eq('4.4b dice: first die 6 and total 7 are independent', R4.cnt((x, y) => x === 6 && x + y === 7) * 36, R4.cnt((x) => x === 6) * R4.cnt((x, y) => x + y === 7));
+// ── 4r ──
+eq('4r coins 1, 5, 10, 50: table rows at 60', [R4.ways(60, [1, 5]), R4.ways(60, [1, 5, 10]), R4.ways(60, [1, 5, 10, 50])], [13, 49, 53]);
+eq('4r coins 1, 5, 10 at 0…30 = 1, 2, 4, 6, 9, 12, 16', [0, 5, 10, 15, 20, 25, 30].map((m) => R4.ways(m, [1, 5, 10])), [1, 2, 4, 6, 9, 12, 16]);
+eq('4r H(k, n) = C(n + k − 1, k): 8 bones, 5 dogs', C(5 + 8 - 1, 8), 495);
+eq('4r ΣC(6, i) = 2⁶', [0, 1, 2, 3, 4, 5, 6].reduce((s, i) => s + C(6, i), 0), 64);
+
 // ── generators ──
 const pack = window.EXAM_PACKS.find((p) => p.id === 'dm');
-const mine = new Set(['c1', 'c2', 'c3', 'c4']);
+const mine = new Set(['c1', 'c2', 'c3', 'c4', 'c5', 'c6']);
 const topics = pack.topics.filter((t) => mine.has(t.unit));
 const bad = /undefined|NaN|\[object|Infinity|null/;
 for (const t of topics) {
@@ -70,7 +86,7 @@ for (const t of topics) {
       if (wrong.length < 3) { fails++; console.log(`FAIL ${t.id} d=${d}: only ${wrong.length} distinct wrong answers\n   q=${q.q}\n   a=${q.a}\n   w=${JSON.stringify(q.w)}`); break; }
       const all = [q.q, q.fig || '', q.a, ...wrong.slice(0, 3), q.why].join(' ');
       if (bad.test(all)) { fails++; console.log(`FAIL ${t.id} d=${d}: bad text ${all.match(bad)[0]}\n${all.slice(0, 400)}`); break; }
-      if (/^-|−\d+$/.test(String(q.a)) && !/gain/.test(q.q)) { fails++; console.log(`FAIL ${t.id} d=${d}: negative answer ${q.a}\n   q=${q.q}`); break; }
+      if (/^-|^−/.test(String(q.a)) && !/gain/.test(q.q)) { fails++; console.log(`FAIL ${t.id} d=${d}: negative answer ${q.a}\n   q=${q.q}`); break; }
       passes++;
     }
   }
