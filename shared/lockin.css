@@ -61,3 +61,61 @@ html.lockin-open body { overflow: hidden; }
   .lockin-btn, .lockin-tag i { animation: none; }
   .lockin.out { transform: none; filter: none; }
 }
+
+/* ══ 3D (shared/lockin.js adds .li-3d, the doors and the disc's edge) ══
+   The screen's background (the running-track photo, washed, under the glow and scanlines) sits on a layer behind
+   everything, in two halves that line up as one picture. The button is a thick disc tilted by --rx/--ry. */
+.lockin.li-3d { background: none; perspective: 1100px; perspective-origin: 50% 45%; }
+.lockin.li-3d::before { display: none; } /* the scanlines move onto the doors */
+.lockin > .li-doors { position: absolute; inset: 0; z-index: 0; perspective: 1400px; pointer-events: none; }
+.li-door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; backface-visibility: hidden;
+}
+.li-door.l { left: 0; transform-origin: 0 50%; }
+.li-door.r { right: 0; transform-origin: 100% 50%; }
+.li-door-in { position: absolute; top: 0; bottom: 0; width: 200%;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / .14) 3px 4px),
+    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 10%, transparent) 0%, transparent 62%),
+    linear-gradient(rgb(var(--bg-rgb) / .8), rgb(var(--bg-rgb) / .93)),
+    url("img/hub-bg.jpg") center / cover no-repeat,
+    var(--bg); }
+html[data-pace-mode="light"] .li-door-in { background:
+    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 8%, transparent) 0%, transparent 62%),
+    linear-gradient(rgb(var(--bg-rgb) / .84), rgb(var(--bg-rgb) / .94)),
+    url("img/hub-bg.jpg") center / cover no-repeat,
+    var(--bg); }
+.li-door.l .li-door-in { left: 0; }
+.li-door.r .li-door-in { right: 0; }
+
+/* The disc: face (the button itself) over 12 stacked rings that make its edge */
+.lockin.li-3d .lockin-btn {
+  --rx: 0deg; --ry: 0deg; --tz: 0px; --s: 1;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz)) scale(var(--s));
+  transition: transform .25s cubic-bezier(.3,.7,.3,1), background .3s ease, border-color .3s ease;
+}
+.lockin.li-3d .lockin-btn:hover { --s: 1.04; transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz)) scale(var(--s)); }
+.lockin.li-3d .lockin-btn:active { --tz: -26px; }
+.li-slice { position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
+  transform: translateZ(calc(var(--i) * -2.2px));
+  background: color-mix(in srgb, var(--signal) calc(40% - var(--i) * 2.5%), #050506);
+  border: 1px solid color-mix(in srgb, var(--signal) 30%, transparent); }
+html[data-pace-mode="light"] .li-slice { background: color-mix(in srgb, var(--signal) calc(45% - var(--i) * 2.5%), #b9b9c0); }
+.lockin.li-3d .li-icon, .lockin.li-3d .li-ring { transform: translateZ(3px); }
+
+/* Pressed (.on): the disc settles flat and dips slightly while the ring charges and it lights */
+.lockin.li-3d.on .lockin-btn { --rx: 0deg; --ry: 0deg; --tz: -12px; transition: transform .35s cubic-bezier(.3,.7,.3,1), background .3s ease .55s, border-color .3s ease .55s; }
+/* Leaving (.out): one plain fade, no zoom or blur */
+.lockin.li-3d.out { opacity: 0; transform: none; filter: none; transition: opacity .55s ease; }
+
+/* A round disc (the page-wide square-corner rule would make it a block) with a round charging ring, starting at the top */
+.lockin .lockin-btn, .lockin .li-slice { border-radius: 50% !important; }
+.li-ring circle { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
+  filter: drop-shadow(0 0 6px var(--signal)); transform: rotate(-90deg); transform-origin: 50% 50%; }
+.lockin.on .li-ring circle { animation: li-charge .6s cubic-bezier(.5,0,.3,1) forwards; }
+.li-slice { transform: translateZ(calc(var(--i) * -2.8px)); }
+/* No flat halo rings around the disc in 3D: they sat in front of its edge. Just the glow, breathing. */
+.lockin.li-3d .lockin-btn { box-shadow: 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); animation: li-breathe3d 2.8s ease-in-out infinite; }
+.lockin.li-3d.on .lockin-btn { animation: none; box-shadow: 0 0 90px var(--signal); }
+@keyframes li-breathe3d { 50% { box-shadow: 0 0 70px color-mix(in srgb, var(--signal) 40%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); } }
+html[data-pace-mode="light"] .lockin.li-3d .lockin-btn { box-shadow: 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 -3px 10px rgb(0 0 0 / .08); }

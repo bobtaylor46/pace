@@ -759,3 +759,21 @@ html.motion-calm .sr-dash { animation: none; }
 .cat-view :is(.lab-card, .pm-wrap, .hm-stats) { border-radius: var(--r-md) !important; overflow: hidden; }
 .cat-view :is(.btn, .cv-close, .view-tog, .view-tog button) { border-radius: 999px !important; }
 .cat-view .view-tog { overflow: hidden; }
+
+/* ══ Homepage backdrop: the running-track lanes (img/hub-bg.jpg, baked black and white), fixed behind the page and
+   washed by the theme so it stays a quiet texture. The LOCK IN doors (lockin.css) show the same photo. ══ */
+html {
+  background:
+    radial-gradient(1100px 520px at 12% -12%, color-mix(in srgb, var(--signal) 7%, transparent), transparent 62%),
+    linear-gradient(rgb(var(--bg-rgb) / .84), rgb(var(--bg-rgb) / .95) 75%),
+    url("img/hub-bg.jpg") center / cover no-repeat,
+    var(--bg);
+  background-attachment: fixed;
+}
+html[data-pace-mode="light"] {
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .86), rgb(var(--bg-rgb) / .96) 75%),
+    url("img/hub-bg.jpg") center / cover no-repeat,
+    var(--bg);
+  background-attachment: fixed;
+}

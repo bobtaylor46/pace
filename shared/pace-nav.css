@@ -114,19 +114,21 @@ html[data-pace-mode="light"][data-pace-lab] {
    what is behind the box. --glass is the tint over it; --glass-in is the faint fill for rows and cells inside a box. ══ */
 html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .58); --glass-hover: rgb(var(--bg-rgb) / .7); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); }
 html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .66); --glass-hover: rgb(var(--bg-rgb) / .8); }
-/* KNOWLEDGE labs (STCK, EXAMLAB) and PIANOLAB: no photo. A minimal page instead, so nothing competes with the reading:
-   the theme's plain background, a faint dot grid and a soft glow of the lab's color at the top. Boxes are
-   flat, slightly raised panels. (!important beats the photo variables pace-theme.js sets inline.) */
+/* KNOWLEDGE labs (STCK, EXAMLAB) and PIANOLAB: simple photos (an open book, a pencil, piano keys), washed further
+   than the other labs' so the reading and the keys stay in front. */
 html:is([data-pace-lab="stck"], [data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
-  --lab-bg: none !important; --lab-motion: none !important;
-  --glass: rgb(var(--hi-rgb, 255 255 255) / .035); --glass-hover: rgb(var(--hi-rgb, 255 255 255) / .06);
   background:
-    radial-gradient(ellipse 70% 45% at 50% -8%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 75%) fixed,
-    radial-gradient(rgb(var(--hi-rgb, 255 255 255) / .07) 1px, transparent 1.2px) 0 0 / 26px 26px fixed,
+    linear-gradient(rgb(var(--bg-rgb) / .62), rgb(var(--bg-rgb) / .86)),
+    var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
+  --glass: rgb(var(--bg-rgb) / .66);
 }
 html[data-pace-mode="light"]:is([data-pace-lab="stck"], [data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
-  --glass: rgb(255 255 255 / .7); --glass-hover: rgb(255 255 255 / .85);
+  background:
+    linear-gradient(rgb(var(--bg-rgb) / .72), rgb(var(--bg-rgb) / .88)),
+    var(--lab-bg) center / cover no-repeat fixed,
+    rgb(var(--bg-rgb)) !important;
+  --glass: rgb(var(--bg-rgb) / .74);
 }
 
 /* Boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,

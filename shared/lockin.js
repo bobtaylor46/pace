@@ -1,5 +1,7 @@
 /* PACE // LOCK IN: the power-button screen in front of the hub.
  * Runs in <head> (so the hub never flashes first) and wires the #lockin markup in index.html once the page is parsed.
+ * In 3D (shared/lockin.css): the button is a thick disc that tilts toward the cursor. Pressed, it settles flat,
+ * the ring charges and it lights, then the screen simply fades away onto the hub.
  * Shown once per browser session: coming back to the hub from a lab skips it (sessionStorage 'pace-locked-in'). */
 (function () {
   var KEY = 'pace-locked-in';
@@ -43,13 +45,43 @@
       var hub = document.getElementById('hub'); // replay the hub's entrance now that it can be seen
       if (hub) { hub.classList.remove('hub-enter'); void hub.offsetWidth; hub.classList.add('hub-enter'); setTimeout(function () { hub.classList.remove('hub-enter'); }, 2000); }
       setTimeout(function () { el.remove(); }, 600);
-    }, fast ? 200 : 1000);
+    }, fast ? 200 : 850);
+  }
+
+  // The 3D parts: the screen's background layer, and the disc's edge (stacked rings behind its face).
+  function build3d(el, btn) {
+    var doors = document.createElement('div');
+    doors.className = 'li-doors'; doors.setAttribute('aria-hidden', 'true');
+    doors.innerHTML = '<div class="li-door l"><div class="li-door-in"></div></div><div class="li-door r"><div class="li-door-in"></div></div>';
+    el.prepend(doors);
+    el.classList.add('li-3d');
+    for (var k = 1; k <= 12; k++) {
+      var sl = document.createElement('i'); sl.className = 'li-slice'; sl.style.setProperty('--i', k); btn.prepend(sl);
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // tilt toward the cursor, eased; a slow sway with no cursor
+    var tx = 0, ty = 0, x = 0, y = 0, seen = false, t0 = performance.now();
+    el.addEventListener('pointermove', function (e) {
+      seen = true;
+      var r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      tx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth / 2)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight / 2)));
+    });
+    (function loop(now) {
+      if (!el.isConnected || el.classList.contains('on')) return;
+      if (!seen) { var s = (now - t0) / 1000; tx = Math.sin(s * 0.7) * 0.45; ty = Math.sin(s * 0.9 + 1) * 0.3; }
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      btn.style.setProperty('--ry', (x * 34).toFixed(2) + 'deg');
+      btn.style.setProperty('--rx', (-y * 30).toFixed(2) + 'deg');
+      requestAnimationFrame(loop);
+    })(t0);
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var el = document.getElementById('lockin');
     if (!el) return;
     var btn = el.querySelector('.lockin-btn');
+    build3d(el, btn);
     btn.addEventListener('click', function () { activate(el); });
     document.addEventListener('keydown', function onKey(e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;

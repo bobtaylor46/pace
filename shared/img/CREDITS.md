@@ -17,6 +17,7 @@ hero-runner.jpg was supplied by you (no longer used on the homepage).
 
 | File | Photo |
 |---|---|
+| hub-bg.jpg | https://unsplash.com/photos/blue-and-yellow-line-illustration-ZV0V9C-D1_8 (Peter Burdon), a running track's lane lines, made black and white; behind the homepage and the LOCK IN screen |
 | hero-pace.jpg | https://unsplash.com/photos/woman-running-on-rocky-trail-I1EWTM5mFEM (Venti Views), the runner at sunrise behind the homepage point cloud |
 
 ## Lab backgrounds
@@ -32,10 +33,11 @@ One photo per lab, shown darkened behind it (also Unsplash, same license).
 | lab-careerpace.jpg | https://unsplash.com/photos/apple-macbook-beside-computer-mouse-on-table-9l_326FISzk |
 | lab-cpepace.jpg | https://unsplash.com/photos/smartphone-and-computer-monitors-with-code-6sAl6aQ4OWI |
 | lab-typelab.jpg | https://unsplash.com/photos/closeup-photo-of-computer-keyboard-WkfDrhxDMC8 |
-| lab-stck.jpg | https://unsplash.com/photos/books-on-brown-wooden-shelf-2JIvboGLeho |
-| lab-examlab.jpg | the same photo as lab-stck.jpg (https://unsplash.com/photos/books-on-brown-wooden-shelf-2JIvboGLeho) |
+| lab-stck.jpg | https://unsplash.com/photos/white-book-page-on-white-table-SVgX47QIUlc (Nicolas Hippert) |
+| lab-examlab.jpg | https://unsplash.com/photos/black-pencil-on-white-surface-g59r724bayQ (Kelly Sikkema) |
 | lab-speakpace.jpg | https://unsplash.com/photos/black-and-gray-microphone-on-black-stand-QrqeusbpFMM |
 | lab-goalpace.jpg | https://unsplash.com/photos/stack-of-stones-on-a-foggy-mountain-landscape-C0DXi2SUXk0 |
+| lab-pianolab.jpg | https://unsplash.com/photos/black-and-white-piano-keys-QhvkqfTHP-A (Rob Martinez) |
 | lab-bodypace.jpg | https://unsplash.com/photos/a-row-of-dumbs-in-a-gym-m4Jqyv5VwqY |
 
 The `lab-<id>-motion.jpg` files are the same photos with a sideways motion blur, made for the see-through lab boxes.
