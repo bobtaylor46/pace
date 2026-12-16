@@ -35,7 +35,7 @@ Labs are grouped by category on the hub:
 | CAREER: career plan | CODEPACE: programming | `labs/codepace` | `codepace.v1` |
 | CAREER | CAREERPACE: portfolio & applications | `labs/careerpace` | `careerpace.v1` |
 | CAREER | CPEPACE: CPE past problems, most repeated first | `labs/cpepace` | `cpepace.v1` |
-| KNOWLEDGE: retention | STCK: subject stacks | `labs/stck` | `subject-stacks-v1` |
+| KNOWLEDGE: exam prep | EXAMLAB: adaptive exam drill, one minilab per subject | `labs/examlab` | `examlab.v1` |
 | LANGUAGE: languages | SPEAKPACE: Mandarin speaking (TOCFL A2 → B1+) | `labs/speakpace` | `speakpace.v1` |
 | PERSONAL: personal goals | GOALPACE: goals, milestones & weekly actions | `labs/goalpace` | `goalpace.v1` |
 | PERSONAL | TYPELAB: adaptive typing, home row to code | `labs/typelab` | `pace_typelab_v1` |
@@ -72,5 +72,5 @@ CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.
    ```
    `pace-theme.js` gives the lab its category's color (`accent` in `PACE_CATEGORIES`) and the page wipe;
    `pace-skin.css` adds the depth, accent and motion; `pace-nav.css` styles the wipe and the ◂ PACE button.
-   A lab with its own theme (like STCK) can skip `pace-skin.css`. Add `focus-mode` to `.app-shell` during
+   A lab with its own theme can skip `pace-skin.css`. Add `focus-mode` to `.app-shell` during
    timed drills and the background grid and grain switch off.

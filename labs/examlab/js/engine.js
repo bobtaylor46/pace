@@ -12,8 +12,8 @@
  * Storage (localStorage 'examlab.v1'): { packs: { <id>: { topics: { <topicId>: { r, n, c, last, seen } },
  *   log: [{ t, topic, d, ok, m }], ready, name, match, examDate } }, ui: { pack, focus: { <packId>: [unitIds] } } }
  *
- * Minilabs. Each pack is one subject's minilab. The SUBJECTS screen lists them next to STCK's subject list
- * (the courses with an exam): a subject without a minilab yet shows as a slot to fill.
+ * Minilabs. Each pack is one exam subject's minilab; the SUBJECTS screen lists them all, and saves an entry for
+ * each (even undrilled, at readiness 0) so the hub counts every subject.
  * shared/labs.js (PACE_EXAM.coverage) turns this into the hub's KNOWLEDGE score. */
 (function () {
   'use strict';
@@ -116,41 +116,31 @@
   function renderSubjects() {
     // Re-rate every started minilab from its topics (a pack may have gained topics since), so the hub stays in step.
     let changed = false;
-    PACKS.forEach((p) => { const d = data.packs[p.id]; if (!d) return; const r = readinessOf(p); if (d.ready !== r || !d.match) { d.ready = r; d.name = p.name; d.match = p.match || [p.name]; changed = true; } });
+    PACKS.forEach((p) => { if (!data.packs[p.id]) { data.packs[p.id] = { topics: {}, log: [] }; changed = true; } const d = data.packs[p.id], r = readinessOf(p); if (d.ready !== r || !d.match) { d.ready = r; d.name = p.name; d.match = p.match || [p.name]; changed = true; } });
     if (changed) { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { /* shown on the next save */ } }
-    const E = window.PACE_EXAM, stck = E ? E.stckSubjects() : [];
-    const owns = (p, name) => E && E.claims((p.match || []).concat(p.name), name);
-    const cov = E ? E.coverage(data) : { total: 0, drilled: 0, score: null };
-    const missing = stck.filter((n) => !PACKS.some((p) => owns(p, n)));
+    const E = window.PACE_EXAM, cov = E ? E.coverage(data) : { total: 0, drilled: 0, score: null };
     const cards = PACKS.map((p) => {
-      const r = readinessOf(p), q = pdOf(p).log.length, left = daysTo(pdOf(p).examDate), st = stck.find((n) => owns(p, n));
+      const r = readinessOf(p), q = pdOf(p).log.length, left = daysTo(pdOf(p).examDate);
       return `<div class="panel el-subj">
-        <div class="el-subj-top"><span class="hud-label">${esc(p.course || 'EXAM')}</span><span class="el-subj-tag${st ? '' : ' warn'}">${st ? `STCK · ${esc(st)}` : 'NOT IN STCK'}</span></div>
+        <div class="el-subj-top"><span class="hud-label">${esc(p.course || 'EXAM')}</span></div>
         <h3>${esc(p.name)}</h3>
         <div class="el-big"><strong class="tabular">${r}</strong><span>/ 100 READY</span></div>
         ${bar(r)}
         <div class="el-sub">${q} QUESTIONS · ${p.topics.length} TOPICS${left != null ? ` · ${left < 0 ? 'EXAM PAST' : left === 0 ? 'EXAM TODAY' : `${left} DAY${left === 1 ? '' : 'S'} TO EXAM`}` : ''}</div>
         <div class="el-actions"><button class="btn btn-primary" data-drillpack="${p.id}">DRILL</button><button class="btn btn-ghost" data-learnpack="${p.id}">LEARN</button><button class="btn btn-ghost" data-open="${p.id}">OPEN</button></div>
       </div>`;
-    }).concat(missing.map((n) => `<div class="panel el-subj empty">
-        <div class="el-subj-top"><span class="hud-label">FROM STCK</span><span class="el-subj-tag warn">NO MINILAB YET</span></div>
-        <h3>${esc(n)}</h3>
-        <div class="el-big"><strong class="tabular">0</strong><span>/ 100 READY</span></div>
-        ${bar(0)}
-        <p class="el-sub">Send Claude this course's slides and a practice paper to build its minilab. Until then it counts as 0.</p>
-      </div>`));
+    });
     main().innerHTML = `<section class="view el">
       <div class="el-head">
         <div class="eyebrow">EXAMLAB // SUBJECTS</div>
         <h1>EXAMLAB<span class="el-dot">.</span></h1>
-        <p class="hero-desc">One minilab per exam subject. Your subject list comes from STCK, so a course you add there shows up here as a slot to fill. Every subject counts toward KNOWLEDGE on the hub, and an undrilled one counts as 0.</p>
+        <p class="hero-desc">One minilab per exam subject. Every subject counts toward KNOWLEDGE on the hub, and an undrilled one counts as 0. To add a subject, send Claude its slides and a practice paper.</p>
       </div>
       <div class="el-stats el-stats3">
         <div class="panel el-stat"><strong class="tabular">${cov.total ? `${cov.drilled}/${cov.total}` : '—'}</strong><span>SUBJECTS DRILLED</span></div>
         <div class="panel el-stat"><strong class="tabular">${cov.score == null ? '—' : cov.score}</strong><span>EXAM READINESS · ALL SUBJECTS</span></div>
         <div class="panel el-stat"><strong class="tabular">${PACKS.length}</strong><span>MINILAB${PACKS.length === 1 ? '' : 'S'} BUILT</span></div>
       </div>
-      ${stck.length ? '' : '<div class="panel el-sh"><div class="panel-sub">STCK has no subjects yet. Add your exam courses there and they appear here.</div></div>'}
       <div class="el-subjects">${cards.join('')}</div>
     </section>`;
   }

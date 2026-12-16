@@ -120,7 +120,6 @@
   let beatTimer = null;
   function heartbeat() {
     clearTimeout(beatTimer);
-    if (!reduced() && window.paceHeroBeat) window.paceHeroBeat();
     beatTimer = setTimeout(heartbeat, 60000 / currentBpm());
   }
 
@@ -495,9 +494,7 @@
       ${heatmap(m)}`;
 
     renderCat(m);
-    if (window.paceHeroMount) window.paceHeroMount($('.hero-photo')); // the runner photo as a 3D point cloud (shared/hero-particles.js)
     if (use3d() && window.paceSkyline) window.paceSkyline($('.hm-3d'), view3d.heat);
-    if (window.paceDepth) window.paceDepth($('.cat-tile.open')); // the open category photo in depth (shared/hub-depth.js)
   }
 
   // Count numbers up from 0 (first paint only).
@@ -575,80 +572,10 @@
     if (!t || t.classList.contains('open')) return;
     document.querySelectorAll('.cat-tile.open').forEach((x) => { x.classList.remove('open'); x.setAttribute('aria-expanded', 'false'); });
     t.classList.add('open'); t.setAttribute('aria-expanded', 'true'); openTile = t.dataset.cat;
-    if (window.paceDepth) window.paceDepth(t);
   }
-  // Before/after hero: a divider across the hero photo, the point cloud on its left and the real photo (in color) on its
-  // right. Drag it, or focus it and use the arrow keys. The real photo follows the point cloud's shape (runner or category).
-  let heroSplit = 62, heroRealId = null, splitDrag = false;
-  function setSplit(v) {
-    heroSplit = Math.max(0, Math.min(100, Math.round(v * 10) / 10));
-    const hp = $('.hero-photo'); if (!hp) return;
-    hp.style.setProperty('--split', `${heroSplit}%`);
-    const h = $('.hero-split'); if (h) h.setAttribute('aria-valuenow', Math.round(heroSplit));
-  }
-  function heroReal(id) {
-    heroRealId = id;
-    const r = $('.hero-real'); if (!r) return;
-    r.style.backgroundImage = id ? `url('${catImg(id)}')` : '';
-    r.classList.toggle('is-cat', !!id);
-  }
-  document.addEventListener('pointerdown', (e) => {
-    if (!e.target.closest('.hero-split')) return;
-    splitDrag = true; e.preventDefault();
-    document.documentElement.classList.add('split-dragging');
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!splitDrag) return;
-    const r = $('.hero-photo').getBoundingClientRect();
-    setSplit(((e.clientX - r.left) / r.width) * 100);
-  });
-  window.addEventListener('pointerup', () => { splitDrag = false; document.documentElement.classList.remove('split-dragging'); });
-  document.addEventListener('keydown', (e) => {
-    if (!e.target.closest || !e.target.closest('.hero-split')) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSplit(heroSplit + (e.key === 'ArrowLeft' ? -5 : 5)); }
-  });
 
-  // Hovering a category turns the hero's point cloud into that category's photo (shared/hero-particles.js);
-  // 3 s after the pointer leaves the categories it turns back into the runner.
-  let morphBack = 0;
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest && e.target.closest('.cat-tile');
-    if (t && window.paceHeroMorph) { clearTimeout(morphBack); window.paceHeroMorph(t.dataset.cat, getComputedStyle(t).getPropertyValue('--accent').trim()); heroReal(t.dataset.cat); }
-  });
-  document.addEventListener('pointerout', (e) => {
-    if (!e.target.closest || !e.target.closest('.cat-grid') || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.cat-grid'))) return;
-    clearTimeout(morphBack); morphBack = setTimeout(() => { if (window.paceHeroMorph) window.paceHeroMorph(null); heroReal(null); }, 3000);
-  });
   document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' || e.pointerType === 'pen') setOpen(e.target.closest && e.target.closest('.cat-tile')); });
   document.addEventListener('focusin', (e) => setOpen(e.target.closest && e.target.closest('.cat-tile')));
-  // 3D parallax on the open tile (layers and tilt in hub.css): eases --mx/--my toward the cursor, and back to 0
-  // when the cursor leaves. Mouse and pen only; off with reduced motion.
-  const tilt = { el: null, x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
-  function tiltStep() {
-    tilt.raf = 0;
-    const t = tilt.el;
-    if (!t || !t.isConnected) return;
-    tilt.x += (tilt.tx - tilt.x) * 0.12; tilt.y += (tilt.ty - tilt.y) * 0.12;
-    const still = Math.abs(tilt.tx - tilt.x) < 0.002 && Math.abs(tilt.ty - tilt.y) < 0.002;
-    if (still) { tilt.x = tilt.tx; tilt.y = tilt.ty; }
-    t.style.setProperty('--mx', tilt.x.toFixed(4)); t.style.setProperty('--my', tilt.y.toFixed(4));
-    if (!still) tilt.raf = requestAnimationFrame(tiltStep);
-    else if (!tilt.tx && !tilt.ty) { t.style.removeProperty('--mx'); t.style.removeProperty('--my'); }
-  }
-  function tiltTo(t, x, y) {
-    if (tilt.el && tilt.el !== t) { tilt.el.style.removeProperty('--mx'); tilt.el.style.removeProperty('--my'); tilt.el.classList.remove('tilting'); tilt.x = tilt.y = 0; }
-    tilt.el = t; tilt.tx = x; tilt.ty = y;
-    t.classList.toggle('tilting', !!(x || y));
-    if (!tilt.raf) tilt.raf = requestAnimationFrame(tiltStep);
-  }
-  document.addEventListener('pointermove', (e) => {
-    if ((e.pointerType !== 'mouse' && e.pointerType !== 'pen') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = e.target.closest && e.target.closest('.cat-tile.open');
-    if (!t) { if (tilt.el && (tilt.tx || tilt.ty)) tiltTo(tilt.el, 0, 0); return; }
-    const r = t.getBoundingClientRect();
-    tiltTo(t, Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)));
-  }, { passive: true });
-  document.addEventListener('pointerleave', () => { if (tilt.el) tiltTo(tilt.el, 0, 0); });
   function closeCat() { history.pushState('', document.title, location.pathname + location.search); renderCat(model()); }
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;

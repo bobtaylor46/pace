@@ -1068,7 +1068,7 @@
 
   window.EXAM_PACKS.push({
     id: 'ds', name: 'DATA STRUCTURES', short: 'DATA STRUCT.', course: 'FINAL EXAM',
-    match: ['DATA STRUCTURES', 'DATA STRUCTURE', 'DS', 'CSIEB0100'], // STCK subject names this minilab answers for
+    match: ['DATA STRUCTURES', 'DATA STRUCTURE', 'DS', 'CSIEB0100'], // subject names this minilab answers for
     blurb: 'Weeks 3–14: Big-O and arrays through stacks, lists, trees, heaps, graphs, sorting, topological order and hashing.',
     units, topics
   });

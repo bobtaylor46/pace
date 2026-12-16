@@ -1,5 +1,5 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: five whole-site palettes (DARK, LIGHT, NEON, TERMINAL, MIDNIGHT). The choice is stored in
+ * - THEMES: six whole-site palettes (DARK, LIGHT, NEON, TERMINAL, MIDNIGHT, ORBIT). The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
  * - In a lab, the lab's own color (labs.js) replaces the theme's signal color and faintly tints its surfaces.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
@@ -38,11 +38,22 @@
       bg: '#0a0f1e', elevated: '#0f162a', card: '#131b32', cardHover: '#1a2440', inset: '#0c1224',
       border: '#25314f', borderStrong: '#4a5a84', text: '#edf1ff', muted: '#a6b1d0', dim: '#8791ae',
       signal: '#ffb347', ink: '#0a0f1e', danger: '#ff5a4f', h1: ['#ffffff', '#b9c6ee']
+    },
+    // ORBIT also loads shared/pace-orbit.css (below): space backdrop, planet glow, light type, rounded glass.
+    orbit: {
+      name: 'ORBIT', mode: 'dark',
+      bg: '#000000', elevated: '#05070b', card: '#0a0e15', cardHover: '#111723', inset: '#030408',
+      border: '#1b2333', borderStrong: '#3b4b66', text: '#eef3f9', muted: '#a2adbf', dim: '#7c889b',
+      signal: '#6fd8ff', ink: '#00131c', danger: '#ff5f57', h1: ['#ffffff', '#8f9bb0']
     }
   };
-  var id = 'dark';
-  try { id = localStorage.getItem('pace.theme') || 'dark'; } catch (e) { /* storage blocked */ }
-  if (!THEMES[id]) id = 'dark';
+  var id = 'orbit'; // the default theme
+  try {
+    // ORBIT became the default on 16 Dec 2026: switch everyone to it once; a theme picked after that sticks.
+    if (localStorage.getItem('pace.theme.orbit') !== '1') { localStorage.setItem('pace.theme', 'orbit'); localStorage.setItem('pace.theme.orbit', '1'); }
+    id = localStorage.getItem('pace.theme') || 'orbit';
+  } catch (e) { /* storage blocked */ }
+  if (!THEMES[id]) id = 'orbit';
   var T = THEMES[id];
 
   var rgb = function (h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
@@ -93,6 +104,11 @@
   set('--h1-bot', T.h1[1]);
   set('color-scheme', T.mode);
   root.setAttribute('data-pace-theme', id);
+  // ORBIT's own stylesheet, written in while <head> is still being read so the first paint already has it
+  if (id === 'orbit') {
+    var src = (document.currentScript && document.currentScript.src) || location.href;
+    document.write('<link rel="stylesheet" href="' + new URL('pace-orbit.css?v=1', src).href + '">');
+  }
   root.setAttribute('data-pace-mode', T.mode);
   // the PACE sidebar's docked/collapsed state, set before paint so it doesn't jump (hub and labs)
   try { if (localStorage.getItem('pace.side') === 'collapsed') root.classList.add('side-collapsed'); } catch (e) { /* storage blocked */ }
@@ -105,6 +121,9 @@
   else applyPalette(T.signal, T.signal);
   if (lab) {
     root.setAttribute('data-pace-lab', lab.id);
+    if (id === 'orbit') lab = null; // ORBIT draws its own sky and glass instead of the lab photos (pace-orbit.css)
+  }
+  if (lab) {
     // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
     // Absolute address, built from this script's own location: a relative url() in a CSS variable is
     // resolved against the stylesheet that uses it, which breaks when PACE is opened as a file.

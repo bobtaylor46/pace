@@ -1,0 +1,111 @@
+/* PACE // ORBIT theme: deep black space, a glowing planet rim on the horizon, thin light type, frosted rounded
+ * boxes and a cyan accent. Loaded by shared/pace-theme.js only when the ORBIT theme is picked, on the hub and
+ * every lab; every rule is scoped to html[data-pace-theme="orbit"] so the other themes are untouched. */
+
+html[data-pace-theme="orbit"] {
+  --font-sans: "Segoe UI Variable Display", "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --orbit-line: rgb(150 190 255 / .12);
+  --orbit-line-hi: rgb(120 215 255 / .42);
+  --orbit-glass: linear-gradient(180deg, rgb(20 27 40 / .62) 0%, rgb(6 9 15 / .74) 100%);
+  /* The sky: a planet rising from the bottom (black disc, pale lime-to-cyan rim, blue haze above it) and a
+     second, smaller planet in the top right corner. */
+  --orbit-sky:
+    radial-gradient(150% 70% at 50% 158%, #000 0 93.2%, rgb(236 255 200 / .9) 94.6%, rgb(120 215 255 / .5) 96%, rgb(60 140 255 / .16) 98.6%, transparent 103%),
+    radial-gradient(110% 45% at 50% 108%, rgb(50 120 255 / .18), transparent 72%),
+    radial-gradient(circle 360px at 104% -12%, #000 0 86%, rgb(180 230 255 / .55) 88%, rgb(80 150 255 / .14) 92%, transparent 99%),
+    radial-gradient(900px 500px at 100% 0%, rgb(60 120 255 / .10), transparent 70%),
+    #000;
+}
+
+/* ══ Backdrop: the sky replaces the track photo, the lab photos, the grid and the grain ══ */
+html[data-pace-theme="orbit"],
+html[data-pace-theme="orbit"][data-pace-lab],
+html[data-pace-theme="orbit"][data-pace-lab]:has(.focus-mode) {
+  background: var(--orbit-sky) !important;
+  background-attachment: fixed !important;
+}
+html[data-pace-theme="orbit"] body::before,
+html[data-pace-theme="orbit"] body::after { display: none !important; }
+html[data-pace-theme="orbit"] body { background: transparent !important; }
+
+/* ══ Type: thin and light, big titles fading from white to steel ══ */
+html[data-pace-theme="orbit"] :is(h1, h2, h3) { font-family: var(--font-sans); }
+html[data-pace-theme="orbit"] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title) {
+  font-weight: 300 !important; letter-spacing: -0.035em !important;
+  background: linear-gradient(180deg, #ffffff 10%, #8f9bb0 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+}
+html[data-pace-theme="orbit"] .lx-title { font-size: clamp(2.2rem, 4vw, 3.6rem); line-height: 1.05; }
+html[data-pace-theme="orbit"] .lx-big { font-size: clamp(2.6rem, 5.4vw, 4.8rem); }
+html[data-pace-theme="orbit"] .cat-head h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -0.03em !important; text-transform: none; }
+html[data-pace-theme="orbit"] .lx-kicker { letter-spacing: .2em; text-transform: uppercase; font-size: .7rem; color: #7f8ba0; }
+html[data-pace-theme="orbit"] .lx-scroll::before { content: "( "; }
+html[data-pace-theme="orbit"] .lx-scroll::after { content: " )"; }
+html[data-pace-theme="orbit"] .lx-nums dd { font-weight: 300; }
+
+/* ══ Boxes: frosted black glass, thin cool edge, a lit line along the top, rounded ══ */
+html[data-pace-theme="orbit"] :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .modal-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .hero-card, .theme-menu),
+html[data-pace-theme="orbit"]:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid, .labbar) {
+  background: var(--orbit-glass) !important;
+  border: 1px solid var(--orbit-line) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07), 0 30px 70px -34px #000 !important;
+  -webkit-backdrop-filter: blur(16px) saturate(130%); backdrop-filter: blur(16px) saturate(130%);
+  border-radius: 22px !important;
+}
+html[data-pace-theme="orbit"] :is(.module-card, .lab-card):hover { border-color: var(--orbit-line-hi) !important; transform: translateY(-2px); }
+html[data-pace-theme="orbit"] .hero-card::before {
+  background: linear-gradient(90deg, transparent, rgb(120 215 255 / .7) 30%, rgb(236 255 200 / .6) 55%, transparent 85%) !important;
+}
+html[data-pace-theme="orbit"] :is(.cat-tile, .cv-panel, .lx-stage) { border-radius: 24px !important; }
+html[data-pace-theme="orbit"] :is(.btn, .lab-btn, .lx-pill, .nav-pill, .theme-btn, .theme-opt, .view-tog, .seg, .sound-pick, .rate-auto, .cv-close) { border-radius: 999px !important; }
+html[data-pace-theme="orbit"] .topbar { background: rgb(0 0 0 / .55) !important; border-color: var(--orbit-line) !important; }
+
+/* ══ The hub's hero stage: the runner stands on a planet whose rim glows along the bottom ══ */
+html[data-pace-theme="orbit"] .lx-stage {
+  background:
+    radial-gradient(120% 60% at 50% 122%, #000 0 90%, rgb(236 255 200 / .9) 92.2%, rgb(120 215 255 / .5) 94%, rgb(60 140 255 / .14) 97.5%, transparent 102%),
+    radial-gradient(90% 70% at 50% 100%, rgb(40 110 255 / .26), transparent 70%),
+    linear-gradient(180deg, #05080e 0%, #000 100%) !important;
+  border: 1px solid var(--orbit-line);
+}
+html[data-pace-theme="orbit"] .lx-marks { color: #8f9bb0; }
+
+/* Buttons: the main one a white pill, the rest outlined */
+html[data-pace-theme="orbit"] .lx-pill { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .22); backdrop-filter: blur(8px); }
+html[data-pace-theme="orbit"] .lx-pill:hover { border-color: #fff; }
+html[data-pace-theme="orbit"] .lx-pill-solid { background: #f2f6fb; color: #05070c; border-color: #f2f6fb; }
+
+/* ══ Sidebar: see-through black, quiet labels ══ */
+html[data-pace-theme="orbit"] .hub-side { background: rgb(0 0 0 / .5) !important; border-right: 1px solid var(--orbit-line) !important; -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+html[data-pace-theme="orbit"] .hub-side .brand { border-color: var(--orbit-line) !important; }
+html[data-pace-theme="orbit"] .brand-mark { border-radius: 50% !important; border-color: rgb(120 215 255 / .6); }
+html[data-pace-theme="orbit"] .pulse-dot { border-radius: 50% !important; background: #8fe3ff; box-shadow: 0 0 10px #5fd4ff; }
+html[data-pace-theme="orbit"] :is(.brand-name) { font-weight: 500; letter-spacing: .32em; }
+html[data-pace-theme="orbit"] :is(.side-cat, .side-link, .side-lab, .brand-sub, .eyebrow, .module-tag, .cat-top, .cat-open, .lx-scroll) { font-family: var(--font-sans) !important; }
+html[data-pace-theme="orbit"] .side-cat { font-weight: 500; letter-spacing: .16em; }
+html[data-pace-theme="orbit"] .side-lab { color: #b9c3d3; font-weight: 400; }
+html[data-pace-theme="orbit"] .side-lab:hover { color: #fff; }
+
+/* ══ Category accordion: names in white light type; the category colour stays as the thin line underneath ══ */
+html[data-pace-theme="orbit"] .cat-tile { border-color: var(--orbit-line) !important; }
+html[data-pace-theme="orbit"] .cat-img { filter: grayscale(1) contrast(1.1) brightness(.75) sepia(.25) hue-rotate(170deg) saturate(1.6) !important; }
+html[data-pace-theme="orbit"] :is(.cat-vert, .cat-name) {
+  color: #f2f6fb !important; font-weight: 300 !important; letter-spacing: .02em !important; font-family: var(--font-sans);
+  text-shadow: 0 2px 24px rgb(0 0 0 / .8);
+}
+html[data-pace-theme="orbit"] .cat-name { text-transform: none; font-size: clamp(2.6rem, 4.6vw, 4rem); }
+html[data-pace-theme="orbit"] .cat-vert { text-transform: none; }
+
+/* ══ LOCK IN: the power button floats above the planet ══ */
+html[data-pace-theme="orbit"] .lockin { background: var(--orbit-sky) !important; }
+html[data-pace-theme="orbit"] .lockin::before { display: none; }
+html[data-pace-theme="orbit"] .lockin-title { font-weight: 300; letter-spacing: -0.03em; }
+html[data-pace-theme="orbit"] .lockin-tag i { border-radius: 50% !important; }
+html[data-pace-theme="orbit"] .li-door-in { background: var(--orbit-sky) !important; background-attachment: scroll !important; }
+html[data-pace-theme="orbit"] .lockin-tag, html[data-pace-theme="orbit"] .lockin-hint { font-family: var(--font-sans); }
+
+/* ══ Labs: no photo behind the boxes, just dark glass; lighter lab titles ══ */
+html[data-pace-theme="orbit"][data-pace-lab] {
+  --lab-motion: linear-gradient(rgb(12 17 27 / .74), rgb(5 8 13 / .8));
+  --glass: transparent; --glass-hover: rgb(120 215 255 / .04); --glass-in: rgb(255 255 255 / .03);
+}
+html[data-pace-theme="orbit"][data-pace-lab] h1 { font-weight: 300 !important; letter-spacing: -0.04em !important; }

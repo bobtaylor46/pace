@@ -33,7 +33,6 @@ One photo per lab, shown darkened behind it (also Unsplash, same license).
 | lab-careerpace.jpg | https://unsplash.com/photos/apple-macbook-beside-computer-mouse-on-table-9l_326FISzk |
 | lab-cpepace.jpg | https://unsplash.com/photos/smartphone-and-computer-monitors-with-code-6sAl6aQ4OWI |
 | lab-typelab.jpg | https://unsplash.com/photos/closeup-photo-of-computer-keyboard-WkfDrhxDMC8 |
-| lab-stck.jpg | https://unsplash.com/photos/white-book-page-on-white-table-SVgX47QIUlc (Nicolas Hippert) |
 | lab-examlab.jpg | https://unsplash.com/photos/black-pencil-on-white-surface-g59r724bayQ (Kelly Sikkema) |
 | lab-speakpace.jpg | https://unsplash.com/photos/black-and-gray-microphone-on-black-stand-QrqeusbpFMM |
 | lab-goalpace.jpg | https://unsplash.com/photos/stack-of-stones-on-a-foggy-mountain-landscape-C0DXi2SUXk0 |

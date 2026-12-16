@@ -1,5 +1,4 @@
-/* PACE // NAV: page wipe between PACE pages and the ◂ PACE button. Loaded by the hub and every lab,
- * STCK included (which skips pace-skin.css because it has its own light theme). */
+/* PACE // NAV: page wipe between PACE pages and the ◂ PACE button. Loaded by the hub and every lab. */
 /* Page wipe between PACE pages: the leaving page covers itself (.page-wipe), the arriving page uncovers. */
 .page-wipe {
   position: fixed; inset: 0; z-index: 2147483646; pointer-events: none;
@@ -114,16 +113,16 @@ html[data-pace-mode="light"][data-pace-lab] {
    what is behind the box. --glass is the tint over it; --glass-in is the faint fill for rows and cells inside a box. ══ */
 html[data-pace-lab] { --glass: rgb(var(--bg-rgb) / .58); --glass-hover: rgb(var(--bg-rgb) / .7); --glass-in: rgb(var(--hi-rgb, 255 255 255) / .035); }
 html[data-pace-mode="light"][data-pace-lab] { --glass: rgb(var(--bg-rgb) / .66); --glass-hover: rgb(var(--bg-rgb) / .8); }
-/* KNOWLEDGE labs (STCK, EXAMLAB) and PIANOLAB: simple photos (an open book, a pencil, piano keys), washed further
+/* EXAMLAB and PIANOLAB: simple photos (a pencil, piano keys), washed further
    than the other labs' so the reading and the keys stay in front. */
-html:is([data-pace-lab="stck"], [data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
+html:is([data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
   background:
     linear-gradient(rgb(var(--bg-rgb) / .62), rgb(var(--bg-rgb) / .86)),
     var(--lab-bg) center / cover no-repeat fixed,
     rgb(var(--bg-rgb)) !important;
   --glass: rgb(var(--bg-rgb) / .66);
 }
-html[data-pace-mode="light"]:is([data-pace-lab="stck"], [data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
+html[data-pace-mode="light"]:is([data-pace-lab="examlab"], [data-pace-lab="pianolab"]) {
   background:
     linear-gradient(rgb(var(--bg-rgb) / .72), rgb(var(--bg-rgb) / .88)),
     var(--lab-bg) center / cover no-repeat fixed,
@@ -132,7 +131,7 @@ html[data-pace-mode="light"]:is([data-pace-lab="stck"], [data-pace-lab="examlab"
 }
 
 /* Boxes: the shared lab skin (NeuroPace, LogicLab, CodePace, CareerPace, CPEPace, SpeakPace, GoalPace,
-   BodyPace), TypeLab's and MathLab's grids and bars, STCK's cards. */
+   BodyPace), TypeLab's and MathLab's grids and bars. */
 html[data-pace-lab] :is(.hero-card, .panel, .module-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list),
 html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid, .topbar, .labbar) {
   background: linear-gradient(var(--glass), var(--glass)), var(--lab-motion) center / cover no-repeat fixed !important;
@@ -161,8 +160,3 @@ html[data-pace-lab="neuropace"] :is(.stage-hud, .circuit-banner, .stage-arena) {
 :where(html[data-pace-lab="neuropace"]) :is(.kbd, .schulte-cell, .legend-card, .symbol-active-box, .symbol-queue-box, .stroop-rule-pill, .stroop-btn,
   .pulse-rule-card, .pulse-ring, .search-target-badge, .search-cell, .span-status, .span-cell.empty, .flanker-hint, .flanker-btn, .summary-metric) { background: var(--glass-in); }
 
-/* STCK: the full-width bands thin out to a light tint (their small text still needs one) so the cards float on the photo. */
-html[data-pace-lab="stck"][data-pace-mode] :is(#syllabusSection, section.band-dark, section.band-light) { background-color: rgb(var(--bg-rgb) / .4) !important; }
-html[data-pace-lab="stck"] header { background: linear-gradient(var(--glass), var(--glass)), var(--lab-motion) center / cover no-repeat fixed !important; }
-html[data-pace-lab="stck"] :is(.syllabus-chapter-row, .ink-slab) { background: var(--glass-in) !important; }
-html[data-pace-lab="stck"] .ink-slab:hover { background: rgb(var(--hi-rgb, 255 255 255) / .08) !important; }

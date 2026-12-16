@@ -153,21 +153,6 @@
 .cat-tile.open .cat-img { filter: grayscale(0) contrast(1.05) brightness(.8); transform: scale(1.04); }
 .cat-tile:not(.open):hover .cat-img { filter: grayscale(.4) contrast(1.1) brightness(.7); }
 .cat-tile.open::after { width: 100%; }
-/* 3D parallax on the open tile: the cursor tilts it, and its layers sit at different depths, so they slide
-   by different amounts. The photo sits far back (moves against the cursor), the text sits in front (moves with it),
-   and a glare follows the cursor. --mx/--my run -1..1, set by shared/hub.js. */
-.cat-tile.open {
-  transform: perspective(1200px) rotateY(calc(var(--mx, 0) * 5deg)) rotateX(calc(var(--my, 0) * -4deg));
-}
-.cat-tile.open .cat-img { transform: translate3d(calc(var(--mx, 0) * -26px), calc(var(--my, 0) * -18px), 0) scale(1.12); transition: filter .45s ease; }
-.cat-tile.open .cat-info { transform: translate3d(calc(var(--mx, 0) * 12px), calc(var(--my, 0) * 9px), 0); }
-.cat-tile.open .cat-top { transform: translate3d(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 5px), 0); }
-.cat-tile::before { /* the glare */
-  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .4s ease;
-  background: radial-gradient(520px circle at calc(50% + var(--mx, 0) * 50%) calc(50% + var(--my, 0) * 50%), rgba(255,255,255,.13), transparent 60%);
-  mix-blend-mode: soft-light;
-}
-.cat-tile.open.tilting::before { opacity: 1; }
 @media (max-width: 720px) { /* phones: the strips stack, the open one grows tall */
   .cat-grid { flex-direction: column; height: auto; }
   .cat-tile { flex: none; height: 62px; transition: height .45s cubic-bezier(.2,.75,.2,1), border-color .25s ease; }
@@ -389,11 +374,6 @@ html[data-pace-mode="light"] .hero-photo { filter: grayscale(1) contrast(1.05) b
 .pm-panel.is-3d .pm-chart svg { display: none; }
 .pm-legend i.lg-weeks { border-top: 1px solid color-mix(in srgb, var(--text) 45%, transparent); box-shadow: 0 -4px 0 -3px color-mix(in srgb, var(--text) 25%, transparent); }
 
-/* Category photo in depth (shared/hub-depth.js): the canvas takes over from the flat photo */
-.cat-depth { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s ease; }
-.cat-tile.depth-on .cat-depth { opacity: 1; }
-.cat-tile.depth-on .cat-img { visibility: hidden; }
-.cat-tile:not(.open) .cat-depth { display: none; }
 
 /* ══ Sidebar (the hub only; labs keep their top bar) ══ */
 .hub-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: start; }
@@ -443,34 +423,6 @@ html[data-pace-mode="light"] .hero-photo { filter: grayscale(1) contrast(1.05) b
   .hub-shell .main-viewport { padding-top: 64px; }
 }
 
-/* ══ Before/after hero (shared/hub.js): point cloud left of the divider, the real photo right of it ══ */
-.hero-real {
-  position: absolute; inset: 0; z-index: 1; background: url("img/hero-pace.jpg") 70% 50% / cover no-repeat;
-  filter: contrast(1.05) brightness(.85); clip-path: inset(0 0 0 var(--split, 62%));
-  transition: background-image .4s ease;
-}
-.hero-real.is-cat { background-position: center; }
-.hero-split {
-  position: absolute; top: 0; bottom: 0; left: var(--split, 62%); z-index: 2; width: 2px; margin-left: -1px; pointer-events: auto;
-  background: color-mix(in srgb, var(--text) 70%, transparent); cursor: ew-resize; touch-action: none; outline: none;
-  display: flex; align-items: center; justify-content: center;
-}
-.hero-split::before { content: ""; position: absolute; inset: 0 -14px; } /* a wider grab area */
-.hs-grip {
-  position: relative; width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; background: var(--bg); border: 1px solid var(--text);
-  box-shadow: 0 0 0 4px rgb(var(--bg-rgb, 10 10 11) / .5);
-}
-.hs-grip::before, .hs-grip::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; border: 5px solid transparent; margin-top: -4px; }
-.hs-grip::before { left: 3px; border-right-color: var(--text); }
-.hs-grip::after { right: 3px; border-left-color: var(--text); }
-.hs-tag { position: absolute; top: 16px; font-size: var(--fs-xs); letter-spacing: .1em; color: var(--text-dim); white-space: nowrap; opacity: .9; }
-.hs-tag:first-child { right: 12px; }
-.hs-tag:last-child { left: 12px; }
-.hero-split:focus-visible .hs-grip, .hero-split:hover .hs-grip, html.split-dragging .hs-grip { border-color: var(--signal); box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal) 30%, transparent); }
-html.split-dragging, html.split-dragging * { cursor: ew-resize !important; user-select: none; }
-/* without the point cloud (no WebGL, reduced motion) the left side is the black-and-white photo */
-.hero-photo:not(.pc-on) .hs-tag:first-child { font-size: 0; }
-.hero-photo:not(.pc-on) .hs-tag:first-child::after { content: "B&W"; font-size: var(--fs-xs); }
 /* the title column lies over the photo: let the divider be grabbed through it */
 .hero-copy { pointer-events: none; }
 .hero-copy a, .hero-copy button { pointer-events: auto; }

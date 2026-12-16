@@ -13,36 +13,23 @@
   const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
   const times = (list) => arr(list).map((s) => num(s && s.timestamp)).filter((t) => t);
 
-  /* Exam subjects. STCK's subject list (its syllabus) is the list of courses with an exam. Each EXAMLAB
-   * minilab (a subject pack) claims a subject by name: pack.match holds its aliases, saved into examlab.v1.
-   * coverage() rates every exam subject by its minilab's readiness, 0 when it has none or was never drilled,
-   * so the KNOWLEDGE axis grows with how many subjects you drill AND how well you know each one. */
+  /* Exam subjects. Each EXAMLAB minilab (a subject pack) is one exam subject; EXAMLAB saves every minilab it has
+   * into examlab.v1 (name, aliases in match, readiness). coverage() rates every subject by its readiness, 0 when it
+   * was never drilled, so the KNOWLEDGE axis grows with how many subjects you drill AND how well you know each one. */
   const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const claims = (aliases, name) => { const n = norm(name); return arr(aliases).some((a) => { const x = norm(a); return x && (n === x || (x.length >= 4 && n.includes(x))); }); };
-  const stckSubjects = () => {
-    // Skips the retired music subjects and lists a subject only once, matching the one-time cleanup STCK applies
-    // to its own data when it next opens (labs/stck/index.html → cleanupSubjectsOnce).
-    const RETIRED = ['PIANOPLAYING', 'MUSICAPPRECIATION'];
-    try {
-      const d = JSON.parse(localStorage.getItem('subject-stacks-v1')), out = [];
-      arr(d && d.syllabus).map((c) => c && c.name).filter(Boolean).forEach((n) => { if (!RETIRED.includes(norm(n)) && !out.some((o) => norm(o) === norm(n))) out.push(n); });
-      return out;
-    } catch (e) { return []; }
-  };
   const coverage = (d) => {
-    const packs = Object.keys((d && d.packs) || {}).map((id) => Object.assign({ id }, d.packs[id])).filter((p) => arr(p.log).length);
-    const subj = stckSubjects(), owns = (p, name) => claims(arr(p.match).concat(p.name || []), name);
-    const rows = subj.map((name) => { const p = packs.find((x) => owns(x, name)); return { name, ready: p ? num(p.ready) || 0 : 0, drilled: !!p }; });
-    packs.forEach((p) => { if (!subj.some((n) => owns(p, n))) rows.push({ name: p.name || p.id, ready: num(p.ready) || 0, drilled: true }); });
+    const packs = (d && d.packs) || {};
+    const rows = Object.keys(packs).map((id) => { const p = packs[id] || {}; return { name: p.name || id, ready: num(p.ready) || 0, drilled: arr(p.log).length > 0 }; });
     return { rows, total: rows.length, drilled: rows.filter((r) => r.drilled).length, score: rows.length ? Math.round(rows.reduce((t, r) => t + r.ready, 0) / rows.length) : null };
   };
-  window.PACE_EXAM = { norm, claims, stckSubjects, coverage };
+  window.PACE_EXAM = { norm, claims, coverage };
 
   /* Categories, in display order. Every lab names one by id. accent = the category's color on the hub. */
   window.PACE_CATEGORIES = [
     { id: 'mind', accent: '#a78bfa', name: 'MIND', sub: 'COGNITIVE TRAINING · SPEED, ATTENTION, REASONING, WORKING MEMORY' },
     { id: 'career', accent: '#38bdf8', name: 'CAREER', sub: 'CAREER PLAN · PROGRAMMING, INTERVIEW READINESS, PORTFOLIO' },
-    { id: 'knowledge', accent: '#fbbf24', name: 'KNOWLEDGE', sub: 'RETENTION · REVIEWING AND CONNECTING WHAT YOU LEARN' },
+    { id: 'knowledge', accent: '#fbbf24', name: 'KNOWLEDGE', sub: 'EXAM PREP · ADAPTIVE DRILLS FOR EVERY EXAM SUBJECT' },
     { id: 'language', accent: '#34d399', name: 'LANGUAGE', sub: 'SPOKEN AND WRITTEN LANGUAGES · VOCABULARY, LISTENING, PRACTICE' },
     { id: 'personal', accent: '#f472b6', name: 'PERSONAL', sub: 'PERSONAL GOALS · THINGS YOU WANT TO BUILD, START OR BECOME' },
     { id: 'physical', accent: '#a3e635', name: 'PHYSICAL', sub: 'BODY · STRENGTH, SKILLS, RECOVERY' }
@@ -288,34 +275,13 @@
       }
     },
     {
-      id: 'stck',
-      category: 'knowledge',
-      name: 'STCK',
-      sub: 'SUBJECT STACKS',
-      goal: 'Spaced review of what you have learned, subject by subject.',
-      key: 'subject-stacks-v1',
-      summarize(d) {
-        const items = arr(d && d.items);
-        const today = new Date().toISOString().slice(0, 10);
-        const due = items.filter((i) => i && i.nextReviewDate && i.nextReviewDate <= today).length;
-        const stamp = d && d.updatedAt ? Date.parse(d.updatedAt) : NaN;
-        const t = items.map((i) => Date.parse((i && i.lastReviewedDate) || '')).filter((x) => x);
-        return {
-          score: items.length ? Math.round(((items.length - due) / items.length) * 100) : null,
-          stats: [['ITEMS', items.length], ['DUE TODAY', due], ['SUBJECTS', arr(d && d.syllabus).length]],
-          last: Number.isFinite(stamp) ? stamp : (t.length ? Math.max(...t) : null),
-          days: t
-        };
-      }
-    },
-    {
       id: 'examlab',
       category: 'knowledge',
       accent: '#fb923c', // orange: its own shade within the category's warm family
       name: 'EXAMLAB',
       sub: 'ADAPTIVE EXAM DRILL',
-      matrix: true, // the hub's matrix measures KNOWLEDGE by this lab: readiness over every exam subject listed in STCK (STCK still runs and scores)
-      goal: 'Exam prep: one minilab per subject, each question a little above your level, across every subject in STCK.',
+      matrix: true, // the hub's matrix measures KNOWLEDGE by this lab: readiness over every exam subject
+      goal: 'Exam prep: one minilab per subject, each question a little above your level, across every exam subject.',
       key: 'examlab.v1',
       summarize(d) {
         const cov = coverage(d);
