@@ -471,7 +471,6 @@
           </div>
         </div>
         <div class="lx-stage">
-          <div class="hero-photo" data-fit="contain"></div>
           <div class="lx-marks" aria-hidden="true"><span>+</span><span>+</span><span class="lx-scroll">Scroll to explore</span><span>+</span><span>+</span></div>
         </div>
       </section>

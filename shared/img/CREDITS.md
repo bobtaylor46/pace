@@ -18,7 +18,6 @@ hero-runner.jpg was supplied by you (no longer used on the homepage).
 | File | Photo |
 |---|---|
 | hub-bg.jpg | https://unsplash.com/photos/blue-and-yellow-line-illustration-ZV0V9C-D1_8 (Peter Burdon), a running track's lane lines, made black and white; behind the homepage and the LOCK IN screen |
-| hero-pace.jpg | https://unsplash.com/photos/woman-running-on-rocky-trail-I1EWTM5mFEM (Venti Views), the runner at sunrise behind the homepage point cloud |
 
 ## Lab backgrounds
 
