@@ -83,6 +83,7 @@
     for (let i = 0; i < 6; i++) {
       try {
         const g = topic.gen(d);
+        if (g.work) return { topic, d, q: g.q, fig: g.fig || '', work: g.work, ws: window.EKWork.init(g.work), opts: [], ans: 0, why: g.why || '' };
         const wrong = [...new Set(g.w.map(String))].filter((x) => x !== String(g.a)).slice(0, 3);
         if (wrong.length < 3) continue;
         const opts = EK.shuffle([String(g.a)].concat(wrong));
@@ -216,7 +217,7 @@
         <div class="el-exhead"><span class="hud-label">WORKED EXAMPLE · TRY IT FIRST</span><button class="btn btn-sm btn-ghost" data-reex="${t.id}">ANOTHER EXAMPLE</button></div>
         <div class="el-q">${q.q}</div>
         ${q.fig ? `<div class="el-fig">${q.fig}</div>` : ''}
-        ${optsHtml(q, pick, done)}
+        ${answerHtml(q, pick, done)}
         ${done ? `${pick < 0 ? '' : `<div class="el-result ${pick === q.ans ? 'ok' : 'bad'}"><strong>${pick === q.ans ? 'RIGHT' : 'NOT QUITE'}</strong><span>PRACTICE · LEVEL UNCHANGED</span></div>`}
           <div class="el-why"><div class="hud-label">WORKED ANSWER</div><div class="el-why-body">${q.why}</div></div>`
         : '<button class="btn btn-sm btn-ghost el-reveal" data-reveal="' + t.id + '">JUST SHOW ME THE ANSWER</button>'}
@@ -316,7 +317,7 @@
         <div class="el-qhead"><strong>${esc(t.name)}</strong><span class="tabular">QUESTION LEVEL ${Math.round(q.d)} · YOUR LEVEL ${Math.round(s.r)}</span><button class="btn btn-sm btn-ghost" data-act="lesson">LESSON <span class="kbd">L</span></button></div>
         <div class="el-q">${q.q}</div>
         ${q.fig ? `<div class="el-fig">${q.fig}</div>` : ''}
-        ${optsHtml(q, drill.picked, answered)}
+        ${answerHtml(q, drill.picked, answered)}
         ${answered ? `<div class="el-result ${drill.picked === q.ans ? 'ok' : 'bad'}">
             <strong>${drill.picked === q.ans ? 'RIGHT' : 'NOT QUITE'}</strong>
             <span class="tabular">LEVEL ${drill.delta >= 0 ? '+' : ''}${drill.delta.toFixed(1)} → ${Math.round(s.r)}</span>
@@ -327,6 +328,8 @@
       ${drill.showLesson && !answered ? `<div class="panel el-card">${lessonHtml(t)}</div>` : ''}
     </section>`;
   }
+  /* the answer area: options, or a workspace (js/work.js) for questions you solve by doing the work */
+  const answerHtml = (q, picked, answered) => (q.work ? window.EKWork.html(q, answered) : optsHtml(q, picked, answered));
   const optsHtml = (q, picked, answered) => `<div class="el-opts${q.code ? ' code' : ''}">${q.opts.map((o, i) => {
     let cls = '';
     if (answered) cls = i === q.ans ? ' right' : i === picked ? ' wrong' : ' dim';
@@ -362,6 +365,7 @@
     }
     if (mock.done) return renderMockResult();
     const q = mock.qs[mock.at], picked = mock.picks[mock.at];
+    if (q.work) q.mockMode = true;
     main().innerHTML = `<section class="view el">
       <div class="el-qbar panel"><span class="hud-label">MOCK EXAM · QUESTION ${mock.at + 1} / ${mock.qs.length}</span><span class="el-qstats tabular" id="el-clock">${clock()}</span><button class="btn btn-sm btn-ghost" data-act="mockquit">QUIT</button></div>
       <div class="el-progress">${mock.qs.map((x, i) => `<button class="${i === mock.at ? 'cur' : ''}${mock.picks[i] != null ? ' done' : ''}" data-jump="${i}">${i + 1}</button>`).join('')}</div>
@@ -369,7 +373,7 @@
         <div class="el-qhead"><strong>${esc(q.topic.name)}</strong><span>${esc(unitOf(q.topic).week)}</span></div>
         <div class="el-q">${q.q}</div>
         ${q.fig ? `<div class="el-fig">${q.fig}</div>` : ''}
-        ${optsHtml(q, picked, false)}
+        ${answerHtml(q, picked, false)}
         <div class="el-actions">
           <button class="btn btn-ghost" data-act="mockprev" ${mock.at ? '' : 'disabled'}>BACK</button>
           ${mock.at < mock.qs.length - 1 ? `<button class="btn btn-primary" data-act="mocknext">NEXT <span class="kbd">↵</span></button>` : `<button class="btn btn-primary" data-act="mockfinish">FINISH AND MARK</button>`}
@@ -378,6 +382,7 @@
   }
   const clock = () => { const s = Math.floor((Date.now() - mock.start) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
   function finishMock() {
+    mock.qs.forEach((q, i) => { if (q.work) { q.wres = q.ws.touched ? window.EKWork.grade(q) : null; mock.picks[i] = q.wres ? (q.wres.ok ? 0 : 1) : null; } });
     const blank = mock.qs.filter((_, i) => mock.picks[i] == null).length;
     if (blank && !confirm(`${blank} question${blank > 1 ? 's are' : ' is'} unanswered. Mark the exam anyway?`)) return;
     mock.done = true; mock.time = clock();
@@ -398,7 +403,7 @@
       ${mock.qs.map((q, i) => { const ok = mock.picks[i] === q.ans; return `<details class="panel el-review ${ok ? 'ok' : 'bad'}"${ok ? '' : ' open'}>
         <summary><span class="el-key">${i + 1}</span><strong>${esc(q.topic.name)}</strong><em>${ok ? 'RIGHT' : mock.picks[i] == null ? 'BLANK' : 'WRONG'}</em></summary>
         <div class="el-q">${q.q}</div>${q.fig ? `<div class="el-fig">${q.fig}</div>` : ''}
-        ${optsHtml(q, mock.picks[i], true)}
+        ${answerHtml(q, mock.picks[i], true)}
         <div class="el-why"><div class="hud-label">WORKED ANSWER</div><div class="el-why-body">${q.why}</div></div>
       </details>`; }).join('')}
     </section>`;
@@ -437,6 +442,11 @@
       if (view === 'mock' && mock && !mock.done) { mock.picks[mock.at] = i; return renderMock(); }
     }
     if (ds.jump != null) { mock.at = +ds.jump; return renderMock(); }
+    if (ds.workcheck) {
+      if (view === 'drill' && drill && drill.picked == null) { drill.q.wres = window.EKWork.grade(drill.q); return answerDrill(drill.q.wres.ok ? 0 : 1); }
+      if (view === 'learn') { const c = b.closest('[data-lt]'); if (c && learnPick[c.dataset.lt] == null) { const q = learnEx[c.dataset.lt]; q.wres = window.EKWork.grade(q); learnPick[c.dataset.lt] = q.wres.ok ? 0 : 1; redrawCard(c.dataset.lt); } }
+      return;
+    }
     switch (ds.act) {
       case 'home': return go('home');
       case 'gotit': drill.lesson = false; return renderDrill();
@@ -459,7 +469,10 @@
   });
   document.addEventListener('keydown', (ev) => {
     if (ev.target.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-    const k = ev.key.toLowerCase(), idx = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
+    if (ev.target.closest('.ew')) return; // a workspace has its own keys
+    const k = ev.key.toLowerCase();
+    const cur = view === 'drill' && drill ? drill.q : view === 'mock' && mock && !mock.done ? mock.qs[mock.at] : null;
+    const idx = cur && cur.work ? -1 : '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
     if (view === 'drill' && drill) {
       if (drill.lesson && k === 'enter') { drill.lesson = false; renderDrill(); ev.preventDefault(); return; }
       if (idx >= 0 && drill.picked == null && !drill.lesson) { answerDrill(idx); ev.preventDefault(); return; }
@@ -472,6 +485,12 @@
   });
   setInterval(() => { const c = $('#el-clock'); if (c && mock && !mock.done) c.textContent = clock(); }, 1000);
   window.addEventListener('storage', (ev) => { if (ev.key === KEY || ev.key === 'subject-stacks-v1') { if (ev.key === KEY) data = load(); if (view === 'home' || view === 'subjects') render(); } });
+
+  window.EKWork.onTouch = (q) => {
+    if (view === 'mock' && mock && !mock.done && mock.qs[mock.at] === q && mock.picks[mock.at] == null) {
+      mock.picks[mock.at] = 'w'; const dot = document.querySelector(`.el-progress [data-jump="${mock.at}"]`); if (dot) dot.classList.add('done');
+    }
+  };
 
   nav();
   render();

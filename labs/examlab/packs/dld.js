@@ -139,6 +139,7 @@
 
   const FFS = ['JK', 'SR', 'D', 'T'];
   const units = [
+    { id: 'g0', name: 'TRUTH TABLES, K-MAPS AND GATES (SOLVE IT YOURSELF)', week: 'BOOL' },
     { id: 'g1', name: 'LATCHES AND FLIP-FLOPS', week: 'FF' },
     { id: 'g2', name: 'SYNCHRONOUS COUNTER DESIGN', week: 'SYNC' },
     { id: 'g3', name: 'ASYNCHRONOUS COUNTERS', week: 'ASYNC' },
@@ -415,6 +416,169 @@
       const pool = []; for (let w = 0; w < k; w++) for (const v of [0, 1]) pool.push(set(w, v));
       pool.push([...Array(1 << k).keys()].map((o) => 'Y' + sub(o)).join(', '), val ? 'Y' + sub((1 << k) - 1) : 'Y₀');
       return { q: `A ${k}-to-${1 << k} decoder selects the memory chips. Its 2${'⁰¹²³'[fixedW]} input is tied to ${val ? 'Vcc (1)' : 'ground (0)'}; the other inputs are address lines. Which outputs can ever be active?`, a, w: fill(a, [set(fixedW, 1 - val)].concat(shuffle(pool)), () => null), why: `Weight 2${'⁰¹²³'[fixedW]} is always ${val}, so only outputs whose number has that bit = ${val}: ${a}. The chips on the other outputs are never used.` };
+    }
+  });
+
+  /* ═════════════ SOLVE IT YOURSELF: workspaces (js/work.js) ═════════════
+     These questions have no options: you fill the table, group the K-map or wire the gates, and CHECK marks it. */
+  const LET = ['A', 'B', 'C', 'D'];
+  const letters = (n) => [...Array(n).keys()].map((i) => LET[n - 1 - i]); // names[i] = variable of bit i (A is the MSB)
+  const qnames = (n) => [...Array(n).keys()].map((i) => 'Q' + sub(i));
+  const sopStr = (cs, names) => (!cs.length ? '0' : cs.some((c) => c.every((v) => v === 2)) ? '1' : cs.map((c) => { let t = ''; for (let i = c.length - 1; i >= 0; i--) if (c[i] !== 2) t += names[i] + (c[i] ? '' : '′'); return t; }).join(' + '));
+  const posStr = (zeroCs, names) => zeroCs.map((c) => { const l = []; for (let i = c.length - 1; i >= 0; i--) if (c[i] !== 2) l.push(names[i] + (c[i] ? '′' : '')); return l.length > 1 ? `(${l.join(' + ')})` : l[0]; }).join('');
+  const randSpec = (n, xs) => {
+    const M = 1 << n;
+    for (let k = 0; k < 60; k++) {
+      const sp = [...Array(M).keys()].map(() => (chance(0.45) ? 1 : 0));
+      shuffle([...Array(M).keys()]).slice(0, xs).forEach((m) => { sp[m] = 'x'; });
+      const ones = sp.filter((v) => v === 1).length, zeros = sp.filter((v) => v === 0).length;
+      if (ones >= 2 && zeros >= 2) return sp;
+    }
+    return [...Array(M).keys()].map((m) => +(m % 3 === 0));
+  };
+  const gateCount = (cs) => {
+    const inv = new Set(); cs.forEach((c) => c.forEach((v, i) => { if (v === 0) inv.add(i); }));
+    return inv.size + cs.filter((c) => c.filter((v) => v !== 2).length > 1).length + (cs.length > 1 ? 1 : 0);
+  };
+  const rowsOf = (n) => [...Array(1 << n).keys()].map((m) => [...Array(n).keys()].map((k) => (m >> (n - 1 - k)) & 1));
+  const listM = (sp, v) => [...sp.keys()].filter((m) => sp[m] === v);
+
+  T({
+    id: 'dldtt', unit: 'g0', name: 'Fill in a truth table',
+    lesson: { idea: 'A truth table lists every input combination once, in binary counting order (000, 001, … 111 for A B C), and the output for each. n inputs give 2ⁿ rows.', how: ['Write the inputs in counting order: A is the most significant bit.', 'For a sum of products, F = 1 on a row as soon as ONE product term is 1; a term is 1 only when every literal in it is 1 (A′ is 1 when A = 0).', 'For a product of sums, F = 0 on a row as soon as ONE bracket is 0; a bracket is 0 only when every literal in it is 0.'], trap: 'A′B is 1 only when A = 0 AND B = 1. Do not read A′ as "A = 1".' },
+    gen(d) {
+      const n = d < 25 ? 2 : d < 70 ? 3 : pick([3, 4]), names = letters(n);
+      let sp = randSpec(n, 0);
+      for (let k = 0; k < 30 && litCount(minimize(sp, n)) < n; k++) sp = randSpec(n, 0); // never a one-letter answer like F = B
+      const pos = d >= 40 && chance(0.35), e = pos ? posStr(minimize(sp.map((v) => 1 - v), n), names) : sopStr(minimize(sp, n), names);
+      const rows = rowsOf(n);
+      return {
+        q: `Fill in the truth table of <b>F = ${e}</b>.`,
+        work: { type: 'tt', cols: LET.slice(0, n), outs: ['F'], rows, want: sp.map((v) => [v]), allowX: false },
+        why: `${pos ? `F is a product of sums: it is 0 exactly where one bracket is 0, so F = 0 on rows ${listM(sp, 0).join(', ')} and 1 elsewhere.` : `F is a sum of products: it is 1 exactly where one term is 1, so F = 1 on rows ${listM(sp, 1).join(', ')} and 0 elsewhere.`} (Row number = the inputs read as a binary number.)`
+      };
+    }
+  });
+
+  T({
+    id: 'dldkm', unit: 'g0', name: 'Reduce a function with a K-map',
+    lesson: { idea: 'A K-map places the rows of a truth table so that neighbouring cells differ in one variable (Gray order 00, 01, 11, 10). A group of 2ᵏ neighbouring 1s drops k variables, so bigger groups give shorter terms.', how: ['Fill the map: cell number = minterm number. Put 1 at each minterm, X at each don\'t-care, 0 elsewhere.', 'Circle groups of 1, 2, 4, 8 or 16 cells that form rectangles; they may wrap round the left/right and top/bottom edges (the four corners of a 4-variable map are one group).', 'Use as few groups as possible, each as large as possible. Xs may join a group if that makes it bigger; they never need covering.', 'Each group gives one product: keep only the variables that stay the same across the group.'], trap: 'Do not stop at pairs: if a pair sits next to another pair, the four together make a shorter term.' },
+    gen(d) {
+      const n = d < 40 ? 3 : pick([3, 4, 4]), names = letters(n), xs = d < 35 ? 0 : int(1, n === 4 ? 3 : 2);
+      let sp, cs;
+      for (let k = 0; k < 20; k++) { sp = randSpec(n, xs); cs = minimize(sp, n); if (!cs.some((c) => c.every((v) => v === 2)) && litCount(cs) >= 3) break; }
+      const ones = listM(sp, 1), dc = listM(sp, 'x'), ans = sopStr(cs, names);
+      return {
+        q: `Reduce <b>F(${LET.slice(0, n).join(', ')}) = Σm(${ones.join(', ')})${dc.length ? ` + d(${dc.join(', ')})` : ''}</b> to a minimal sum of products.${d >= 25 ? ' First fill the map from the minterm list, then circle the groups.' : ' The map is filled in for you: circle the groups.'}`,
+        work: { type: 'kmap', n, names, spec: sp, fill: d >= 25, out: 'F', min: { groups: cs.length, lits: litCount(cs) }, answer: ans },
+        why: `Minimal: F = ${ans} (${cs.length} group${cs.length > 1 ? 's' : ''}, ${litCount(cs)} literals).${dc.length ? ' The don\'t-cares are used only where they make a group bigger.' : ''} Another grouping of the same size is equally right.`
+      };
+    }
+  });
+
+  T({
+    id: 'dldgates', unit: 'g0', name: 'Draw the circuit for an expression',
+    lesson: { idea: 'A sum of products is built in two levels: an AND gate for each product, one OR gate that adds them. Complemented inputs (A′) come from NOT gates.', how: ['One NOT for each variable that appears complemented; its output can feed every gate that needs A′.', 'One AND per product term with two or more literals (a single literal goes straight to the OR).', 'One OR collects the terms and drives F.', 'NAND only: an AND–OR circuit becomes NAND–NAND with the same wiring, and a NOT is a NAND with both inputs on the same signal.'], trap: 'Every gate input needs its own wire. One output may drive many inputs, but an input with no wire makes the circuit undefined.' },
+    gen(d) {
+      const n = d < 30 ? 2 : 3, names = letters(n);
+      let sp, cs;
+      for (let k = 0; k < 20; k++) { sp = randSpec(n, 0); cs = minimize(sp, n); if (litCount(cs) >= 3 && cs.length >= 2) break; }
+      const nand = d >= 60 && chance(0.35);
+      const gates = nand ? ['NAND', 'NAND3'] : ['NOT', 'AND', 'OR'].concat(n === 3 ? ['AND3', 'OR3'] : []).concat(d >= 50 ? ['XOR'] : []);
+      const e = sopStr(cs, names);
+      return {
+        q: `Build a circuit for <b>F = ${e}</b>${nand ? ' using <b>only NAND gates</b>' : ''}. Any circuit that gives the right F for every input combination is accepted.`,
+        work: { type: 'circ', ins: LET.slice(0, n), out: 'F', want: sp, gates, only: nand ? ['NAND'] : null, best: gateCount(cs) },
+        why: `${cs.length} product term${cs.length > 1 ? 's' : ''}: ${cs.map((c) => sopStr([c], names)).join(', ')}. ${nand ? 'NAND–NAND: one NAND per term (inputs as in the AND), one NAND to combine them, and a NAND with tied inputs for each complemented variable.' : 'One AND per term with two or more literals, NOT gates for the complemented inputs, one OR to combine.'} F = 1 on rows ${listM(sp, 1).join(', ')}.`
+      };
+    }
+  });
+
+  T({
+    id: 'dldchartt', unit: 'g1', name: 'Fill in a characteristic table',
+    lesson: { idea: 'The characteristic table gives Q(t+1) for every input combination and present state Q(t).', how: ['SR: 00 keeps Q, 01 gives 0, 10 gives 1, 11 is not allowed (write X).', 'JK: like SR, but 11 toggles: Q(t+1) = Q′(t).', 'D: Q(t+1) = D. T: T = 0 keeps Q, T = 1 toggles.'], trap: 'For "no change" rows the answer is the present Q(t) of that row, so it differs between the Q = 0 and Q = 1 rows.' },
+    gen(d) {
+      const type = pick(d < 30 ? ['D', 'T', 'JK'] : FFS), ins = INPUTS[type], k = ins.length;
+      const rows = rowsOf(k + 1), want = rows.map((r) => { const v = {}; ins.forEach((nm, i) => { v[nm] = r[i]; }); const qn = step1(type, v, r[k]); return [qn == null ? 'x' : qn]; });
+      return {
+        q: `Fill in the characteristic table of ${type === 'SR' ? 'an' : 'a'} <b>${type} flip-flop</b>${type === 'SR' ? ' (write X where the inputs are not allowed)' : ''}.`,
+        work: { type: 'tt', cols: ins.concat(['Q(t)']), outs: ['Q(t+1)'], rows, want, allowX: type === 'SR' },
+        why: { JK: 'JK: 00 hold, 01 reset, 10 set, 11 toggle.', SR: 'SR: 00 hold, 01 reset, 10 set, 11 not allowed (X).', D: 'D: Q(t+1) = D, whatever Q(t) is.', T: 'T: 0 holds, 1 toggles (Q(t+1) = T ⊕ Q(t)).' }[type]
+      };
+    }
+  });
+
+  T({
+    id: 'dldexctt', unit: 'g1', name: 'Fill in an excitation table',
+    lesson: { idea: 'The excitation table goes backwards: for each wanted change Q(t) → Q(t+1), which inputs must you apply? An X means either value works.', how: ['JK: 0→0: 0X · 0→1: 1X · 1→0: X1 · 1→1: X0.', 'SR: 0→0: 0X · 0→1: 10 · 1→0: 01 · 1→1: X0.', 'D = Q(t+1). T = 1 exactly when the bit changes.'], trap: 'JK 0→1 is 1X, not 10: with Q = 0 both "set" (10) and "toggle" (11) give 1, so K does not matter.' },
+    gen() {
+      const type = pick(FFS), ins = INPUTS[type], rows = [[0, 0], [0, 1], [1, 0], [1, 1]];
+      return {
+        q: `Fill in the excitation table of ${type === 'SR' ? 'an' : 'a'} <b>${type} flip-flop</b>${ins.length > 1 ? ' (X = don\'t care)' : ''}.`,
+        work: { type: 'tt', cols: ['Q(t)', 'Q(t+1)'], outs: ins, rows, want: rows.map(([q, qn]) => ins.map((nm) => exc(type, q, qn)[nm])), allowX: ins.length > 1 },
+        why: `${type}: ` + rows.map(([q, qn]) => `${q}→${qn}: ${ins.map((nm) => String(exc(type, q, qn)[nm]).toUpperCase()).join('')}`).join(' · ') + '.'
+      };
+    }
+  });
+
+  const dtabWork = (D) => {
+    const order = D.seq.concat(D.unused), outs = [], want = order.map(() => []);
+    for (let b = D.n - 1; b >= 0; b--) outs.push(`Q${sub(b)}(t+1)`);
+    for (let b = D.n - 1; b >= 0; b--) INPUTS[D.type].forEach((nm) => outs.push(nm + sub(b)));
+    order.forEach((s, r) => {
+      const used = D.seq.includes(s);
+      for (let b = D.n - 1; b >= 0; b--) want[r].push(used ? (D.nxt[s] >> b) & 1 : 'x');
+      for (let b = D.n - 1; b >= 0; b--) INPUTS[D.type].forEach((nm) => want[r].push(D.spec[nm + b][s]));
+    });
+    return { type: 'tt', cols: [...Array(D.n).keys()].reverse().map((b) => 'Q' + sub(b)), outs, rows: order.map((s) => bin(s, D.n).split('').map(Number)), want, allowX: true };
+  };
+  T({
+    id: 'dlddtab', unit: 'g2', name: 'Fill in the counter design table',
+    lesson: { idea: 'The design table is the heart of a synchronous counter: for each present state write the next state, then, bit by bit, the flip-flop inputs that make that bit change as wanted (from the excitation table).', how: ['Next state: the state that follows in the count (the last one wraps to the first).', 'For each bit: look at Q(t) → Q(t+1) for that bit and copy the excitation-table entry (JK 0→1 = 1X, and so on).', 'Unused states: everything is X (don\'t care); that is what makes the equations small.'], trap: 'Work bit by bit: J₁K₁ depends only on how Q₁ changes, not on the other bits.' },
+    gen(d) {
+      const { n, seq } = randSeq(Math.min(d, 40), d >= 45 && chance(0.6)), type = pick(d < 35 ? ['D', 'T'] : FFS), D = design(seq, n, type);
+      return {
+        q: `A synchronous counter counts <b>${seqText(seq)}</b> using <b>${type} flip-flops</b>${D.unused.length ? ' (unused states are don\'t-cares: write X)' : ''}. Fill in the design table: next state, then every flip-flop input.`,
+        work: dtabWork(D),
+        why: `Next states follow the count. Inputs from the ${type} excitation table, bit by bit. Resulting equations: ${eqList(D).join(' · ')}.`
+      };
+    }
+  });
+
+  const pickKey = (D, minLits) => {
+    const keys = shuffle(Object.keys(D.eq));
+    return keys.find((k) => litCount(D.eq[k]) >= minLits && !D.eq[k].some((c) => c.every((v) => v === 2))) || keys[0];
+  };
+  const keyName = (k) => k.replace(/\d$/, (b) => sub(b));
+  T({
+    id: 'dldkmeq', unit: 'g2', name: 'K-map an input equation yourself',
+    lesson: { idea: 'Each flip-flop input gets its own K-map over the present-state bits. Copy that column of the design table into the map (cell = state number), with X for unused states, then group.', how: ['Cell number = present state (Q₂Q₁Q₀ read as binary).', 'From the excitation table: the value the input needs for that state\'s change of its own bit.', 'Group the 1s with the Xs to get the minimal equation.'], trap: 'The unused states are X in every map. Leaving them as 0 gives a correct but bigger circuit, and loses marks.' },
+    gen(d) {
+      let D, key;
+      for (let k = 0; k < 8; k++) { const r = randSeq(Math.max(d, 40), true); D = design(r.seq, r.n, pick(FFS)); key = pickKey(D, 2); if (litCount(D.eq[key]) >= 2) break; }
+      const nm = keyName(key), names = qnames(D.n), sp = D.spec[key], cs = D.eq[key];
+      const easy = d < 45, fig = easy ? window.EK.table(['State', `${nm} needed`], D.seq.concat(D.unused).map((s) => [`${s} = ${bin(s, D.n)}`, String(sp[s]).toUpperCase()])) : designTable(D);
+      return {
+        q: `A synchronous counter counts ${seqText(D.seq)} with <b>${D.type} flip-flops</b>. ${easy ? `The table gives the value ${nm} needs in each state. Fill` : `Work out what ${nm} needs in each state (excitation table), then fill`} the K-map for <b>${nm}</b> and circle the groups to find its minimal equation.`,
+        fig,
+        work: { type: 'kmap', n: D.n, names, spec: sp, fill: true, out: nm, min: { groups: cs.length, lits: litCount(cs) }, answer: exprStr(cs, D.n) },
+        why: `${nm} = 1 at state${listM(sp, 1).length > 1 ? 's' : ''} ${listM(sp, 1).join(', ')}, X at ${listM(sp, 'x').join(', ') || 'none'}. Minimal: ${nm} = ${exprStr(cs, D.n)}.`
+      };
+    }
+  });
+
+  T({
+    id: 'dldcirc', unit: 'g2', name: 'Draw the input logic of a counter',
+    lesson: { idea: 'Once the input equations are known, each one is a small two-level circuit fed by the flip-flop outputs Q₂, Q₁, Q₀ (and NOT gates for Q′).', how: ['One AND per product term, one OR if there are several terms, NOTs for complemented Q bits.', 'Unused states are don\'t-cares: any circuit that is right in every USED state works.'], trap: 'Q′ is available from the flip-flop\'s own Q̄ output on paper; on this board use a NOT gate for it.' },
+    gen(d) {
+      let D, key;
+      for (let k = 0; k < 10; k++) { const r = randSeq(Math.max(d, 40), true); D = design(r.seq, r.n, pick(FFS)); key = pickKey(D, 3); if (litCount(D.eq[key]) >= 3) break; }
+      const nm = keyName(key), cs = D.eq[key], names = qnames(D.n);
+      return {
+        q: `A counter's design gives <b>${nm} = ${exprStr(cs, D.n)}</b> (it counts ${seqText(D.seq)}; unused states are don't-cares). Build the logic that drives ${nm} from ${names.slice().reverse().join(', ')}.`,
+        work: { type: 'circ', ins: names.slice().reverse(), out: nm, want: D.spec[key], gates: ['NOT', 'AND', 'OR'].concat(D.n === 3 ? ['AND3', 'OR3'] : []).concat(['XOR']), best: gateCount(cs) },
+        why: `${nm} = ${exprStr(cs, D.n)}: ${cs.length > 1 ? `${cs.length} AND terms into an OR` : 'a single term'}${cs.some((c) => c.includes(0)) ? ', NOT gates for the complemented bits' : ''}. Any circuit that matches the table in the used states is accepted.`
+      };
     }
   });
 

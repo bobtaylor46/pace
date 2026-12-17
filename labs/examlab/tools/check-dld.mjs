@@ -9,7 +9,8 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 globalThis.window = globalThis;
-for (const f of ['../js/kit.js', '../packs/dld.js']) {
+globalThis.document = { addEventListener() {}, querySelector() { return null; } };
+for (const f of ['../js/kit.js', '../packs/dld.js', '../js/work.js']) {
   const p = path.join(here, f);
   vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: p });
 }
@@ -102,6 +103,53 @@ eq('15120 → A13–A10 = 1110 → output 14', Math.floor(15120 / 1024), 14);
 eq('2048 with A11 on 2⁰, A10 on 2¹ → Y1', ((2048 >> 11) & 1) * 1 + ((2048 >> 10) & 1) * 2, 1);
 eq('011111111111 with A11 on 2⁰, A10 on 2¹ → Y2', ((0b011111111111 >> 11) & 1) * 1 + ((0b011111111111 >> 10) & 1) * 2, 2);
 
+// ── workspaces: the right answer must pass the grader, and an untouched one must not ──
+const show = (v) => (v === 'x' ? 'X' : String(v));
+const cubeSet = (c, n) => M(n).filter((m) => c.every((v, i) => v === 2 || ((m >> i) & 1) === v));
+function circuitFor(cs, n, nand) {
+  // two-level AND–OR (or NAND–NAND) from cubes; inputs are listed MSB first, so bit i is input n−1−i
+  const gates = [], wires = []; let id = 0;
+  const add = (t, srcs) => { const g = { id: ++id, t, x: 0, y: 0 }; gates.push(g); srcs.forEach((s, k) => wires.push({ from: s, to: `g:${g.id}:${k}` })); return 'g:' + g.id; };
+  const inv = {}, lit = (i, v) => { const s = 'in:' + (n - 1 - i); if (v) return s; return inv[i] || (inv[i] = add(nand ? 'NAND' : 'NOT', nand ? [s, s] : [s])); };
+  const ar = (base, k) => (k === 3 ? base + '3' : base);
+  const terms = cs.map((c) => { const l = []; for (let i = n - 1; i >= 0; i--) if (c[i] !== 2) l.push(lit(i, c[i])); return l; });
+  let out;
+  if (!nand) {
+    const ts = terms.map((l) => (l.length === 1 ? l[0] : add(ar('AND', l.length), l)));
+    out = ts.length === 1 ? ts[0] : ts.slice(1).reduce((acc, t) => add('OR', [acc, t]), ts[0]);
+  } else {
+    const ts = terms.map((l) => (l.length === 1 ? add('NAND', [l[0], l[0]]) : add(ar('NAND', l.length), l)));
+    if (ts.length > 3) return null;
+    out = ts.length === 1 ? add('NAND', [ts[0], ts[0]]) : add(ar('NAND', ts.length), ts);
+  }
+  wires.push({ from: out, to: 'out' });
+  return { gates, wires };
+}
+function checkWork(q) {
+  const w = q.work, E = window.EKWork;
+  q.ws = E.init(w);
+  if (E.grade(q).ok) return 'an empty workspace was marked right';
+  if (w.type === 'tt') {
+    if (w.want.length !== w.rows.length || w.want.some((r) => r.length !== w.outs.length)) return 'table shape';
+    q.ws.cells = w.want.map((r) => r.map(show));
+  } else if (w.type === 'kmap') {
+    const cs = L.minimize(w.spec, w.n);
+    if (cs.length !== w.min.groups || L.litCount(cs) !== w.min.lits) return 'min mismatch';
+    q.ws.vals = w.spec.map(show); q.ws.groups = cs.map((c) => cubeSet(c, w.n));
+    const r = E.grade(q); if (!r.ok) return 'minimal groups rejected: ' + r.msg;
+    if (cs.length > 1) { q.ws.groups = q.ws.groups.slice(1); if (E.grade(q).ok) return 'missing group accepted'; }
+    return null;
+  } else {
+    const n = w.ins.length, cs = L.minimize(w.want, n), c = circuitFor(cs, n, !!w.only);
+    if (!c) return null;
+    q.ws.gates = c.gates; q.ws.wires = c.wires;
+    const r = E.grade(q); if (!r.ok) return 'reference circuit rejected: ' + r.msg;
+    q.ws.wires = c.wires.slice(0, -1); if (E.grade(q).ok) return 'unwired output accepted';
+    return null;
+  }
+  const r = E.grade(q); return r.ok ? null : 'right answer rejected: ' + r.msg;
+}
+
 // ── generators ──
 const pack = window.EXAM_PACKS.find((p) => p.id === 'dld');
 const bad = /undefined|NaN|\[object|Infinity|null/;
@@ -112,6 +160,13 @@ for (const t of pack.topics) {
     for (let rep = 0; rep < 40; rep++) {
       let q;
       try { q = t.gen(d); } catch (e) { fails++; console.log(`FAIL ${t.id} d=${d} threw: ${e.stack}`); break; }
+      if (q.work) {
+        const msg = checkWork(q);
+        if (msg) { fails++; console.log(`FAIL ${t.id} d=${d}: ${msg}\n   q=${q.q}`); break; }
+        const all = [q.q, q.fig || '', q.why].join(' ');
+        if (bad.test(all)) { fails++; console.log(`FAIL ${t.id} d=${d}: bad text ${all.match(bad)[0]}\n${all.slice(0, 400)}`); break; }
+        passes++; continue;
+      }
       const wrong = [...new Set(q.w.map(String))].filter((x) => x !== String(q.a));
       if (wrong.length < 3) { fails++; console.log(`FAIL ${t.id} d=${d}: only ${wrong.length} distinct wrong answers\n   q=${q.q}\n   a=${q.a}\n   w=${JSON.stringify(q.w)}`); break; }
       const all = [q.q, q.fig || '', q.a, ...wrong.slice(0, 3), q.why].join(' ');
