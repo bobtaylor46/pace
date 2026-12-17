@@ -43,7 +43,12 @@
       if (!k || layers[k]) return;
       var d = document.createElement('div');
       d.className = 'pace-scene-img'; d.setAttribute('data-scene', k);
-      d.style.backgroundImage = 'url("' + new URL('img/scene/' + SCENES[k] + '?v=1', SRC).href + '")';
+      var url = new URL('img/scene/' + SCENES[k] + '?v=1', SRC).href;
+      // the pictures live only on the PC (not in the published copy): where one is missing, that layer is dropped
+      var probe = new Image();
+      probe.onload = function () { d.style.backgroundImage = 'url("' + url + '")'; };
+      probe.onerror = function () { if (d.parentNode) d.parentNode.removeChild(d); delete layers[k]; };
+      probe.src = url;
       scene.appendChild(d); layers[k] = d;
     });
     body.insertBefore(scene, body.firstChild);

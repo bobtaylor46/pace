@@ -160,3 +160,11 @@ html[data-pace-lab="neuropace"] :is(.stage-hud, .circuit-banner, .stage-arena) {
 :where(html[data-pace-lab="neuropace"]) :is(.kbd, .schulte-cell, .legend-card, .symbol-active-box, .symbol-queue-box, .stroop-rule-pill, .stroop-btn,
   .pulse-rule-card, .pulse-ring, .search-target-badge, .search-cell, .span-status, .span-cell.empty, .flanker-hint, .flanker-btn, .summary-metric) { background: var(--glass-in); }
 
+
+/* Phones: a lab's tab row wraps into as many columns as fit, and a long lab title wraps instead of widening the page. */
+@media (max-width: 560px) {
+  html[data-pace-lab] .topbar-nav { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)) !important; }
+  html[data-pace-lab] .nav-pill { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-pace-lab] .brand { max-width: 100%; min-width: 0; }
+  html[data-pace-lab] :is(.brand-name, .brand-sub) { white-space: normal; overflow-wrap: anywhere; }
+}

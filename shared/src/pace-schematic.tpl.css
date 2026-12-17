@@ -132,7 +132,7 @@ html.has-prism[data-pace-theme="blueprint"][data-pace-mode]:is([data-pace-lab="t
   --text-dim: var(--text-muted);
   text-shadow: 0 0 2px rgb(var(--bg-rgb) / .85), 0 0 8px rgb(var(--bg-rgb) / .7);
 }
-@T.has-prism .pace-glass-in { background-color: color-mix(in srgb, var(--bg-card) 30%, transparent) !important; --text-dim: var(--text-muted); }
+@T.has-prism .pace-glass-in { background-color: color-mix(in srgb, var(--bg-card) 12%, transparent) !important; --text-dim: var(--text-muted); }
 html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .pace-glass {
   background-color: color-mix(in srgb, var(--bg-card) 30%, transparent) !important;
   -webkit-backdrop-filter: url(#pace-prism) brightness(1.2) !important; backdrop-filter: url(#pace-prism) brightness(1.2) !important;
@@ -243,6 +243,9 @@ html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .lx-stage { -webkit-
   --lab-motion: linear-gradient(var(--bg-card), var(--bg-card));
   --glass: transparent; --glass-hover: rgb(var(--hi-rgb) / .03); --glass-in: rgb(var(--hi-rgb) / .03);
 }
+/* with the pyramid glass on, the old painted-on picture layer would cover it: drop it, so every box (the drill
+   screens' HUD, banner and play area too) shows the real distorted background through its tint */
+@T.has-prism[data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); }
 @T[data-pace-lab] h1 { font-family: var(--font-display) !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: -0.01em !important; }
 
 /* ══ Keyboard focus: the accent, square ══ */
@@ -347,7 +350,7 @@ html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .lx-stage { -webkit-
 /* ══ Drills: the background stays (the glass needs it) but holds still; no progress line, no markers ══ */
 @T:has(.focus-mode) :is(#pace-progress, .pace-tap) { display: none !important; }
 @T:has(.focus-mode) .pace-scene-img { transition: opacity 1s ease; }
-@T:has(.focus-mode) .pace-scene-img.on { opacity: .26 !important; } /* quieter while you work: the task comes first */
+@T:has(.focus-mode) .pace-scene-img.on { opacity: .42 !important; } /* a touch quieter while you work, still clear through the glass */
 
 @media (max-width: 900px) {
   @T .lx-block { padding: 48px 0 32px !important; }

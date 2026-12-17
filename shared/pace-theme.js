@@ -9,6 +9,23 @@
 (function () {
   var root = document.documentElement;
 
+  /* Installable app (phone home screen): manifest, colors, icon, and the offline copy. Only when served over
+     http(s); opened as a file, none of this applies. */
+  (function () {
+    if (!/^https?:$/.test(location.protocol)) return;
+    var me = (document.currentScript && document.currentScript.src) || location.href;
+    var at = function (path) { return new URL(path, me).href; };
+    var add = function (tag, attrs) { var el = document.createElement(tag); for (var k in attrs) el.setAttribute(k, attrs[k]); document.head.appendChild(el); };
+    add('link', { rel: 'manifest', href: at('../manifest.webmanifest') });
+    add('link', { rel: 'icon', type: 'image/png', href: at('icons/icon-192.png') });
+    add('link', { rel: 'apple-touch-icon', href: at('icons/icon-192.png') });
+    add('meta', { name: 'theme-color', content: '#0b0b0c' });
+    add('meta', { name: 'mobile-web-app-capable', content: 'yes' });
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register(at('../sw.js'), { scope: at('../') }).catch(function () {}); });
+    }
+  })();
+
   var THEMES = {
     dark: {
       name: 'DARK', mode: 'dark',
@@ -52,13 +69,13 @@
     // with today's position, a DIN-style grotesk for titles and monospace labels. Black, off-white and one accent:
     // SCHEMATIC is the dark one with international orange; BLUEPRINT is the paper one with cobalt.
     schematic: {
-      name: 'SCHEMATIC', mode: 'dark', sheet: 'pace-schematic.css?v=17', field: 'pace-field.js?v=11', flat: true, mono: true,
+      name: 'SCHEMATIC', mode: 'dark', sheet: 'pace-schematic.css?v=19', field: 'pace-field.js?v=12', flat: true, mono: true,
       bg: '#0a0a0a', elevated: '#101010', card: '#131313', cardHover: '#1a1a1a', inset: '#070707',
       border: '#262626', borderStrong: '#4a4a4a', text: '#ededea', muted: '#a8a8a4', dim: '#8c8c88',
       signal: '#ff5a1f', ink: '#0a0a0a', danger: '#ff4f4f', h1: ['#f2f2ef', '#f2f2ef']
     },
     blueprint: {
-      name: 'BLUEPRINT', mode: 'light', sheet: 'pace-schematic.css?v=17', field: 'pace-field.js?v=11', flat: true, mono: true,
+      name: 'BLUEPRINT', mode: 'light', sheet: 'pace-schematic.css?v=19', field: 'pace-field.js?v=12', flat: true, mono: true,
       bg: '#e9e8e4', elevated: '#efeeea', card: '#f5f4f1', cardHover: '#fbfaf8', inset: '#e1e0db',
       border: '#cbc9c3', borderStrong: '#8d8b85', text: '#111111', muted: '#45453f', dim: '#5d5c57',
       signal: '#1d4ed8', ink: '#ffffff', danger: '#c2261b', h1: ['#111111', '#111111']
