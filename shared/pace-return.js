@@ -10,7 +10,7 @@
   var cats = window.PACE_CATEGORIES || [], labs = window.PACE_LABS || [];
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var catOf = function (l) { return cats.some(function (c) { return c.id === l.category; }) ? l.category : '_other'; };
-  var accentOf = function (l) { return l.accent || (cats.find(function (c) { return c.id === catOf(l); }) || {}).accent || '#a1a1aa'; };
+  var accentOf = function (l) { return l.own || l.accent || (cats.find(function (c) { return c.id === catOf(l); }) || {}).accent || '#a1a1aa'; };
   var ico = {
     hub: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>',
     all: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8.2a.9.9 0 1 1 .9-.9c0 2-1.6 3.4-3.4 3.2-2.4-.2-3.7-2.8-2.9-5C3.6 3.1 6.3 1.8 9 2.6c3.2 1 4.8 4.6 3.7 7.7-1 2.8-3.9 4.3-6.6 3.7" /></svg>',

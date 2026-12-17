@@ -151,7 +151,15 @@
       v.pad([65.4, 98, 130.8, 155.6], 'triangle', 0.06, 600);
       var lp = v.filter('lowpass', 500), n = v.noise('brown', 0.6, [lp]); v.lfo(lp.frequency, 0.06, 250); v.lfo(n.gain.gain, 0.06, 0.3);
       v.every(6000, 14000, function (t) { v.blip(t, [523.3, 622.3, 784][Math.floor(Math.random() * 3)], 'sine', 0.018, 3); });
-    }
+    },
+    schematic: function (v) { // an instrument room at night: mains hum through a wall, a slow clock, a rare data chirp
+      v.noise('brown', 0.5, [v.filter('lowpass', 260)]);
+      [55, 110].forEach(function (hz, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = 0.022 / (i + 1); o.connect(g); g.connect(v.out); o.start(); v.src.push(o); });
+      v.pad([110, 164.8], 'sine', 0.03, 500);
+      v.every(1950, 2050, function (t) { v.blip(t, 3200, 'sine', 0.006, 0.02); }); // the clock, once every ~2 s
+      v.every(7000, 16000, function (t) { v.blip(t, 1320, 'square', 0.004, 0.05); v.blip(t + 0.08, 1760, 'square', 0.004, 0.05); });
+    },
+    blueprint: function (v) { BUILD.schematic(v); }
   };
 
   function start() {

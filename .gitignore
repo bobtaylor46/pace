@@ -13,3 +13,5 @@ __pycache__/
 .vscode/
 .idea/
 .claude/settings.local.json
+# Scene backgrounds from reference images: kept on this PC only, not published
+shared/img/scene/

@@ -1,5 +1,6 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: six whole-site palettes (DARK, LIGHT, NEON, TERMINAL, MIDNIGHT, ORBIT). The choice is stored in
+ * - THEMES: eight whole-site palettes (DARK, LIGHT, NEON, TERMINAL, MIDNIGHT, ORBIT, SCHEMATIC,
+ *   BLUEPRINT). The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
  * - In a lab, the lab's own color (labs.js) replaces the theme's signal color and faintly tints its surfaces.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
@@ -41,10 +42,26 @@
     },
     // ORBIT also loads shared/pace-orbit.css (below): space backdrop, planet glow, light type, rounded glass.
     orbit: {
-      name: 'ORBIT', mode: 'dark',
+      name: 'ORBIT', mode: 'dark', sheet: 'pace-orbit.css?v=1',
       bg: '#000000', elevated: '#05070b', card: '#0a0e15', cardHover: '#111723', inset: '#030408',
       border: '#1b2333', borderStrong: '#3b4b66', text: '#eef3f9', muted: '#a2adbf', dim: '#7c889b',
       signal: '#6fd8ff', ink: '#00131c', danger: '#ff5f57', h1: ['#ffffff', '#8f9bb0']
+    },
+    // SCHEMATIC and BLUEPRINT also load shared/pace-schematic.css: a technical-editorial look taken from
+    // annotated print and instrument design. Flat surfaces with corner brackets, a dot-matrix field, a year dial
+    // with today's position, a DIN-style grotesk for titles and monospace labels. Black, off-white and one accent:
+    // SCHEMATIC is the dark one with international orange; BLUEPRINT is the paper one with cobalt.
+    schematic: {
+      name: 'SCHEMATIC', mode: 'dark', sheet: 'pace-schematic.css?v=17', field: 'pace-field.js?v=11', flat: true, mono: true,
+      bg: '#0a0a0a', elevated: '#101010', card: '#131313', cardHover: '#1a1a1a', inset: '#070707',
+      border: '#262626', borderStrong: '#4a4a4a', text: '#ededea', muted: '#a8a8a4', dim: '#8c8c88',
+      signal: '#ff5a1f', ink: '#0a0a0a', danger: '#ff4f4f', h1: ['#f2f2ef', '#f2f2ef']
+    },
+    blueprint: {
+      name: 'BLUEPRINT', mode: 'light', sheet: 'pace-schematic.css?v=17', field: 'pace-field.js?v=11', flat: true, mono: true,
+      bg: '#e9e8e4', elevated: '#efeeea', card: '#f5f4f1', cardHover: '#fbfaf8', inset: '#e1e0db',
+      border: '#cbc9c3', borderStrong: '#8d8b85', text: '#111111', muted: '#45453f', dim: '#5d5c57',
+      signal: '#1d4ed8', ink: '#ffffff', danger: '#c2261b', h1: ['#111111', '#111111']
     }
   };
   var id = 'orbit'; // the default theme
@@ -74,10 +91,23 @@
     (window.PACE_LABS || []).forEach(function (l) { if (l.accent) l.accent = soften(l.accent); });
   }
 
+  // One-colour themes (SCHEMATIC, BLUEPRINT): the hub shows every category and lab in the theme's own accent.
+  // Each lab keeps its own color as .own: used on the lab's own page and next to its name in the PACE menu.
+  if (T.mono) {
+    var cats0 = window.PACE_CATEGORIES || [];
+    cats0.forEach(function (c) { c.own = c.accent; });
+    (window.PACE_LABS || []).forEach(function (l) {
+      var c = cats0.filter(function (x) { return x.id === l.category; })[0];
+      l.own = l.accent || (c && c.own); l.accent = T.signal;
+    });
+    cats0.forEach(function (c) { c.accent = T.signal; });
+  }
+
   /* Surfaces from the theme, faintly tinted by tint (the lab's color, or the theme's own signal). */
   function applyPalette(tint, signal) {
     var k = T.mode === 'light' ? 0.6 : 1; // tint less on light backgrounds
     if (tint === T.signal) k *= 0.4;      // the hub: near-neutral surfaces, so the category colors don't fight a red cast
+    if (T.flat) k = 0;                    // SCHEMATIC / BLUEPRINT: true neutrals, the color lives only in the accent
     set('--accent', signal);
     set('--signal', signal);
     set('--rose', signal);
@@ -104,10 +134,25 @@
   set('--h1-bot', T.h1[1]);
   set('color-scheme', T.mode);
   root.setAttribute('data-pace-theme', id);
-  // ORBIT's own stylesheet, written in while <head> is still being read so the first paint already has it
-  if (id === 'orbit') {
+  // Today's place in the year, for the SCHEMATIC year dial: --pace-doy (degrees round the dial) and --pace-day (1-366)
+  (function () {
+    var now = new Date(), start = new Date(now.getFullYear(), 0, 1);
+    var day = Math.floor((now - start) / 864e5) + 1, len = (new Date(now.getFullYear(), 11, 31) - start) / 864e5 + 1;
+    set('--pace-day', String(day));
+    set('--pace-len', String(len));
+    set('--pace-doy', ((day - 0.5) / len * 360).toFixed(2) + 'deg');
+  })();
+  // A theme's own stylesheet (ORBIT, SCHEMATIC, BLUEPRINT), written in while <head> is still being read so the first paint
+  // already has it. Absolute address from this script's location, so it also works when PACE is opened as a file.
+  if (T.sheet) {
     var src = (document.currentScript && document.currentScript.src) || location.href;
-    document.write('<link rel="stylesheet" href="' + new URL('pace-orbit.css?v=1', src).href + '">');
+    document.write('<link rel="stylesheet" href="' + new URL(T.sheet, src).href + '">');
+  }
+  root.setAttribute('data-pace-mode', T.mode); // (set again below; pace-field.js reads it as it loads)
+  // A theme's background script (SCHEMATIC, BLUEPRINT: shared/pace-field.js, the lit dot field and the date barcode)
+  if (T.field) {
+    var fsrc = (document.currentScript && document.currentScript.src) || location.href;
+    document.write('<script src="' + new URL(T.field, fsrc).href + '"><\/script>');
   }
   root.setAttribute('data-pace-mode', T.mode);
   // the PACE sidebar's docked/collapsed state, set before paint so it doesn't jump (hub and labs)
@@ -116,12 +161,12 @@
   var m = location.pathname.match(/\/labs\/([^\/]+)\//);
   var lab = m && (window.PACE_LABS || []).filter(function (l) { return l.id === m[1]; })[0];
   var cat = lab && (window.PACE_CATEGORIES || []).filter(function (c) { return c.id === lab.category; })[0];
-  var accent = (lab && lab.accent) || (cat && cat.accent);
+  var accent = (lab && (lab.own || lab.accent)) || (cat && cat.accent);
   if (accent) applyPalette(accent, accent);
   else applyPalette(T.signal, T.signal);
   if (lab) {
     root.setAttribute('data-pace-lab', lab.id);
-    if (id === 'orbit') lab = null; // ORBIT draws its own sky and glass instead of the lab photos (pace-orbit.css)
+    if (T.sheet) lab = null; // themes with their own sheet draw their own backdrop instead of the lab photos
   }
   if (lab) {
     // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
