@@ -13,7 +13,7 @@
   const REG = {};
   let seq = 0;
   const W = (window.EKWork = { onTouch: null });
-  const touch = (q) => { q.ws.touched = true; if (W.onTouch) W.onTouch(q); };
+  const touch = (q) => { q.ws.touched = true; if (W.onTouch && !q.work.free) W.onTouch(q); };
   const redraw = (q) => { const el = document.querySelector(`.ew[data-wid="${q.ws.id}"]`); if (el) el.outerHTML = W.html(q, false); };
   const showV = (v) => (v === 'x' || v === 'X' ? 'X' : v === '' || v == null ? '' : String(v));
 
@@ -29,7 +29,9 @@
     REG[q.ws.id] = q;
     const w = q.work, r = done ? q.wres : null;
     const body = w.type === 'tt' ? ttHtml(q, done) : w.type === 'kmap' ? kmHtml(q, done) : ciHtml(q, done);
-    const foot = done
+    const foot = w.free
+      ? (w.type === 'circ' ? liveOut(q) : '')
+      : done
       ? (r ? `<div class="ew-msg ${r.ok ? 'ok' : 'bad'}">${r.msg}</div>` : '')
       : `<div class="ew-foot"><span class="ew-hint">${HINT[w.type]}</span>${q.mockMode ? '<span class="ew-hint">MARKED WHEN YOU FINISH</span>' : `<button class="btn btn-primary" data-workcheck="1">CHECK MY WORK</button>`}</div>`;
     return `<div class="ew ew-${w.type}${done ? ' done' : ''}" data-wid="${q.ws.id}">${body}${foot}</div>`;
@@ -44,7 +46,9 @@
   /* ═════════ truth table ═════════ */
   function ttHtml(q, done) {
     const w = q.work, ws = q.ws;
-    const head = `<tr>${w.cols.map((c) => `<th>${c}</th>`).join('')}${w.outs.map((o, j) => `<th class="ew-out${j === 0 ? ' first' : ''}">${o}</th>`).join('')}</tr>`;
+    const head = `<tr>${w.cols.map((c) => `<th>${c}</th>`).join('')}${w.outs.map((o, j) => w.free
+      ? `<th class="ew-out${j === 0 ? ' first' : ''}"><input class="ew-name" data-ttname="${j}" value="${esc(o)}" maxlength="8" aria-label="Column name"></th>`
+      : `<th class="ew-out${j === 0 ? ' first' : ''}">${o}</th>`).join('')}</tr>`;
     const rows = w.rows.map((r, i) => `<tr>${r.map((v) => `<td>${showV(v)}</td>`).join('')}${w.outs.map((_, j) => {
       const v = ws.cells[i][j], want = showV(w.want[i][j]);
       if (done) { const ok = v === want; return `<td class="ew-cell ${ok ? 'right' : 'wrong'}${j === 0 ? ' first' : ''}">${v || '·'}${ok ? '' : `<small>${want}</small>`}</td>`; }
@@ -250,6 +254,82 @@
     ws.wires = ws.wires.filter((x) => x.to !== ref); ws.wires.push({ from: ws.pend, to: ref }); ws.pend = null;
     touch(q); redraw(q);
   }
+
+  /* ═════════ scratch pad: an ungraded truth table, K-map and gate board under a drill question ═════════
+     q.pad keeps your work for that question; the K-map can copy any column of your table. */
+  const PADS = {};
+  const OUTN = ['F', 'G', 'H', 'J', 'K', 'L', 'M', 'N'];
+  const padVars = (q) => (q.padPreset && q.padPreset.vars) || ['A', 'B', 'C'];
+  function padInit(q) {
+    const vars = padVars(q);
+    q.pad = { id: 'p' + ++seq, open: false, tab: 'tt', vars, n: vars.length };
+    padBuild(q, ['F']);
+  }
+  function padBuild(q, outs) {
+    const P = q.pad, n = P.n, names = P.vars.length === n ? P.vars : ['A', 'B', 'C', 'D'].slice(0, n);
+    const rows = [...Array(1 << n).keys()].map((m) => [...Array(n).keys()].map((k) => (m >> (n - 1 - k)) & 1));
+    const tw = { type: 'tt', free: true, cols: names, outs: outs.slice(), rows, want: rows.map(() => outs.map(() => 0)), allowX: true };
+    const kn = names.slice().reverse(); // K-map names[i] = variable of bit i
+    const kw = { type: 'kmap', free: true, n, names: kn, spec: Array(1 << n).fill(0), fill: true, out: outs[0] };
+    const cw = { type: 'circ', free: true, ins: names, out: 'F', want: Array(1 << n).fill(0), gates: ['NOT', 'AND', 'OR', 'NAND', 'NOR', 'XOR'].concat(n >= 3 ? ['AND3', 'OR3', 'NAND3'] : []) };
+    P.names = names;
+    P.tt = { work: tw, ws: W.init(tw) }; P.km = { work: kw, ws: W.init(kw) }; P.ci = { work: cw, ws: W.init(cw) };
+    [P.tt, P.km, P.ci].forEach((x) => { x.pad = q; });
+  }
+  W.padHtml = (q) => {
+    if (!q.pad) padInit(q);
+    const P = q.pad; PADS[P.id] = q;
+    const tabs = [['tt', 'TRUTH TABLE'], ['km', 'K-MAP'], ['ci', 'CIRCUIT']].map(([k, l]) => `<button class="btn btn-sm ${P.tab === k ? 'btn-primary' : 'btn-ghost'}" data-padtab="${k}">${l}</button>`).join('');
+    const nBtns = [2, 3, 4].map((k) => `<button class="btn btn-sm ${P.n === k ? 'btn-primary' : 'btn-ghost'}" data-padn="${k}">${k}</button>`).join('');
+    let extra = '';
+    if (P.tab === 'tt') extra = `<button class="btn btn-sm btn-ghost" data-padcol="+" ${P.tt.work.outs.length >= 8 ? 'disabled' : ''}>+ COLUMN</button><button class="btn btn-sm btn-ghost" data-padcol="-" ${P.tt.work.outs.length <= 1 ? 'disabled' : ''}>− COLUMN</button>`;
+    if (P.tab === 'km') extra = `<span class="ew-hint">COPY FROM TABLE</span>${P.tt.work.outs.map((o, j) => `<button class="btn btn-sm btn-ghost" data-padcopy="${j}">${esc(o)}</button>`).join('')}`;
+    const body = W.html(P[P.tab], false);
+    return `<details class="el-pad" data-pad="${P.id}"${P.open ? ' open' : ''}>
+      <summary data-padsum="1"><span class="hud-label">SCRATCH PAD · WORK IT OUT HERE</span><em>TRUTH TABLE · K-MAP · CIRCUIT · NOT MARKED</em></summary>
+      <div class="el-padbar"><div class="ew-tools">${tabs}</div><div class="ew-tools"><span class="ew-hint">VARIABLES</span>${nBtns}${extra}</div></div>
+      ${body}</details>`;
+  };
+  const padRedraw = (q) => { const el = document.querySelector(`.el-pad[data-pad="${q.pad.id}"]`); if (el) el.outerHTML = W.padHtml(q); };
+  /* the board's live output: what your circuit gives for every input combination */
+  function liveOut(pq) {
+    const r = simulate(pq), w = pq.work, n = w.ins.length;
+    const head = `<tr>${w.ins.map((x) => `<th>${esc(x)}</th>`).join('')}<th class="ew-out first">${esc(w.out)}</th></tr>`;
+    const rows = [...Array(1 << n).keys()].map((m) => `<tr>${w.ins.map((_, k) => `<td>${(m >> (n - 1 - k)) & 1}</td>`).join('')}<td class="ew-out first"><b>${r.err ? '?' : r.table[m]}</b></td></tr>`).join('');
+    return `<div class="ew-live"><div class="hud-label">YOUR CIRCUIT'S OUTPUT</div>${r.err ? `<div class="ew-note">${r.err}</div>` : ''}<div class="ew-scroll"><table class="ew-tt">${head}${rows}</table></div></div>`;
+  }
+  document.addEventListener('click', (ev) => {
+    const t = ev.target.closest('[data-padtab],[data-padn],[data-padcol],[data-padcopy],[data-padsum]');
+    if (!t) return;
+    const box = t.closest('.el-pad'), q = box && PADS[box.dataset.pad]; if (!q) return;
+    const P = q.pad, d = t.dataset;
+    if (d.padsum) { P.open = !box.open; return; } // the browser toggles <details> itself
+    if (d.padtab) { P.tab = d.padtab; return padRedraw(q); }
+    if (d.padn) {
+      const k = +d.padn; if (k === P.n) return;
+      const busy = P.tt.ws.touched || P.km.ws.touched || P.ci.ws.touched;
+      if (busy && !confirm('Changing the number of variables clears this scratch pad. Go ahead?')) return;
+      P.n = k; padBuild(q, ['F']); return padRedraw(q);
+    }
+    if (d.padcol) {
+      const outs = P.tt.work.outs, cells = P.tt.ws.cells;
+      if (d.padcol === '+' && outs.length < 8) { outs.push(OUTN.find((x) => !outs.includes(x)) || 'X'); cells.forEach((r) => r.push('')); P.tt.work.want.forEach((r) => r.push(0)); }
+      if (d.padcol === '-' && outs.length > 1) { outs.pop(); cells.forEach((r) => r.pop()); P.tt.work.want.forEach((r) => r.pop()); }
+      return padRedraw(q);
+    }
+    if (d.padcopy != null) {
+      const j = +d.padcopy, n = P.n, km = P.km;
+      // table row m has the inputs as a binary number MSB first, which is minterm m: copy straight across
+      km.ws.vals = [...Array(1 << n).keys()].map((m) => P.tt.ws.cells[m][j] || '');
+      km.ws.groups = []; km.ws.sel = []; km.ws.mode = 'group'; km.ws.note = ''; km.work.out = P.tt.work.outs[j];
+      km.ws.touched = true; return padRedraw(q);
+    }
+  });
+  document.addEventListener('input', (ev) => {
+    const t = ev.target.closest && ev.target.closest('[data-ttname]'); if (!t) return;
+    const box = t.closest('.ew'), pq = box && REG[box.dataset.wid]; if (!pq) return;
+    pq.work.outs[+t.dataset.ttname] = t.value.trim() || '?';
+  });
 
   /* ═════════ events ═════════ */
   const qOf = (el) => { const box = el.closest('.ew'); return box && !box.classList.contains('done') ? REG[box.dataset.wid] : null; };

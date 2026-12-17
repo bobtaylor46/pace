@@ -208,7 +208,7 @@
     gen(d) {
       const { n, seq } = randSeq(d), type = pick(FFS), i = int(0, seq.length - 1), q = seq[i], qn = seq[(i + 1) % seq.length], a = rowStr(type, n, q, qn);
       const alts = shuffle([...Array(1 << n).keys()].filter((m) => m !== qn)).map((m) => rowStr(type, n, q, m));
-      return { q: `A synchronous counter with ${type} flip-flops counts ${seqText(seq)}. In the design table, what goes in the row for present state ${q} (${bin(q, n)})?`, a, w: fill(a, alts, () => null), why: `${q} = ${bin(q, n)} goes to ${qn} = ${bin(qn, n)}. Bit by bit (MSB first): ${[...Array(n).keys()].reverse().map((b) => `Q${sub(b)} ${(q >> b) & 1}→${(qn >> b) & 1}`).join(', ')}. The ${type} excitation table gives ${a}.` };
+      return { q: `A synchronous counter with ${type} flip-flops counts ${seqText(seq)}. In the design table, what goes in the row for present state ${q} (${bin(q, n)})?`, a, w: fill(a, alts, () => null), pad: qpad(n), why: `${q} = ${bin(q, n)} goes to ${qn} = ${bin(qn, n)}. Bit by bit (MSB first): ${[...Array(n).keys()].reverse().map((b) => `Q${sub(b)} ${(q >> b) & 1}→${(qn >> b) & 1}`).join(', ')}. The ${type} excitation table gives ${a}.` };
     }
   });
 
@@ -226,7 +226,7 @@
       const others = Object.keys(D.eq).filter((x) => x !== k).map((x) => D.eq[x]).filter((e) => [...Array(1 << D.n).keys()].some((m) => sp[m] !== 'x' && +evalE(e, m) !== sp[m])).map((e) => exprStr(e, D.n));
       const w = fill(a, shuffle(others).slice(0, 1).concat(shuffle(wrongExprs(D.eq[k], sp, D.n))), () => null);
       const ones = sp.map((v, m) => (v === 1 ? m : null)).filter((m) => m != null), xs = sp.map((v, m) => (v === 'x' ? m : null)).filter((m) => m != null);
-      return { q: `A synchronous counter counts ${seqText(D.seq)} using ${D.type} flip-flops (Q${sub(D.n - 1)} is the MSB, unused states are don't-cares). Which is a minimal expression for ${nm}${sub(b)}?`, fig: designTable(D), a, w, why: `Column ${nm}${sub(b)} from the excitation table: 1 at state${ones.length === 1 ? '' : 's'} ${ones.join(', ') || 'none'}; X at ${xs.join(', ') || 'none'}; 0 elsewhere. Grouping on the K-map gives ${nm}${sub(b)} = ${a}. (Another grouping of the same size is also fine; the wrong options each give a wrong value for some state of the count.)` };
+      return { pad: qpad(D.n), q: `A synchronous counter counts ${seqText(D.seq)} using ${D.type} flip-flops (Q${sub(D.n - 1)} is the MSB, unused states are don't-cares). Which is a minimal expression for ${nm}${sub(b)}?`, fig: designTable(D), a, w, why: `Column ${nm}${sub(b)} from the excitation table: 1 at state${ones.length === 1 ? '' : 's'} ${ones.join(', ') || 'none'}; X at ${xs.join(', ') || 'none'}; 0 elsewhere. Grouping on the K-map gives ${nm}${sub(b)} = ${a}. (Another grouping of the same size is also fine; the wrong options each give a wrong value for some state of the count.)` };
     }
   });
 
@@ -237,7 +237,7 @@
       const D = pickDesign(d, true, (X) => X.unused.some((u) => X.next(u) != null)), us = D.unused.filter((u) => D.next(u) != null), u = pick(us), a = D.next(u);
       const wrong = shuffle([...Array(1 << D.n).keys()].filter((m) => m !== a)).map((m) => `${m} (${bin(m, D.n)})`);
       const steps = []; for (let b = D.n - 1; b >= 0; b--) steps.push(INPUTS[D.type].map((nm) => `${nm}${sub(b)} = ${+evalE(D.eq[nm + b], u)}`).join(', ') + ` → Q${sub(b)} = ${(a >> b) & 1}`);
-      return { q: `A ${D.type} synchronous counter for ${seqText(D.seq)} was built with these equations: ${eqList(D).join('; ')}. The counter powers up in unused state ${u} (${bin(u, D.n)}). What is the next state?`, a: `${a} (${bin(a, D.n)})`, w: fill(`${a} (${bin(a, D.n)})`, wrong, () => null), why: `Put Q = ${bin(u, D.n)} into the equations: ${steps.join('; ')}. Next state ${bin(a, D.n)} = ${a}.${D.unused.includes(a) ? ' That is another unused state; keep following it to see whether the counter gets back into its sequence.' : ' That is in the sequence, so the counter recovers.'}` };
+      return { q: `A ${D.type} synchronous counter for ${seqText(D.seq)} was built with these equations: ${eqList(D).join('; ')}. The counter powers up in unused state ${u} (${bin(u, D.n)}). What is the next state?`, a: `${a} (${bin(a, D.n)})`, w: fill(`${a} (${bin(a, D.n)})`, wrong, () => null), pad: qpad(D.n), why: `Put Q = ${bin(u, D.n)} into the equations: ${steps.join('; ')}. Next state ${bin(a, D.n)} = ${a}.${D.unused.includes(a) ? ' That is another unused state; keep following it to see whether the counter gets back into its sequence.' : ' That is in the sequence, so the counter recovers.'}` };
     }
   });
 
@@ -422,6 +422,8 @@
   /* ═════════════ SOLVE IT YOURSELF: workspaces (js/work.js) ═════════════
      These questions have no options: you fill the table, group the K-map or wire the gates, and CHECK marks it. */
   const LET = ['A', 'B', 'C', 'D'];
+  /* scratch-pad preset for counter questions: the variables are the state bits, MSB first */
+  function qpad(n) { return { vars: [...Array(n).keys()].reverse().map((b) => 'Q' + sub(b)) }; }
   const letters = (n) => [...Array(n).keys()].map((i) => LET[n - 1 - i]); // names[i] = variable of bit i (A is the MSB)
   const qnames = (n) => [...Array(n).keys()].map((i) => 'Q' + sub(i));
   const sopStr = (cs, names) => (!cs.length ? '0' : cs.some((c) => c.every((v) => v === 2)) ? '1' : cs.map((c) => { let t = ''; for (let i = c.length - 1; i >= 0; i--) if (c[i] !== 2) t += names[i] + (c[i] ? '' : '′'); return t; }).join(' + '));
@@ -585,7 +587,7 @@
   window.DLD = { exc, step1, minimize, evalE, exprStr, parseE, litCount, design, rowStr, wrongExprs, chips, bcd, bcdNand, setBits, jnext };
   window.EXAM_PACKS = window.EXAM_PACKS || [];
   window.EXAM_PACKS.push({
-    id: 'dld', name: 'DIGITAL LOGIC DESIGN', short: 'DLD', course: 'DIGITAL LOGIC · FLIP-FLOPS, COUNTERS, MEMORY',
+    id: 'dld', pad: true, name: 'DIGITAL LOGIC DESIGN', short: 'DLD', course: 'DIGITAL LOGIC · FLIP-FLOPS, COUNTERS, MEMORY',
     match: ['DIGITAL LOGIC DESIGN', 'DIGITAL LOGIC', 'LOGIC DESIGN', 'DIGITAL DESIGN', 'DIGITAL CIRCUITS', 'DLD'],
     blurb: 'Second-semester material: flip-flops and excitation tables, synchronous counter design with JK/SR/D/T, ripple counters and the 7493, the 74HC161/74HC190/74HC194 ICs, and memory expansion.',
     units, topics

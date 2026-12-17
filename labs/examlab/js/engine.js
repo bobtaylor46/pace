@@ -87,7 +87,7 @@
         const wrong = [...new Set(g.w.map(String))].filter((x) => x !== String(g.a)).slice(0, 3);
         if (wrong.length < 3) continue;
         const opts = EK.shuffle([String(g.a)].concat(wrong));
-        return { topic, d, q: g.q, fig: g.fig || '', opts, ans: opts.indexOf(String(g.a)), why: g.why || '', code: !!g.codeOptions };
+        return { topic, d, q: g.q, fig: g.fig || '', opts, ans: opts.indexOf(String(g.a)), why: g.why || '', code: !!g.codeOptions, padPreset: g.pad || null };
       } catch (e) { console.error(topic.id, e); }
     }
     return null;
@@ -329,7 +329,9 @@
     </section>`;
   }
   /* the answer area: options, or a workspace (js/work.js) for questions you solve by doing the work */
-  const answerHtml = (q, picked, answered) => (q.work ? window.EKWork.html(q, answered) : optsHtml(q, picked, answered));
+  const answerHtml = (q, picked, answered) => (q.work ? window.EKWork.html(q, answered) : optsHtml(q, picked, answered) + padHtml(q));
+  /* packs with pad: true get an ungraded scratch pad (truth table, K-map, circuit) under each multiple-choice question */
+  const padHtml = (q) => (pack && pack.pad && !q.work ? window.EKWork.padHtml(q) : '');
   const optsHtml = (q, picked, answered) => `<div class="el-opts${q.code ? ' code' : ''}">${q.opts.map((o, i) => {
     let cls = '';
     if (answered) cls = i === q.ans ? ' right' : i === picked ? ' wrong' : ' dim';
