@@ -179,10 +179,63 @@
   };
   const srcPos = (q, s, io) => { if (s.startsWith('in:')) { const p = io.ins[+s.slice(3)]; return { x: p.x + 8, y: p.y }; } const g = q.ws.gates.find((x) => 'g:' + x.id === s); return g ? { x: g.x + GW, y: g.y + GH / 2 } : null; };
   const dstPos = (q, d, io) => { if (d === 'out') return { x: io.out.x - 8, y: io.out.y }; const [, id, k] = d.split(':'); const g = q.ws.gates.find((x) => String(x.id) === id); return g ? { x: g.x - 4, y: g.y + inY(g.t, +k) } : null; };
-  const curve = (a, b) => { const dx = Math.max(30, Math.abs(b.x - a.x) / 2); return `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`; };
+  /* Wires run at right angles, like a schematic: out of the source, along a vertical trunk, then into the pin.
+     Each signal has its own trunk column (wires from one source share it, so a fan-out reads as one net).
+     Where a horizontal run crosses another signal's vertical run, it hops over it with a small bridge. */
+  const HOP = 5;
+  function routes(q, io) {
+    const ws = q.ws, trunk = {};
+    const trunkX = (from, a) => {
+      if (trunk[from] != null) return trunk[from];
+      const lane = from.startsWith('in:') ? +from.slice(3) : (+from.slice(2)) % 4;
+      return (trunk[from] = a.x + 14 + lane * 9);
+    };
+    return ws.wires.map((wr) => {
+      const a = srcPos(q, wr.from, io), b = dstPos(q, wr.to, io);
+      if (!a || !b) return null;
+      const mx = trunkX(wr.from, a);
+      let pts;
+      if (b.x - 8 >= mx) pts = a.y === b.y ? [a, b] : [a, { x: mx, y: a.y }, { x: mx, y: b.y }, b];
+      else { // the pin is behind the source: go round underneath
+        const ix = b.x - 14, ym = Math.min(io.H - 8, Math.max(a.y, b.y) + 34);
+        pts = [a, { x: mx, y: a.y }, { x: mx, y: ym }, { x: ix, y: ym }, { x: ix, y: b.y }, b];
+      }
+      return { wr, pts };
+    });
+  }
+  function wirePaths(q, io) {
+    const rs = routes(q, io), verts = [];
+    rs.forEach((r, k) => { if (r) for (let i = 1; i < r.pts.length; i++) { const p = r.pts[i - 1], c = r.pts[i]; if (p.x === c.x && p.y !== c.y) verts.push({ k, from: r.wr.from, x: p.x, y1: Math.min(p.y, c.y), y2: Math.max(p.y, c.y) }); } });
+    return rs.map((r, k) => {
+      if (!r) return '';
+      let d = `M${r.pts[0].x},${r.pts[0].y}`;
+      for (let i = 1; i < r.pts.length; i++) {
+        const p = r.pts[i - 1], c = r.pts[i];
+        if (p.y === c.y && p.x !== c.x) {
+          const dir = c.x > p.x ? 1 : -1, lo = Math.min(p.x, c.x), hi = Math.max(p.x, c.x);
+          const xs = verts.filter((v) => v.from !== r.wr.from && v.x > lo + HOP + 2 && v.x < hi - HOP - 2 && v.y1 < p.y - 1 && v.y2 > p.y + 1).map((v) => v.x);
+          [...new Set(xs)].sort((u, w) => (u - w) * dir).forEach((x) => { d += ` L${x - HOP * dir},${p.y} A${HOP},${HOP} 0 0 ${dir > 0 ? 1 : 0} ${x + HOP * dir},${p.y}`; });
+        }
+        d += ` L${c.x},${c.y}`;
+      }
+      return `<g class="ew-wire" data-cw="${k}"><path class="hit" d="${d}"/><path d="${d}"/></g>`;
+    }).join('') + junctions(rs);
+  }
+  /* a dot where one signal branches to more than one pin (a real connection, unlike a hop) */
+  function junctions(rs) {
+    const by = {}, dots = new Set();
+    rs.forEach((r) => { if (r && r.pts.length > 2) (by[r.wr.from] = by[r.wr.from] || []).push(r); });
+    Object.values(by).forEach((list) => {
+      if (list.length < 2) return;
+      const x = list[0].pts[1].x, ys = list.map((r) => r.pts[2].y).concat([list[0].pts[0].y]);
+      const lo = Math.min(...ys), hi = Math.max(...ys);
+      ys.forEach((y) => { if (y > lo && y < hi) dots.add(`${x},${y}`); }); // a T on the trunk; its two ends are plain corners
+    });
+    return [...dots].map((p) => { const [x, y] = p.split(','); return `<circle class="ew-dot" cx="${x}" cy="${y}" r="4"/>`; }).join('');
+  }
   function ciHtml(q, done) {
     const w = q.work, ws = q.ws, io = ioLayout(q);
-    const wires = ws.wires.map((wr, k) => { const a = srcPos(q, wr.from, io), b = dstPos(q, wr.to, io); return a && b ? `<g class="ew-wire" data-cw="${k}"><path class="hit" d="${curve(a, b)}"/><path d="${curve(a, b)}"/></g>` : ''; }).join('');
+    const wires = wirePaths(q, io);
     const pend = ws.pend;
     const ins = w.ins.map((nm, k) => { const p = io.ins[k]; return `<g class="ew-io"><text x="${p.x - 14}" y="${p.y + 5}" text-anchor="end">${esc(nm)}</text><line x1="${p.x - 8}" y1="${p.y}" x2="${p.x + 8}" y2="${p.y}"/><g class="ew-pin src${pend === 'in:' + k ? ' on' : ''}" data-src="in:${k}"><circle class="hit" cx="${p.x + 8}" cy="${p.y}" r="14"/><circle cx="${p.x + 8}" cy="${p.y}" r="5"/></g></g>`; }).join('');
     const outUsed = ws.wires.some((x) => x.to === 'out');

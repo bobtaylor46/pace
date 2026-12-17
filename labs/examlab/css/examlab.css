@@ -376,7 +376,7 @@ p.el-sub { margin: 0; line-height: 1.6; }
 .ew-pin.used circle:not(.hit) { fill: var(--text-muted); }
 .ew-pin.on circle:not(.hit) { fill: var(--signal); stroke: var(--signal); }
 .ew-pin:hover circle:not(.hit) { stroke: var(--signal); stroke-width: 3; }
-.ew-wire path { fill: none; stroke: var(--signal); stroke-width: 2.5; }
+.ew-wire path { fill: none; stroke: var(--signal); stroke-width: 2.5; stroke-linejoin: miter; stroke-linecap: square; }
 .ew-wire path.hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
 .ew-wire:hover path:not(.hit) { stroke: var(--danger, #ff3b1d); stroke-dasharray: 5 4; }
 .ew.done .ew-board { pointer-events: none; }
@@ -399,3 +399,4 @@ p.el-sub { margin: 0; line-height: 1.6; }
 .ew-name:focus { outline: none; border-bottom-color: var(--signal); }
 .ew-live { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
 .ew-live td.ew-out b { color: var(--signal); }
+.ew-board .ew-dot { fill: var(--signal); }
