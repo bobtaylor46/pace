@@ -248,6 +248,28 @@
       }
     },
     {
+      id: 'designlab',
+      accent: '#f9a8d4', // light pink: its own shade within the category's pink family
+      category: 'personal',
+      name: 'DESIGNLAB',
+      sub: 'WEB PAGE DESIGN LAB',
+      goal: 'Design every page of a website, export the pages as images with a prompt, and hand them to an AI to build.',
+      key: 'pace_designlab_v1',
+      summarize(d) {
+        // score = share of pages with a design on them (3+ elements), over every project
+        const ps = arr(d && d.projects);
+        const pages = [].concat(...ps.map((p) => arr(p && p.pages)));
+        const designed = pages.filter((pg) => arr(pg && pg.els).length >= 3).length;
+        const t = arr(d && d.log).map((e) => num(e && e.t)).filter((x) => x);
+        return {
+          score: t.length && pages.length ? Math.round((designed / pages.length) * 100) : null,
+          stats: [['PROJECTS', ps.length], ['PAGES DESIGNED', `${designed}/${pages.length}`], ['HANDED OFF', ps.filter((p) => p && num(p.exported)).length]],
+          last: t.length ? Math.max(...t) : null,
+          days: t
+        };
+      }
+    },
+    {
       id: 'bodypace',
       category: 'physical',
       name: 'BODYPACE',

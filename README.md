@@ -40,6 +40,7 @@ Labs are grouped by category on the hub:
 | PERSONAL: personal goals | GOALPACE: goals, milestones & weekly actions | `labs/goalpace` | `goalpace.v1` |
 | PERSONAL | TYPELAB: adaptive typing, home row to code | `labs/typelab` | `pace_typelab_v1` |
 | PERSONAL | PIANOLAB: sight-reading speed, notes to two-hand chords, checked by MIDI, microphone or self-check | `labs/pianolab` | `pace_pianolab_v1` |
+| PERSONAL | DESIGNLAB: design each page of a website, export the pages as PNGs with an AI prompt (images in IndexedDB `pace-designlab`) | `labs/designlab` | `pace_designlab_v1` |
 | PHYSICAL: body | BODYPACE: calisthenics benchmarks, training, recovery & body | `labs/bodypace` | `bodypace.v1` |
 
 SPEAKPACE speech recognition needs Chrome or Edge, an internet connection and microphone access, and sends your
