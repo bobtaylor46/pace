@@ -55,6 +55,39 @@
     });
   };
 
+
+  /* Effects and non-default borders written as CSS, so the AI gets exact values rather than guessing from pixels */
+  DL.cssEffects = function (e) {
+    const out = [], f = (DL.activeFx ? DL.activeFx(e) : []);
+    const isLine = e.type === 'line', isText = e.type === 'text' && !e.fill;
+    const col = (c, a) => (a == null || a >= 1 ? String(c).toLowerCase() : DL.rgba(c, a));
+    const sh = f.filter((x) => ['drop', 'inner', 'glow', 'iglow'].includes(x.type)).map((x) => {
+      const inset = x.type === 'inner' || x.type === 'iglow', glow = x.type === 'glow' || x.type === 'iglow';
+      return (inset ? 'inset ' : '') + (glow ? 0 : x.x || 0) + 'px ' + (glow ? 0 : x.y || 0) + 'px ' + (x.blur || 0) + 'px' + (isText || isLine ? '' : ' ' + (x.spread || 0) + 'px') + ' ' + col(x.color, x.op);
+    });
+    if (sh.length) {
+      if (isText) out.push('text-shadow: ' + sh.join(', '));
+      else if (isLine) out.push('filter: ' + sh.map((x) => 'drop-shadow(' + x + ')').join(' '));
+      else out.push('box-shadow: ' + sh.join(', '));
+    }
+    const g = f.find((x) => x.type === 'gradient');
+    if (g) {
+      const css = (g.kind === 'radial' ? 'radial-gradient(circle, ' : 'linear-gradient(' + (g.angle || 0) + 'deg, ') + col(g.c1, g.op) + ', ' + col(g.c2, g.op) + ')';
+      out.push(isText ? 'background: ' + css + '; -webkit-background-clip: text; color: transparent' : isLine ? 'line coloured with ' + css : 'background: ' + css);
+    }
+    f.filter((x) => x.type === 'lblur').forEach((x) => out.push('filter: blur(' + x.amt + 'px)'));
+    f.filter((x) => x.type === 'bblur').forEach((x) => out.push('backdrop-filter: blur(' + x.amt + 'px)'));
+    f.filter((x) => x.type === 'outline').forEach((x) => out.push('outline: ' + x.w + 'px ' + (x.style || 'solid') + ' ' + col(x.color, x.op) + '; outline-offset: ' + (x.gap || 0) + 'px'));
+    if (!isLine && e.fill && !g && e.fillOp != null && e.fillOp < 1) out.push('background-color: ' + col(e.fill, e.fillOp));
+    const ds = e.ds || 'solid';
+    if (!isLine && e.stroke && e.sw > 0 && (ds !== 'solid' || (e.sp && e.sp !== 'center'))) out.push('border: ' + e.sw + 'px ' + ds + ' ' + col(e.stroke) + (e.sp === 'outside' ? ' (drawn outside the edge)' : e.sp === 'inside' ? ' (inside the edge)' : ''));
+    if (isLine) {
+      if (ds !== 'solid') out.push(ds + ' line');
+      if ((e.a1 && e.a1 !== 'none') || (e.a2 && e.a2 !== 'none')) out.push('line ends: start ' + (e.a1 || 'none') + ', end ' + (e.a2 || 'none'));
+    }
+    return out;
+  };
+
   DL.buildPrompt = function (proj, opts) {
     opts = opts || {};
     const N = proj.notes || {}, L = [];
@@ -96,6 +129,20 @@
     }));
     if (links.length) { L.push('Where each link and button goes:'); links.forEach((x) => L.push(x)); }
     else if (!block(N.links)) L.push('(no links set: link the navigation items to the pages with the same names)');
+    // effects, grouped so identical styles are listed once per page
+    const fx = [];
+    pages.forEach((pg) => {
+      const groups = new Map();
+      pg.els.forEach((e) => {
+        if (e.hidden) return;
+        const c = DL.cssEffects(e); if (!c.length) return;
+        const k = c.join('; ');
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(DL.describe(e));
+      });
+      groups.forEach((names, css) => fx.push('- ' + pg.name + ': ' + (names.length > 5 ? names.slice(0, 5).join(', ') + ' and ' + (names.length - 5) + ' more' : names.join(', ')) + ': ' + css + ';'));
+    });
+    if (fx.length) { L.push(''); L.push('EFFECTS (exact CSS values for what the images show)'); fx.forEach((x) => L.push(x)); }
     const noted = pages.map((pg) => [pg, DL.noted(pg)]).filter((x) => x[1].length);
     if (noted.length) {
       L.push('');

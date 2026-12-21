@@ -223,3 +223,16 @@
   .dl-hand-acts input[type=text] { width: 100%; }
   .dl-thumbs, .dl-plist { grid-template-columns: 1fr; }
 }
+
+/* ═══ Effects stack (inspector) ═══ */
+.dl-fx > select { font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .04em; color: var(--accent); }
+.dl-fxc { border: 1px solid var(--border); border-left: 2px solid var(--accent); padding: 8px; display: flex; flex-direction: column; gap: 6px; background: rgb(var(--hi-rgb) / .025); }
+.dl-fxc.off { border-left-color: var(--border-strong); }
+.dl-fxc.off > :not(.dl-fxh) { opacity: .4; }
+.dl-fxh { display: flex; align-items: center; gap: 2px; }
+.dl-fxh b { flex: 1; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; color: var(--text); }
+.dl-fxh button { width: 22px; height: 22px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: .76rem; }
+.dl-fxh button:hover:not(:disabled) { color: var(--text); background: rgb(var(--hi-rgb) / .08); }
+.dl-fxh button:disabled { opacity: .3; cursor: default; }
+.dl-cin2 { grid-template-columns: 30px 1fr; }
+.dl-cin2 input[type=color] { width: 30px; }

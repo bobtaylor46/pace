@@ -248,6 +248,43 @@
   }
   const num = (k, label, v, attrs) => `<label class="dl-f dl-n"><span>${label}</span><input type="number" data-k="${k}" data-t="num" value="${v == null ? '' : Math.round(v * 100) / 100}" ${attrs || ''} /></label>`;
   const range = (k, label, v, min, max, step) => `<label class="dl-f dl-r"><span>${label} <b>${v}</b></span><input type="range" data-k="${k}" data-t="num" min="${min}" max="${max}" step="${step}" value="${v}" /></label>`;
+  const seg = (k, opts, v) => `<div class="dl-segs dl-wrap">${opts.map(([val, n]) => `<button type="button" class="dl-seg ${v === val ? 'on' : ''}" data-act="set" data-k="${k}" data-v="${val}">${n}</button>`).join('')}</div>`;
+  const HEADS = [['none', 'NONE'], ['arrow', 'ARROW'], ['tri', 'TRIANGLE'], ['dot', 'DOT'], ['bar', 'BAR']];
+  /* Effects: a stack per element, each can be hidden, moved up or removed; presets add several at once */
+  function fxBlock(e) {
+    const list = e.fx || [];
+    const types = Object.keys(DL.FX).filter((t) => DL.fxAllowed(e, t));
+    const presets = DL.FX_PRESETS.filter((p) => p.fx.every(([t]) => DL.fxAllowed(e, t)));
+    return `<div class="dl-f dl-fx"><span>EFFECTS · STACK AS MANY AS YOU LIKE</span>
+      <select data-act="fx-add" aria-label="Add an effect">
+        <option value="">+ ADD EFFECT…</option>
+        <optgroup label="Effects">${types.map((t) => `<option value="${t}">${DL.FX[t].label}</option>`).join('')}</optgroup>
+        ${presets.length ? `<optgroup label="Presets · several at once">${presets.map((p) => `<option value="preset:${p.id}">${esc(p.name)}</option>`).join('')}</optgroup>` : ''}
+      </select>
+      ${list.map((f, i) => fxCard(f, i)).join('')}
+    </div>`;
+  }
+  function fxCard(f, i) {
+    const D = DL.FX[f.type]; if (!D) return '';
+    const n = (k, l, attrs) => `<label class="dl-f dl-n"><span>${l}</span><input type="number" data-fx="${i}" data-fk="${k}" data-t="num" value="${f[k] == null ? 0 : f[k]}" ${attrs || ''} /></label>`;
+    const c = (k, l) => `<div class="dl-f"><span>${l}</span><div class="dl-cin dl-cin2"><input type="color" data-fx="${i}" data-fk="${k}" data-t="color" value="${esc(f[k])}" /><input type="text" data-fx="${i}" data-fk="${k}" data-t="hex" value="${esc(f[k])}" maxlength="7" spellcheck="false" /></div></div>`;
+    const r = (k, l, min, max, step, unit) => `<label class="dl-f dl-r"><span>${l} <b>${f[k]}</b>${unit || ''}</span><input type="range" data-fx="${i}" data-fk="${k}" data-t="num" min="${min}" max="${max}" step="${step}" value="${f[k]}" /></label>`;
+    const sg = (k, opts) => `<div class="dl-segs dl-wrap">${opts.map(([v, l]) => `<button type="button" class="dl-seg ${f[k] === v ? 'on' : ''}" data-act="fx-set" data-i="${i}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
+    const op = r('op', 'OPACITY', 0, 1, 0.05);
+    let body = '';
+    if (f.type === 'drop' || f.type === 'inner') body = `<div class="dl-row4">${n('x', 'X')}${n('y', 'Y')}${n('blur', 'BLUR', 'min="0"')}${n('spread', 'SPREAD')}</div><div class="dl-row2">${c('color', 'COLOUR')}${op}</div>`;
+    else if (f.type === 'glow' || f.type === 'iglow') body = `<div class="dl-row2">${n('blur', 'BLUR', 'min="0"')}${n('spread', 'SPREAD')}</div><div class="dl-row2">${c('color', 'COLOUR')}${op}</div>`;
+    else if (f.type === 'outline') body = `<div class="dl-row2">${n('w', 'WIDTH', 'min="0.5" step="0.5"')}${n('gap', 'GAP FROM EDGE')}</div>${sg('style', [['solid', 'SOLID'], ['dashed', 'DASHED'], ['dotted', 'DOTTED']])}<div class="dl-row2">${c('color', 'COLOUR')}${op}</div>`;
+    else if (f.type === 'gradient') body = `${sg('kind', [['linear', 'LINEAR'], ['radial', 'RADIAL']])}<div class="dl-row2">${c('c1', 'FROM')}${c('c2', 'TO')}</div><div class="dl-row2">${f.kind === 'radial' ? '' : n('angle', 'ANGLE °', 'step="15"')}${op}</div>`;
+    else body = r('amt', 'AMOUNT', 0, 60, 1, ' PX');
+    return `<div class="dl-fxc ${f.on === false ? 'off' : ''}">
+      <div class="dl-fxh"><b>${D.label}</b>
+        <button type="button" data-act="fx-on" data-i="${i}" title="${f.on === false ? 'Show' : 'Hide'} this effect">${f.on === false ? '◌' : '●'}</button>
+        <button type="button" data-act="fx-up" data-i="${i}" title="Move up" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button type="button" data-act="fx-dup" data-i="${i}" title="Duplicate">⧉</button>
+        <button type="button" data-act="fx-del" data-i="${i}" title="Remove">✕</button>
+      </div>${body}</div>`;
+  }
   const toggle = (k, label, v) => `<button type="button" class="dl-seg ${v ? 'on' : ''}" data-act="toggle" data-k="${k}">${label}</button>`;
   function linkField(e) {
     const p = P(), l = e.link || {};
@@ -283,6 +320,7 @@
         ${s.some((e) => e.type !== 'line' && e.type !== 'text') ? colorRow('fill', 'FILL', s.find((e) => e.type !== 'line').fill, true) : ''}
         ${allT ? colorRow('color', 'TEXT COLOUR', s[0].color, false) : ''}
         ${range('op', 'OPACITY', Math.round((s[0].op == null ? 1 : s[0].op) * 100) / 100, 0, 1, 0.05)}
+        ${fxBlock({ type: 'box', fill: '#000000', fx: [] }).replace('STACK AS MANY AS YOU LIKE', 'ADDED TO EACH SELECTED ELEMENT')}
         ${actionsBlock()}`;
       return;
     }
@@ -311,10 +349,17 @@
           ${e.asset ? '<button type="button" class="btn btn-sm btn-ghost" data-act="img-ratio" title="Set the height from the image\'s own proportions">ORIGINAL RATIO</button><button type="button" class="btn btn-sm btn-ghost" data-act="img-clear">TO PLACEHOLDER</button>' : ''}</div></div>
         <div class="dl-f"><span>FIT</span><div class="dl-segs">${[['cover', 'FILL & CROP'], ['contain', 'FIT INSIDE'], ['fill', 'STRETCH']].map(([v, n]) => `<button type="button" class="dl-seg ${e.fit === v ? 'on' : ''}" data-act="set" data-k="fit" data-v="${v}">${n}</button>`).join('')}</div></div>` : ''}
       ${T !== 'line' ? colorRow('fill', T === 'text' ? 'BACKGROUND' : T === 'image' ? 'PLACEHOLDER / BACKDROP' : 'FILL', e.fill, true) : ''}
+      ${T !== 'line' && T !== 'image' ? range('fillOp', 'FILL OPACITY', e.fillOp == null ? 1 : e.fillOp, 0, 1, 0.05) : ''}
       ${colorRow('stroke', T === 'line' ? 'LINE COLOUR' : 'BORDER', e.stroke, T !== 'line')}
-      ${T !== 'text' ? `<div class="dl-row2">${num('sw', T === 'line' ? 'THICKNESS' : 'BORDER W', e.sw, 'min="0" max="80" step="0.5"')}${T === 'line' || T === 'box' || T === 'ellipse' || T === 'button' ? `<div class="dl-f"><span>STYLE</span><div class="dl-segs">${toggle('dash', 'DASHED', e.dash)}</div></div>` : ''}</div>` : ''}
+      <div class="dl-row2">${num('sw', T === 'line' ? 'THICKNESS' : 'BORDER W', e.sw, 'min="0" max="80" step="0.5"')}${T === 'line' ? num('ah', 'HEAD SIZE · 0 AUTO', e.ah || 0, 'min="0" max="200"') : ''}</div>
+      <div class="dl-f"><span>${T === 'line' ? 'LINE STYLE' : 'BORDER STYLE'}</span>${seg('ds', [['solid', 'SOLID'], ['dashed', 'DASHED'], ['dotted', 'DOTTED']], e.ds || 'solid')}</div>
+      ${T === 'line' ? `
+        <div class="dl-f"><span>LINE ENDS</span>${seg('cap', [['round', 'ROUND'], ['butt', 'FLAT'], ['square', 'SQUARE']], e.cap || 'round')}</div>
+        <div class="dl-f"><span>START</span>${seg('a1', HEADS, e.a1 || 'none')}</div>
+        <div class="dl-f"><span>END</span>${seg('a2', HEADS, e.a2 || 'none')}</div>`
+      : `<div class="dl-f"><span>BORDER POSITION</span>${seg('sp', [['inside', 'INSIDE'], ['center', 'CENTRE'], ['outside', 'OUTSIDE']], e.sp || 'center')}</div>`}
       ${['box', 'button', 'image'].includes(T) ? range('r', 'CORNER RADIUS', e.r || 0, 0, 200, 1) : ''}
-      ${['box', 'button', 'image', 'ellipse'].includes(T) ? range('shadow', 'SHADOW', e.shadow || 0, 0, 60, 1) : ''}
+      ${fxBlock(e)}
       ${range('op', 'OPACITY', Math.round((e.op == null ? 1 : e.op) * 100) / 100, 0, 1, 0.05)}
       ${linkField(e)}
       <label class="dl-f dl-note"><span>NOTE FOR THE AI · BEHAVIOUR, CONTENT, INTENT</span><textarea data-k="note" data-t="text" rows="3" placeholder="e.g. Sticky on scroll. Opens a sign-up modal. Swap for a real photo of the team.">${esc(e.note)}</textarea></label>
@@ -331,6 +376,8 @@
       <div class="dl-segs dl-wrap dl-acts">
         <button type="button" class="btn btn-sm btn-ghost" data-act="dup" title="Ctrl D">DUPLICATE</button>
         <button type="button" class="btn btn-sm btn-ghost" data-act="copy" title="Ctrl C">COPY</button>
+        ${one ? '<button type="button" class="btn btn-sm btn-ghost" data-act="style-copy" title="Copy colours, borders and effects (Ctrl Alt C)">COPY STYLE</button>' : ''}
+        <button type="button" class="btn btn-sm btn-ghost" data-act="style-paste" title="Paste colours, borders and effects (Ctrl Alt V)" ${S.style ? '' : 'disabled'}>PASTE STYLE</button>
         ${one ? `<button type="button" class="btn btn-sm btn-ghost" data-act="lock">${one.locked ? 'UNLOCK' : 'LOCK'}</button>` : ''}
         <button type="button" class="btn btn-sm btn-ghost dl-danger" data-act="delete" title="Delete">DELETE</button>
       </div>`;
@@ -352,6 +399,7 @@
     box.addEventListener('input', (ev) => {
       const t = ev.target;
       if (t.dataset.pk) return pageProp(t, false);
+      if (t.dataset.fx != null) return fxInput(t);
       const k = t.dataset.k; if (!k) {
         if (t.dataset.act === 'link-url') { selEls().forEach((e) => { e.link = { url: t.value }; }); }
         return;
@@ -375,7 +423,9 @@
         selEls().forEach((e) => { e.link = !v ? null : v === 'url' ? { url: (e.link && e.link.url) || '' } : { page: v.slice(2) }; });
         commit(); renderInspector(); renderLayers(); return;
       }
-      if (t.dataset.t === 'hex' && t.value === '' ) { setProp(t.dataset.k, ''); }
+      if (t.dataset.act === 'fx-add') { addFx(t.value); return; }
+      if (t.dataset.fx != null) { commit(); if (t.dataset.t === 'hex') renderInspector(); return; }
+      if (t.dataset.t === 'hex' && t.value === '' && t.dataset.k) { setProp(t.dataset.k, ''); }
       commit(); renderLayers(); queue();
       if (t.dataset.k === 'x' || t.dataset.k === 'y' || t.dataset.k === 'w' || t.dataset.k === 'h' || t.dataset.t === 'color' || t.dataset.t === 'hex' || t.dataset.k === 'fs') renderInspector();
     });
@@ -390,6 +440,9 @@
       else if (a === 'toggle') { const k = b.dataset.k, v = !selEls()[0][k]; setProp(k, v); commit(); renderInspector(); }
       else if (a === 'set') { setProp(b.dataset.k, b.dataset.v); commit(); renderInspector(); }
       else if (a === 'z') arrange(b.dataset.z);
+      else if (a.startsWith('fx-')) fxAction(a, +b.dataset.i, b);
+      else if (a === 'style-copy') copyStyle();
+      else if (a === 'style-paste') pasteStyle();
       else if (a === 'dup') duplicate();
       else if (a === 'copy') copySel();
       else if (a === 'delete') del();
@@ -399,6 +452,56 @@
       else if (a === 'img-clear') { const e = selEls()[0]; e.asset = null; commit(); renderInspector(); queue(); }
       else if (a === 'fit-height') { const pg = PG(); const b2 = pg.els.reduce((m, e) => Math.max(m, DL.bbox(e).y + DL.bbox(e).h), 0); pg.height = Math.max(200, Math.ceil(b2 + 40)); commit(); renderInspector(); renderStatus(); queue(); }
     });
+  }
+  function fxInput(t) {
+    const e = selEls()[0], f = e && e.fx && e.fx[+t.dataset.fx]; if (!f) return;
+    let v = t.value;
+    if (t.dataset.t === 'num') { v = parseFloat(v); if (!Number.isFinite(v)) return; if (t.type === 'range') { const b = t.parentElement.querySelector('b'); if (b) b.textContent = v; } }
+    if (t.dataset.t === 'hex') { if (!/^#[0-9a-f]{6}$/i.test(v)) return; const c = t.parentElement.querySelector('input[type=color]'); if (c) c.value = v; }
+    if (t.dataset.t === 'color') { const h = t.parentElement.querySelector('input[data-t=hex]'); if (h) h.value = v; }
+    f[t.dataset.fk] = v;
+    queue();
+  }
+  function addFx(v) {
+    if (!v) return;
+    selEls().forEach((e) => {
+      e.fx = e.fx || [];
+      if (v.startsWith('preset:')) {
+        const p = DL.FX_PRESETS.find((x) => x.id === v.slice(7)); if (!p) return;
+        p.fx.forEach(([t, props]) => { if (DL.fxAllowed(e, t)) e.fx.push(DL.newFx(t, props)); });
+        if (p.props && e.type !== 'line') Object.assign(e, p.props);
+      } else if (DL.fxAllowed(e, v)) e.fx.push(DL.newFx(v));
+    });
+    commit(); renderInspector(); renderLayers(); queue();
+  }
+  function fxAction(a, i, b) {
+    const e = selEls()[0]; if (!e || !e.fx || !e.fx[i]) return;
+    const f = e.fx[i];
+    if (a === 'fx-on') f.on = f.on === false;
+    else if (a === 'fx-up' && i > 0) e.fx.splice(i - 1, 0, e.fx.splice(i, 1)[0]);
+    else if (a === 'fx-dup') e.fx.splice(i + 1, 0, JSON.parse(JSON.stringify(f)));
+    else if (a === 'fx-del') e.fx.splice(i, 1);
+    else if (a === 'fx-set') f[b.dataset.k] = b.dataset.v;
+    commit(); renderInspector(); queue();
+  }
+  // Copy / paste style: colours, borders, corner radius, opacity, effects, and type settings between text elements
+  const STYLE_KEYS = ['fill', 'fillOp', 'stroke', 'sw', 'ds', 'sp', 'r', 'op', 'fx', 'cap', 'a1', 'a2', 'ah', 'color', 'font', 'fs', 'fw', 'lh', 'ls', 'italic', 'underline', 'upper', 'align'];
+  function copyStyle() {
+    const e = selEls()[0]; if (!e) return;
+    S.style = {}; STYLE_KEYS.forEach((k) => { if (e[k] !== undefined) S.style[k] = JSON.parse(JSON.stringify(e[k])); });
+    renderInspector(); toast('Style copied. Select other elements and PASTE STYLE.');
+  }
+  function pasteStyle() {
+    if (!S.style) return;
+    selEls().forEach((e) => {
+      Object.keys(S.style).forEach((k) => {
+        if (!(k in DL.DEFAULTS[e.type]) && k !== 'op') return;
+        if (k === 'fx') { e.fx = JSON.parse(JSON.stringify(S.style.fx)).filter((f) => DL.fxAllowed(e, f.type)); return; }
+        e[k] = JSON.parse(JSON.stringify(S.style[k]));
+      });
+      DL.fitText(e);
+    });
+    commit(); renderInspector(); renderLayers(); queue();
   }
   function pageProp(t, done) {
     const pg = PG(), k = t.dataset.pk;
@@ -978,6 +1081,8 @@
     const handled = () => { ev.preventDefault(); };
     if (mod && (k === 'z' || k === 'Z')) { handled(); return ev.shiftKey ? doRedo() : doUndo(); }
     if (mod && (k === 'y' || k === 'Y')) { handled(); return doRedo(); }
+    if (mod && ev.altKey && (k === 'c' || k === 'C' || ev.code === 'KeyC')) { handled(); return copyStyle(); }
+    if (mod && ev.altKey && (k === 'v' || k === 'V' || ev.code === 'KeyV')) { handled(); return pasteStyle(); }
     if (mod && (k === 'c' || k === 'C')) { if (copySel()) handled(); return; }
     if (mod && (k === 'x' || k === 'X')) { if (copySel()) { handled(); del(); } return; }
     if (mod && (k === 'd' || k === 'D')) { handled(); return duplicate(); }

@@ -16,13 +16,27 @@
   DL.deviceOf = (w) => (DL.WIDTHS.find((d) => d.w === w) || { id: 'custom', name: 'CUSTOM' });
 
   const BASE = { op: 1, note: '', name: '', link: null, hidden: false, locked: false };
+  // ds: border/line style (solid, dashed, dotted); sp: border position (inside, center, outside);
+  // fillOp: fill opacity; fx: the effect stack (see DL.FX in render.js); a1/a2: line start/end heads; ah: head size (0 = auto)
+  const SHAPE = { fillOp: 1, ds: 'solid', sp: 'center', fx: [] };
+  const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
   DL.DEFAULTS = {
-    box: { w: 320, h: 200, fill: '#ececea', stroke: '', sw: 0, r: 0, shadow: 0, dash: false },
-    text: { w: 320, h: 24, text: 'Text', font: '"Helvetica Neue", Helvetica, Arial, sans-serif', fs: 18, fw: 400, color: '#111111', align: 'left', lh: 1.4, ls: 0, italic: false, underline: false, upper: false, fill: '' },
-    button: { w: 168, h: 48, text: 'Button', font: '"Helvetica Neue", Helvetica, Arial, sans-serif', fs: 16, fw: 600, color: '#ffffff', align: 'center', lh: 1.2, ls: 0, fill: '#111111', stroke: '', sw: 0, r: 6, shadow: 0, italic: false, underline: false, upper: false },
-    image: { w: 360, h: 240, asset: null, fit: 'cover', r: 0, fill: '#e4e4e0', stroke: '', sw: 0, shadow: 0 },
-    ellipse: { w: 160, h: 160, fill: '#d6d6d2', stroke: '', sw: 0, shadow: 0, dash: false },
-    line: { w: 240, h: 0, stroke: '#111111', sw: 2, dash: false }
+    box: Object.assign({ w: 320, h: 200, fill: '#ececea', stroke: '', sw: 0, r: 0 }, SHAPE),
+    text: Object.assign({ w: 320, h: 24, text: 'Text', font: FONT, fs: 18, fw: 400, color: '#111111', align: 'left', lh: 1.4, ls: 0, italic: false, underline: false, upper: false, fill: '', stroke: '', sw: 0 }, SHAPE),
+    button: Object.assign({ w: 168, h: 48, text: 'Button', font: FONT, fs: 16, fw: 600, color: '#ffffff', align: 'center', lh: 1.2, ls: 0, fill: '#111111', stroke: '', sw: 0, r: 6, italic: false, underline: false, upper: false }, SHAPE),
+    image: Object.assign({ w: 360, h: 240, asset: null, fit: 'cover', r: 0, fill: '#e4e4e0', stroke: '', sw: 0 }, SHAPE),
+    ellipse: Object.assign({ w: 160, h: 160, fill: '#d6d6d2', stroke: '', sw: 0 }, SHAPE),
+    line: { w: 240, h: 0, stroke: '#111111', sw: 2, ds: 'solid', cap: 'round', a1: 'none', a2: 'none', ah: 0, fx: [] }
+  };
+  // Saves from before effects: the single SHADOW slider becomes a drop shadow, DASHED becomes a border style
+  DL.migrate = function (e) {
+    if (e.shadow > 0 && !(e.fx && e.fx.length)) {
+      e.fx = [{ type: 'drop', on: true, x: 0, y: Math.round(e.shadow / 3), blur: e.shadow, spread: 0, color: '#000000', op: Math.round(Math.min(0.5, 0.08 + e.shadow / 120) * 100) / 100 }];
+    }
+    if (e.dash && (!e.ds || e.ds === 'solid')) e.ds = 'dashed';
+    delete e.shadow; delete e.dash;
+    if (!Array.isArray(e.fx)) e.fx = [];
+    return e;
   };
   DL.TYPE_NAMES = { box: 'BOX', text: 'TEXT', button: 'BUTTON', image: 'IMAGE', ellipse: 'ELLIPSE', line: 'LINE' };
   DL.make = function (type, props) {
@@ -66,7 +80,7 @@
       pg.width = Number(pg.width) || 1440; pg.height = Number(pg.height) || 1600; pg.bg = pg.bg || '#ffffff';
       pg.note = pg.note || '';
       pg.els = (Array.isArray(pg.els) ? pg.els : []).filter((e) => e && DL.DEFAULTS[e.type]).map((e) =>
-        Object.assign({ id: uid(), x: 0, y: 0 }, BASE, JSON.parse(JSON.stringify(DL.DEFAULTS[e.type])), e));
+        DL.migrate(Object.assign({ id: uid(), x: 0, y: 0 }, BASE, JSON.parse(JSON.stringify(DL.DEFAULTS[e.type])), e)));
     });
     return p;
   };
