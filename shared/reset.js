@@ -1,4 +1,4 @@
-/* PACE // RESET: take a break. Four kinds of rest, 1 to 10 minutes, a place to put down a thought, and a soft tone.
+/* PACE // RESET: take a break. Four kinds of rest, any whole number of minutes up to 60, a place to put down a thought, and a soft tone.
  * It keeps no record on purpose: nothing here feeds the hub, a streak or a score. The only things saved are the last
  * choices and the note, in localStorage 'pace.reset' { kind, min, tone, note }.
  * reset.html?from=<lab id> sends you back to that lab. The clock runs on real time, so a locked phone doesn't stretch it. */
@@ -111,15 +111,32 @@
 
   var form = $('rs-form');
   if (!KINDS.hasOwnProperty(saved.kind)) saved.kind = 'breath';
-  if ([1, 3, 5, 10].indexOf(saved.min) < 0) saved.min = 3;
+  if (!(saved.min >= 1 && saved.min <= 60 && saved.min % 1 === 0)) saved.min = 3;
   if (typeof saved.note !== 'string') saved.note = '';
   saved.tone = saved.tone !== false;
   form.elements.kind.value = saved.kind;
-  form.elements.min.value = String(saved.min);
+  // Length: one of the four buttons, or a number of your own. An empty field falls back to the last length used.
+  var own = $('own-min');
+  function showMin() {
+    var preset = [1, 3, 5, 10].indexOf(saved.min) >= 0;
+    form.querySelectorAll('[name=min]').forEach(function (r) { r.checked = preset && Number(r.value) === saved.min; });
+    own.value = preset ? '' : saved.min;
+    $('own').classList.toggle('on', !preset);
+  }
+  showMin();
+  form.addEventListener('change', function (e) { if (e.target.name === 'min') { own.value = ''; $('own').classList.remove('on'); } });
+  own.addEventListener('input', function () {
+    var has = own.value !== '';
+    $('own').classList.toggle('on', has);
+    if (has) form.querySelectorAll('[name=min]').forEach(function (r) { r.checked = false; });
+  });
+  own.addEventListener('blur', showMin); // shows what will really be used: 90 becomes 60, 2.5 becomes 3
   $('note').value = saved.note;
   $('tone').checked = saved.tone;
   var keep = function () {
-    saved.kind = form.elements.kind.value; saved.min = Number(form.elements.min.value);
+    saved.kind = form.elements.kind.value; 
+    var picked = Number(form.elements.min.value || own.value);
+    if (picked) saved.min = Math.max(1, Math.min(60, Math.round(picked)));
     saved.note = $('note').value.trim(); saved.tone = $('tone').checked;
     save();
   };

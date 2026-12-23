@@ -7,7 +7,7 @@
   <!-- RESET: the one PACE page that asks for nothing. No score, no streak, no history. See shared/reset.js. -->
   <script src="shared/labs.js?v=22"></script>
   <script src="shared/pace-theme.js?v=28"></script>
-  <link rel="stylesheet" href="shared/reset.css?v=1" />
+  <link rel="stylesheet" href="shared/reset.css?v=2" />
 </head>
 <body>
   <main id="start" class="rs-start">
@@ -28,6 +28,7 @@
         <label><input type="radio" name="min" value="3" checked /><span>3 min</span></label>
         <label><input type="radio" name="min" value="5" /><span>5 min</span></label>
         <label><input type="radio" name="min" value="10" /><span>10 min</span></label>
+        <label class="rs-own" id="own"><input type="number" id="own-min" min="1" max="60" step="1" inputmode="numeric" placeholder="Other" aria-label="Your own number of minutes, 1 to 60" /><em>min</em></label>
       </fieldset>
       <div class="rs-note">
         <label for="note">Something on your mind? Leave it here and pick it up after.</label>
@@ -65,6 +66,6 @@
       </div>
     </div>
   </section>
-  <script defer src="shared/reset.js?v=1"></script>
+  <script defer src="shared/reset.js?v=2"></script>
 </body>
 </html>
