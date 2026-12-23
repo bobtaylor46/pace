@@ -14,7 +14,8 @@
   var ico = {
     hub: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>',
     all: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8.2a.9.9 0 1 1 .9-.9c0 2-1.6 3.4-3.4 3.2-2.4-.2-3.7-2.8-2.9-5C3.6 3.1 6.3 1.8 9 2.6c3.2 1 4.8 4.6 3.7 7.7-1 2.8-3.9 4.3-6.6 3.7" /></svg>',
-    matrix: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 4.4-2.3 7.1H4.3L2 5.9z" /><path d="M8 5l2.9 2.1-1.1 3.4H6.2L5.1 7.1z" /></svg>'
+    matrix: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 4.4-2.3 7.1H4.3L2 5.9z" /><path d="M8 5l2.9 2.1-1.1 3.4H6.2L5.1 7.1z" /></svg>',
+    reset: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 0 12 0z" fill="currentColor" /><circle cx="8" cy="8" r="6" /></svg>'
   };
 
   var groups = cats.concat(labs.some(function (l) { return catOf(l) === '_other'; }) ? [{ id: '_other', name: 'OTHER' }] : [])
@@ -40,6 +41,7 @@
     '<nav class="ps-nav">' +
       '<a class="ps-link" href="' + HUB + '" data-wipe="#ff3b1d">' + ico.hub + 'HUB</a>' +
       '<a class="ps-link" href="' + HUB + '#matrix" data-wipe="#ff3b1d">' + ico.matrix + 'MATRIX</a>' +
+      '<a class="ps-link" href="../../reset.html' + (here ? '?from=' + esc(here) : '') + '">' + ico.reset + 'RESET</a>' +
       groups +
     '</nav>';
 

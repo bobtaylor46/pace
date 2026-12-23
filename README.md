@@ -23,6 +23,12 @@ Double-click `start-pace.cmd`. It runs a local server and opens http://127.0.0.1
 Keep that window open while you train. Everything has to be served from that one address:
 browsers give each address its own storage, and that is what lets the hub see every lab's progress.
 
+## Reset
+
+`reset.html` is the break page: breathing, eyes, body or nothing, for 1 to 10 minutes. It is linked from the hub and from the
+PACE menu in every lab. On purpose it keeps no history and never counts toward a streak or score. It only remembers your
+last choices and the note you left, in `pace.reset`.
+
 ## Labs
 
 Labs are grouped by category on the hub:

@@ -395,7 +395,8 @@
     // Sidebar: every lab, grouped by category (a lab used in the last 7 days gets a lit dot)
     $('#side-nav').innerHTML = `<a class="side-link active" href="#" data-side="top"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" /><rect x="9" y="2" width="5" height="5" /><rect x="2" y="9" width="5" height="5" /><rect x="9" y="9" width="5" height="5" /></svg>HUB</a>
       <button class="side-link" type="button" data-spiral><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 8.2a.9.9 0 1 1 .9-.9c0 2-1.6 3.4-3.4 3.2-2.4-.2-3.7-2.8-2.9-5C3.6 3.1 6.3 1.8 9 2.6c3.2 1 4.8 4.6 3.7 7.7-1 2.8-3.9 4.3-6.6 3.7" /></svg>ALL LABS <em class="tabular">${m.labs.length}</em></button>
-      <a class="side-link ${openCat() === 'matrix' ? 'is-open' : ''}" href="#matrix"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 4.4-2.3 7.1H4.3L2 5.9z" /><path d="M8 5l2.9 2.1-1.1 3.4H6.2L5.1 7.1z" /></svg>MATRIX</a>` +
+      <a class="side-link ${openCat() === 'matrix' ? 'is-open' : ''}" href="#matrix"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l6 4.4-2.3 7.1H4.3L2 5.9z" /><path d="M8 5l2.9 2.1-1.1 3.4H6.2L5.1 7.1z" /></svg>MATRIX</a>
+      <a class="side-link" href="reset.html"><svg class="side-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8a6 6 0 0 0 12 0z" fill="currentColor" /><circle cx="8" cy="8" r="6" /></svg>RESET</a>` +
       m.cats.map((c) => {
         const ls = m.inCat(c.id);
         if (!ls.length) return '';
@@ -461,6 +462,7 @@
           <div class="lx-actions">
             ${go ? `<a class="lx-pill lx-pill-solid" href="labs/${go.id}/index.html">${m.lastOverall ? 'Resume' : 'Start'} ${esc(cap(go.name))}<i aria-hidden="true"></i></a>` : ''}
             ${tryNext ? `<a class="lx-pill" href="labs/${tryNext.id}/index.html">Try ${esc(cap(tryNext.name))}</a>` : ''}
+            <a class="lx-pill" href="reset.html">Take a break</a>
           </div>
         </div>
         <div class="lx-stage">
