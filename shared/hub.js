@@ -492,7 +492,7 @@
     if (window.paceNotan) {
       const up = next && next.row.lab.id;
       window.paceNotan($('.lx-stage'), tiles.map((c) => ({ items: m.inCat(c.id).map(([r]) => ({
-        name: cap(r.lab.name), href: `labs/${r.lab.id}/index.html`, next: r.lab.id === up, on: m.isWeek(r), score: r.last && Number.isFinite(r.score) ? Math.round(r.score) : null,
+        id: r.lab.id, name: cap(r.lab.name), href: `labs/${r.lab.id}/index.html`, next: r.lab.id === up, on: m.isWeek(r), score: r.last && Number.isFinite(r.score) ? Math.round(r.score) : null,
         when: !r.last ? 'Not started' : daysSince(r.last) < 1 ? 'Today' : daysSince(r.last) === 1 ? 'Yesterday' : `${daysSince(r.last)} days ago`
       })) })).filter((g) => g.items.length));
     }

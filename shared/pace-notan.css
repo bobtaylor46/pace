@@ -147,6 +147,19 @@ html[data-pace-theme^="notan"][data-pace-mode] .lx-marks { display: none; }
 .nt-in b { font: 700 clamp(.9375rem, min(12.5cqw, 27cqh), 4.6rem)/.95 var(--font-sans); letter-spacing: -.025em; }
 .nt-in span { display: flex; justify-content: space-between; gap: 8px; font: 500 .875rem/1.25 var(--font-sans); color: var(--t2); }
 .nt-in em { font: 500 .8125rem/1.4 var(--font-mono); font-style: normal; }
+/* the lab that is up next shows its picture: beside the words in a wide cell, between them in a tall one */
+.nt-pic { position: absolute; background: center / cover no-repeat; pointer-events: none; }
+.nt-pic[data-lab="examlab"] { background-size: contain; }
+.nt-pic[data-lab="speakpace"] { background-position: 50% 22%; }
+.nt-pic[data-lab="careerpace"] { background-position: 50% 0; }
+.nt-pic[data-lab="cpepace"] { background-position: 0 50%; }
+@container (min-aspect-ratio: 3/2) {
+  .nt-pic { inset: 0 0 0 52%; }
+  .nt-pic + .nt-in { right: 48%; }
+  .nt-pic + .nt-in b { font-size: clamp(.9375rem, min(8cqw, 27cqh), 4.6rem); }
+}
+@container (max-aspect-ratio: 3/2) { .nt-pic { inset: clamp(44px, 26cqh, 96px) 0 clamp(36px, 16cqh, 56px); } }
+@container (max-height: 120px) or (max-width: 110px) { .nt-pic { display: none; } .nt-pic + .nt-in { right: 0; } }
 .nt-cell { transition: background-color .16s ease, color .16s ease; }
 .nt-cell:hover { background: var(--s-raise); }
 .nt-cell.on:hover { background: var(--s-muted); }

@@ -1,6 +1,6 @@
 /* PACE // NOTAN: composes the hub's slab. The rectangle is cut into one cell per lab, grouped by category, by halving
  * it again and again along its longer side (Dow's exercise of dividing a space with a few straight lines). The lab that
- * is up next gets a larger share, so one shape always leads. Loaded by shared/pace-theme.js for the NOTAN themes;
+ * is up next gets a larger share and its lab's two-tone picture (img/cut-<lab>-ink.png), so one shape always leads. Loaded by shared/pace-theme.js for the NOTAN themes;
  * shared/hub.js calls paceNotan(stage, groups) after each render. */
 (function () {
   'use strict';
@@ -41,6 +41,7 @@
     plate.innerHTML = cells.map(function (c, i) {
       var l = c.lab;
       return '<a class="nt-cell' + (l.next ? ' next' : l.on ? ' on' : '') + '" href="' + esc(l.href) + '" style="--i:' + i + ';--x:' + pc(c.x, W) + ';--y:' + pc(c.y, H) + ';--w:' + pc(c.w, W) + ';--h:' + pc(c.h, H) + '">' +
+        (l.next && l.id ? '<i class="nt-pic" data-lab="' + esc(l.id) + '" style="background-image:url(\'shared/img/cut-' + esc(l.id) + '-ink.png\')"></i>' : '') +
         '<span class="nt-in"><b>' + esc(l.name).replace(/(Pace|Lab)$/, '<wbr>$1') + '</b><span>' + esc(l.next ? 'Up next' : l.when) + (l.score != null ? '<em>' + l.score + '</em>' : '') + '</span></span></a>';
     }).join('');
   }
