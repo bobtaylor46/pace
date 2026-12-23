@@ -197,12 +197,13 @@
     outline: { label: 'EXTRA OUTLINE', d: { w: 2, gap: 4, style: 'solid', color: '#111111', op: 1 } },
     gradient: { label: 'GRADIENT', d: { kind: 'linear', angle: 135, c1: '#6a5cff', c2: '#ff7ab6', op: 1 } },
     lblur: { label: 'LAYER BLUR', d: { amt: 4 } },
-    bblur: { label: 'BACKGROUND BLUR', d: { amt: 16 } }
+    bblur: { label: 'BACKGROUND BLUR', d: { amt: 16 } },
+    refract: { label: 'REFRACTION', d: { amt: 28, edge: 24, lens: 0, disp: 2, light: 0.6 } }
   };
   DL.fxAllowed = function (e, type) {
     if (e.type === 'line') return ['drop', 'glow', 'gradient', 'lblur'].includes(type);
-    if (e.type === 'text' && !e.fill) return !['inner', 'iglow', 'bblur'].includes(type);
-    if (e.type === 'image') return type !== 'gradient';
+    if (e.type === 'text' && !e.fill) return !['inner', 'iglow', 'bblur', 'refract'].includes(type);
+    if (e.type === 'image') return type !== 'gradient' && type !== 'refract';
     return true;
   };
   DL.newFx = (type, props) => Object.assign({ type, on: true }, JSON.parse(JSON.stringify(DL.FX[type].d)), props || {});
@@ -217,6 +218,8 @@
     { id: 'pressed', name: 'Pressed in', fx: [['inner', { x: 3, y: 3, blur: 6, op: 0.25 }], ['inner', { x: -3, y: -3, blur: 6, color: '#ffffff', op: 0.8 }]] },
     { id: 'ring', name: 'Focus ring', fx: [['outline', { w: 3, gap: 3, color: '#3b82f6' }]] },
     { id: 'double', name: 'Double outline', fx: [['outline', { w: 1, gap: 4, color: '#111111' }], ['outline', { w: 1, gap: 9, color: '#111111', op: 0.4 }]] },
+    { id: 'liquid', name: 'Liquid glass (refraction)', props: { fillOp: 0.06 }, fx: [['refract', { amt: 30, edge: 26, disp: 2.5, light: 0.75 }], ['drop', { y: 10, blur: 28, op: 0.18 }]] },
+    { id: 'lens', name: 'Magnifying lens', props: { fillOp: 0 }, fx: [['refract', { amt: 12, edge: 14, lens: 55, disp: 1.5, light: 0.6 }], ['drop', { y: 6, blur: 18, op: 0.2 }]] },
     { id: 'sunset', name: 'Gradient: sunset', fx: [['gradient', { angle: 135, c1: '#ff8a4c', c2: '#ff2e7e' }]] },
     { id: 'ocean', name: 'Gradient: ocean', fx: [['gradient', { angle: 160, c1: '#2563eb', c2: '#06b6d4' }]] },
     { id: 'mono', name: 'Gradient: graphite', fx: [['gradient', { angle: 180, c1: '#3a3a3f', c2: '#0e0e10' }]] }
@@ -347,6 +350,85 @@
     ctx.restore();
   }
 
+  /* Refraction: what is already drawn behind the element is bent, as through a piece of glass. Pixels are pulled
+   * in from beyond the edge, most strongly at the edge and fading over the bevel width (edge); lens magnifies the
+   * middle; disp splits red and blue a little (a colour fringe); light draws a lit rim. Works in device pixels, so
+   * the editor at any zoom and the exported PNG bend the same way. */
+  function refract(ctx, e, f, scale) { // (no Math.hypot in the pixel loop: it is many times slower than sqrt)
+    const m = ctx.getTransform(), cw = ctx.canvas.width, chh = ctx.canvas.height;
+    const b = DL.bbox(e), amt = Math.max(0, f.amt || 0), disp = Math.max(0, f.disp || 0);
+    const pad = amt + disp + 2;
+    const X0 = Math.max(0, Math.floor(m.a * (b.x - pad) + m.e)), Y0 = Math.max(0, Math.floor(m.d * (b.y - pad) + m.f));
+    const X1 = Math.min(cw, Math.ceil(m.a * (b.x + b.w + pad) + m.e)), Y1 = Math.min(chh, Math.ceil(m.d * (b.y + b.h + pad) + m.f));
+    const W = X1 - X0, H = Y1 - Y0;
+    if (W < 2 || H < 2) return;
+    const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+    const tc = tmp.getContext('2d', { willReadFrequently: true });
+    tc.drawImage(ctx.canvas, X0, Y0, W, H, 0, 0, W, H);
+    const sd = tc.getImageData(0, 0, W, H).data, out = tc.createImageData(W, H);
+    const s32 = new Uint32Array(sd.buffer), o32 = new Uint32Array(out.data.buffer);
+    o32.set(s32);
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2, hw = b.w / 2, hh = b.h / 2, ell = e.type === 'ellipse';
+    const r = ell ? 0 : Math.min(e.type === 'text' ? 0 : e.r || 0, hw, hh);
+    const edge = Math.max(1, f.edge || 24), lens = Math.min(0.9, (f.lens || 0) / 200), mn = Math.min(hw, hh);
+    const WM = W - 1.001, HM = H - 1.001;
+    // one bilinear sample of channel c at (px, py)
+    const ch = (px, py, c) => {
+      px = px < 0 ? 0 : px > WM ? WM : px; py = py < 0 ? 0 : py > HM ? HM : py;
+      const x0 = px | 0, y0 = py | 0, fx = px - x0, fy = py - y0, i = (y0 * W + x0) * 4 + c, j = i + W * 4;
+      return (sd[i] + (sd[i + 4] - sd[i]) * fx) * (1 - fy) + (sd[j] + (sd[j + 4] - sd[j]) * fx) * fy;
+    };
+    const dx0 = Math.max(0, Math.floor(m.a * b.x + m.e) - X0), dx1 = Math.min(W, Math.ceil(m.a * (b.x + b.w) + m.e) - X0);
+    const dy0 = Math.max(0, Math.floor(m.d * b.y + m.f) - Y0), dy1 = Math.min(H, Math.ceil(m.d * (b.y + b.h) + m.f) - Y0);
+    const step = DL.draft ? 2 : 1; // the editor computes every other pixel while something is being dragged
+    for (let y = dy0; y < dy1; y += step) {
+      const qy = (y + Y0 + 0.5 - m.f) / m.d - cy;
+      for (let x = dx0; x < dx1; x += step) {
+        const qx = (x + X0 + 0.5 - m.e) / m.a - cx;
+        let dist = 0, nx = 0, ny = 0;
+        if (ell) {
+          const ex = qx / hw, ey = qy / hh; dist = (Math.sqrt(ex * ex + ey * ey) - 1) * mn;
+          const gx = qx / (hw * hw), gy = qy / (hh * hh), gl = Math.sqrt(gx * gx + gy * gy) || 1; nx = gx / gl; ny = gy / gl;
+        } else { // rounded-box distance and outward normal
+          const ax = (qx < 0 ? -qx : qx) - (hw - r), ay = (qy < 0 ? -qy : qy) - (hh - r);
+          const mx = ax > 0 ? ax : 0, my = ay > 0 ? ay : 0, ol = Math.sqrt(mx * mx + my * my);
+          dist = ol + Math.min(ax > ay ? ax : ay, 0) - r;
+          if (ol > 0) { nx = qx < 0 ? -mx / ol : mx / ol; ny = qy < 0 ? -my / ol : my / ol; } else if (ax > ay) nx = qx < 0 ? -1 : 1; else ny = qy < 0 ? -1 : 1;
+        }
+        if (dist > 1) continue;
+        const t = 1 - (dist < 0 ? -dist : 0) / edge, tt = t > 0 ? t : 0, bend = amt * tt * tt;
+        const bx = (cx + qx * (1 - lens)) * m.a + m.e - X0 - 0.5, by = (cy + qy * (1 - lens)) * m.d + m.f - Y0 - 0.5;
+        const ux = nx * m.a, uy = ny * m.d, k = disp * tt;
+        const R = ch(bx + ux * (bend + k), by + uy * (bend + k), 0);
+        const G = ch(bx + ux * bend, by + uy * bend, 1);
+        const B = ch(bx + ux * (bend - k), by + uy * (bend - k), 2);
+        const px = (255 << 24) | ((B + 0.5) << 16) | ((G + 0.5) << 8) | (R + 0.5); // opaque: the page under glass is opaque
+        const o = y * W + x;
+        o32[o] = px;
+        if (step === 2) { if (x + 1 < dx1) o32[o + 1] = px; if (y + 1 < dy1) { o32[o + W] = px; if (x + 1 < dx1) o32[o + W + 1] = px; } }
+      }
+    }
+    tc.putImageData(out, 0, 0);
+    ctx.save();
+    shapePath(ctx, e, 0); ctx.clip();
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.filter = 'none';
+    ctx.drawImage(tmp, X0, Y0);
+    ctx.restore();
+  }
+  // The lit rim of a refracting element: bright on the top-left edge, fainter bottom-right
+  function rim(ctx, e, f) {
+    const b = DL.bbox(e), a = Math.max(0, Math.min(1, f.light || 0));
+    if (!a) return;
+    ctx.save();
+    shapePath(ctx, e, 0); ctx.clip();
+    const g = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+    g.addColorStop(0, 'rgba(255,255,255,' + a + ')'); g.addColorStop(0.4, 'rgba(255,255,255,0)');
+    g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,' + a * 0.55 + ')');
+    ctx.strokeStyle = g; ctx.lineWidth = Math.max(2, Math.min(6, (f.edge || 24) / 6)) * 2;
+    shapePath(ctx, e, 0); ctx.stroke();
+    ctx.restore();
+  }
+
   DL.drawEl = function (ctx, e, scale, onload) {
     if (e.hidden) return;
     scale = scale || 1;
@@ -361,6 +443,8 @@
       ctx.restore();
       return;
     }
+    const rf = e.type === 'image' ? null : active(e, ['refract'])[0];
+    if (rf) refract(ctx, e, rf, scale);
     const bb = active(e, ['bblur'])[0];
     if (bb && bb.amt > 0) backdrop(ctx, e, bb, scale);
     if (e.type === 'image') drawImage(ctx, e, onload);
@@ -369,6 +453,7 @@
       shapePath(ctx, e, 0); ctx.fillStyle = g ? gradient(ctx, e, g) : e.fill; ctx.fill();
       ctx.restore();
     }
+    if (rf) rim(ctx, e, rf);
     if (e.type !== 'text' || e.fill) active(e, ['inner', 'iglow']).forEach((f) => innerShadow(ctx, e, f, scale));
     if (e.stroke && e.sw > 0) strokeShape(ctx, e, e.sw, e.stroke, dsOf(e), e.sp || 'center', 0);
     active(e, ['outline']).forEach((f) => {

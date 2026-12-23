@@ -2608,8 +2608,8 @@ def detect_objects(img, t):
     ext: 'py',
     indent: 4,
     blockOpen: /:\s*(#.*)?$/,
-    finale: 'NEXT STEP: REBUILD L09 WITH NUMPY + OPENCV.',
-    blurb: '9 LEVELS · BEGINNER → EXPERT · ENDS IN FROM-SCRATCH COMPUTER VISION',
+    finale: 'Next step: rebuild L09 with NumPy + OpenCV.',
+    blurb: '9 levels · Beginner → expert · Ends in from-scratch computer vision',
     levels,
     // [pattern, explanation]: first match wins. $1… insert capture groups.
     errorHelp: [

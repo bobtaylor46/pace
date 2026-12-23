@@ -31,9 +31,9 @@
     .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
     .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
     .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
-    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
-    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
-    .inputs { display: flex; align-items: center; gap: 14px; padding: 0 20px; border-left: 1px solid var(--border); font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; color: var(--text-dim); }
+    .brand-name { display: block; font-weight: 800; font-size: .868rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+    .inputs { display: flex; align-items: center; gap: 14px; padding: 0 20px; border-left: 1px solid var(--border); font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
     .inputs b { color: var(--text); font-weight: 700; }
     .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); margin-right: 6px; vertical-align: 1px; }
     .dot.on { background: var(--ok); }
@@ -41,25 +41,25 @@
     main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 120px; }
     .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
     .cell { background: var(--bg); padding: 18px 20px; min-width: 0; }
-    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
-    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .eyebrow { font-family: var(--font-mono); font-size: .768rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
-    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); text-align: right; }
+    .sec-head span { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); text-align: right; }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
-      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      font-family: var(--font-mono); font-size: .786rem; font-weight: 700; letter-spacing: .12em;
       background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
     .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
     .btn:disabled { opacity: .35; cursor: default; }
     .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--signal-ink); }
     .btn.primary:hover:not(:disabled) { background: transparent; color: var(--accent); }
-    .btn.sm { padding: 7px 11px; font-size: .6rem; }
+    .btn.sm { padding: 7px 11px; font-size: .75rem; }
     .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
-    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: max(.9em, .75rem); opacity: .7; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .sub { color: var(--text-muted); font-size: .86rem; line-height: 1.55; }
-    .check { display: flex; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; color: var(--text-muted); cursor: pointer; }
+    .sub { color: var(--text-muted); font-size: .868rem; line-height: 1.55; }
+    .check { display: flex; gap: 8px; align-items: center; font-family: var(--font-mono); font-size: .759rem; letter-spacing: .08em; color: var(--text-muted); cursor: pointer; }
     .check input { accent-color: var(--accent); }
 
     /* Index */
@@ -70,13 +70,13 @@
     .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
     .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
     .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
-    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .777rem; letter-spacing: .08em; color: var(--text-dim); }
     .kv b { color: var(--text); }
     .setup { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
     .mode { text-align: left; padding: 12px; border: 1px solid var(--border); background: transparent; cursor: pointer; }
-    .mode b { display: block; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; }
-    .mode span { display: block; font-size: .78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+    .mode b { display: block; font-family: var(--font-mono); font-size: .777rem; letter-spacing: .12em; }
+    .mode span { display: block; font-size: .832rem; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     .mode.on { border-color: var(--accent); }
     .mode.on b { color: var(--accent); }
 
@@ -85,17 +85,17 @@
     .lv:hover:not(:disabled) { background: var(--bg-card); }
     .lv:disabled { cursor: default; }
     .lv:disabled > * { opacity: .38; }
-    .lv .num { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .14em; color: var(--text-dim); }
+    .lv .num { font-family: var(--font-mono); font-size: .768rem; font-weight: 700; letter-spacing: .1em; color: var(--text-dim); }
     .lv.cleared .num { color: var(--accent); }
     .lv.next { box-shadow: inset 0 0 0 1px var(--accent); }
     .lv h3 { font-size: .9rem; font-weight: 800; letter-spacing: .03em; line-height: 1.25; }
-    .lv .ex { font-size: .78rem; color: var(--text-muted); }
-    .lv .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: .56rem; letter-spacing: .08em; color: var(--text-dim); padding-top: 8px; border-top: 1px solid var(--border); }
+    .lv .ex { font-size: .832rem; color: var(--text-muted); }
+    .lv .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--text-dim); padding-top: 8px; border-top: 1px solid var(--border); }
     .lv .meta b { color: var(--text); font-weight: 700; }
     .insight { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .chip { display: inline-block; padding: 4px 9px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .72rem; }
-    .chip small { color: var(--text-dim); margin-left: 4px; font-size: .6rem; }
-    .runs { margin-top: 10px; font-family: var(--font-mono); font-size: .64rem; }
+    .chip { display: inline-block; padding: 4px 9px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .805rem; }
+    .chip small { color: var(--text-dim); margin-left: 4px; font-size: .75rem; }
+    .runs { margin-top: 10px; font-family: var(--font-mono); font-size: .768rem; }
     .runs div { display: grid; grid-template-columns: 54px 1fr 60px 60px 56px; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); color: var(--text-muted); }
     .runs .p { color: var(--accent); }
     .foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
@@ -121,35 +121,35 @@
     .staff .nm { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
     .staff .hit { fill: transparent; cursor: pointer; }
     .answer { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; letter-spacing: .06em; text-align: center; }
-    .fb { font-family: var(--font-mono); font-size: .8rem; letter-spacing: .04em; min-height: 1.4em; text-align: center; }
+    .fb { font-family: var(--font-mono); font-size: .841rem; letter-spacing: .04em; min-height: 1.4em; text-align: center; }
     .fb.good { color: var(--ok); } .fb.bad { color: var(--danger); }
-    .hint { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; color: var(--text-dim); text-align: center; }
-    .held { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; color: var(--text-dim); }
+    .hint { font-family: var(--font-mono); font-size: .759rem; letter-spacing: .01em; color: var(--text-dim); text-align: center; }
+    .held { font-family: var(--font-mono); font-size: .759rem; letter-spacing: .1em; color: var(--text-dim); }
     .held b { color: var(--text); }
     .meter { height: 6px; background: var(--bg-card-hover); position: relative; margin-top: 10px; }
     .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ok); }
-    .micline { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .1em; color: var(--text-dim); }
+    .micline { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; font-family: var(--font-mono); font-size: .759rem; letter-spacing: .1em; color: var(--text-dim); }
     .micline b { color: var(--text); }
     .micline .meter { width: 120px; margin: 0; }
     input[type=range] { accent-color: var(--accent); }
-    .warn { margin-top: 18px; padding: 12px 16px; border: 1px solid var(--danger); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
-    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+    .warn { margin-top: 18px; padding: 12px 16px; border: 1px solid var(--danger); font-family: var(--font-mono); font-size: .777rem; letter-spacing: .08em; display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
 
     /* Summary */
     .sum { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
     .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; font-family: var(--font-mono); }
-    .sum small { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .1em; color: var(--text-dim); margin-top: 4px; }
-    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .sum small { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); margin-top: 4px; }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .814rem; font-weight: 700; letter-spacing: .12em; }
     .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
 
     /* Bottom bar */
     .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
       height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
-    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
     .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding-top: 10px; }
     .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
     .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
-    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); white-space: nowrap; }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); white-space: nowrap; }
     #pace-return { bottom: 10px !important; }
 
     @media (max-width: 960px) {
@@ -158,11 +158,11 @@
       .live, .sum { grid-template-columns: 1fr 1fr; }
       .inputs { display: none; }
     }
-    @media (max-width: 560px) { .brand-sub { display: none; } .labbar .lb-label { display: none; } .levels, .modes { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .brand-sub, .labbar .lb-seg span { display: none; } .labbar .lb-label { display: none; } .levels, .modes { grid-template-columns: 1fr; } }
   </style>
-  <script src="../../shared/labs.js?v=21"></script>
-  <script src="../../shared/pace-theme.js?v=20"></script>
-  <link rel="stylesheet" href="../../shared/pace-nav.css?v=15" />
+  <script src="../../shared/labs.js?v=22"></script>
+  <script src="../../shared/pace-theme.js?v=27"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -271,13 +271,17 @@
     const PASS_ACC = 90, PER_RUN = 20, LINES_PER_RUN = 3;
 
     /* ═══ Saved data ═══ */
-    const blank = () => ({ v: 2, cleared: 0, best: {}, runs: [], w: {}, sl: {}, mode: 'midi', anyOct: false, micSens: 3 });
+    const blank = () => ({ v: 2, cleared: 0, best: {}, runs: [], w: {}, sl: {}, mode: 'midi', anyOct: false, micSens: 3, deadKeys: [72] }); // deadKeys: keys that sometimes make no sound (your C5)
     let D;
     try { const r = JSON.parse(localStorage.getItem(KEY)); D = r && r.v === 2 ? Object.assign(blank(), r) : blank(); } catch (e) { D = blank(); }
     let saveOk = true;
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); saveOk = true; } catch (e) { saveOk = false; } };
 
     /* Weakness of a note: misses (w) and slowness against the level goal (sl, 1 = on goal). Weak notes come back more. */
+    /* Keys that sometimes make no sound. In a chord they are not required; a note made only of them counts as played
+       if nothing is heard for a while (it may have been pressed without sounding). */
+    const isDead = (m) => (D.deadKeys || []).includes(m);
+    const parseKeys = (txt) => [...new Set(String(txt).split(/[\s,;]+/).map((w) => { const r = /^([A-Ga-g])([#♯b♭]?)(-?\d)$/.exec(w); if (!r) return null; const m = (+r[3] + 1) * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[r[1].toUpperCase()] + (/[#♯]/.test(r[2]) ? 1 : r[2] ? -1 : 0); return m >= 21 && m <= 108 ? m : null; }).filter((m) => m != null))].sort((a, b) => a - b);
     const weak = (nm) => 2.5 * (D.w[nm] || 0) + 2 * Math.max(0, (D.sl[nm] || 1) - 1);
     function genItem(lv, prevKey) {
       const c = [];
@@ -358,12 +362,12 @@
         acc.onstatechange = hook; hook();
       }, () => { midiState = 'blocked'; refreshChrome(); });
     }
-    const midiText = () => ({ off: 'NOT CONNECTED', asking: 'ASKING THE BROWSER…', ok: midiName, none: 'ALLOWED · NO DEVICE PLUGGED IN', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'THIS BROWSER HAS NO WEB MIDI' }[midiState]);
+    const midiText = () => ({ off: 'NOT CONNECTED', asking: 'ASKING THE BROWSER…', ok: midiName, none: 'ALLOWED · NO DEVICE PLUGGED IN', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'This browser has no Web MIDI' }[midiState]);
     /* ═══ Microphone input. The lab knows what should be played, so it checks that instead of transcribing:
        single notes by pitch tracking (YIN); combinations by looking for each target's energy in the spectrum,
        counting only what is new since the note started (so ringing notes don't count), plus any strong peak that no
        target explains (a wrong note). When it can't decide, it asks you. ═══ */
-    const MIC = { state: 'off', ctx: null, input: null, small: null, big: null, td: null, fd: null, ring: [], rms: [], lastOnset: 0, level: -120, hear: null, stream: null };
+    const MIC = { state: 'off', ctx: null, input: null, small: null, big: null, td: null, fd: null, ring: [], rms: [], lastOnset: 0, level: -120, hear: null, cand: null, candN: 0, stream: null };
     const thrDb = () => -64 + (5 - (D.micSens || 3)) * 5; // loudness a note must reach, dBFS: sensitivity 1 → −44 … 5 → −64
     const fOf = (m) => 440 * Math.pow(2, (m - 69) / 12);
     const mOf = (f) => 69 + 12 * Math.log2(f / 440);
@@ -373,11 +377,11 @@
       if (c.state === 'suspended') c.resume();
       if (!MIC.input) {
         MIC.input = c.createGain();
-        MIC.small = c.createAnalyser(); MIC.small.fftSize = 2048; MIC.small.smoothingTimeConstant = 0;
+        MIC.small = c.createAnalyser(); MIC.small.fftSize = 4096; MIC.small.smoothingTimeConstant = 0;
         MIC.big = c.createAnalyser(); MIC.big.fftSize = FFT; MIC.big.smoothingTimeConstant = 0; MIC.big.minDecibels = -150; MIC.big.maxDecibels = 0;
         const mute = c.createGain(); mute.gain.value = 0; // keeps the analysers running without playing the mic back
         MIC.input.connect(MIC.small); MIC.input.connect(MIC.big); MIC.small.connect(mute); MIC.big.connect(mute); mute.connect(c.destination);
-        MIC.td = new Float32Array(2048); MIC.fd = new Float32Array(FFT / 2);
+        MIC.td = new Float32Array(4096); MIC.fd = new Float32Array(FFT / 2);
         setInterval(micTick, 25);
       }
       return c;
@@ -390,16 +394,47 @@
         MIC.stream = st; MIC.ctx.createMediaStreamSource(st).connect(MIC.input); MIC.state = 'ok'; refreshChrome();
       }, () => { MIC.state = 'blocked'; refreshChrome(); });
     }
-    const micText = () => ({ off: 'OFF', asking: 'ASKING THE BROWSER…', ok: 'LISTENING', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'NO MICROPHONE ACCESS IN THIS BROWSER' }[MIC.state]);
-    function yin(buf, sr) { // pitch of the most recent ~40 ms; ap = aperiodicity (low = clear pitch)
-      const W = 1024, tMin = Math.floor(sr / 1400), tMax = Math.min(buf.length - W - 2, Math.floor(sr / 60));
+    const micText = () => ({ off: 'OFF', asking: 'ASKING THE BROWSER…', ok: 'LISTENING', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'No microphone access in this browser' }[MIC.state]);
+    /* YIN over the whole piano, A0 (27.5 Hz) to C8 (4186 Hz), on the newest ~43 ms of sound. The difference function
+       d(τ) = Σ(xᵢ − xᵢ₊τ)² is built from energies and one FFT cross-correlation, so searching 1800 lags stays cheap. */
+    function yin(buf, sr) { // ap = aperiodicity (low = clear pitch)
+      const L = buf.length, W = 2048, tMin = Math.max(2, Math.floor(sr / 5000)), tMax = Math.min(L - W - 2, Math.floor(sr / 26)), n = W + tMax + 2;
+      const F = fftK(8192), re = F.a, im = F.b, re2 = F.c, im2 = F.e, y = F.y, cum = F.cum;
+      for (let i = 0; i < n; i++) y[i] = buf[L - 1 - i]; // newest sample first: the window y[0…W) is the most recent sound
+      re.fill(0); im.fill(0); re2.fill(0); im2.fill(0);
+      for (let i = 0; i < W; i++) re[i] = y[i];
+      for (let i = 0; i < n; i++) re2[i] = y[i];
+      F.run(re, im, false); F.run(re2, im2, false);
+      for (let k = 0; k < 8192; k++) { const ar = re[k], ai = -im[k], br = re2[k], bi = im2[k]; re[k] = ar * br - ai * bi; im[k] = ar * bi + ai * br; }
+      F.run(re, im, true); // re[τ] = Σᵢ<W yᵢ·yᵢ₊τ
+      cum[0] = 0; for (let i = 0; i < n; i++) cum[i + 1] = cum[i] + y[i] * y[i];
       const d = new Float32Array(tMax + 2); let run = 0; d[0] = 1;
-      for (let tau = 1; tau <= tMax + 1; tau++) { let q = 0; for (let i = 0; i < W; i++) { const x = buf[i] - buf[i + tau]; q += x * x; } run += q; d[tau] = run ? (q * tau) / run : 1; }
+      for (let tau = 1; tau <= tMax + 1; tau++) { const q = Math.max(0, cum[W] + cum[tau + W] - cum[tau] - 2 * re[tau]); run += q; d[tau] = run ? (q * tau) / run : 1; }
       let tau = -1;
       for (let t = tMin; t <= tMax; t++) if (d[t] < 0.15) { while (t + 1 <= tMax && d[t + 1] < d[t]) t++; tau = t; break; }
       if (tau < 0) { tau = tMin; for (let t = tMin; t <= tMax; t++) if (d[t] < d[tau]) tau = t; }
       const a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a + c - 2 * b;
       return { f: sr / (tau + (den ? (a - c) / (2 * den) : 0)), ap: b };
+    }
+    const FFTS = {};
+    function fftK(N) { // radix-2 FFT with cached tables and work arrays; run(re, im, inverse) works in place (inverse scales by 1/N)
+      if (FFTS[N]) return FFTS[N];
+      const cs = new Float64Array(N / 2), sn = new Float64Array(N / 2), rev = new Uint32Array(N), lg = Math.log2(N);
+      for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos((2 * Math.PI * i) / N); sn[i] = Math.sin((2 * Math.PI * i) / N); }
+      for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < lg; b++) r |= ((i >> b) & 1) << (lg - 1 - b); rev[i] = r; }
+      const run = (re, im, inv) => {
+        for (let i = 0; i < N; i++) { const j = rev[i]; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+        for (let len = 2; len <= N; len <<= 1) {
+          const half = len >> 1, step = N / len;
+          for (let i = 0; i < N; i += len) for (let k = 0; k < half; k++) {
+            const wr = cs[k * step], wi = inv ? sn[k * step] : -sn[k * step], p = i + k, q = p + half;
+            const vr = re[q] * wr - im[q] * wi, vi = re[q] * wi + im[q] * wr;
+            re[q] = re[p] - vr; im[q] = im[p] - vi; re[p] += vr; im[p] += vi;
+          }
+        }
+        if (inv) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; }
+      };
+      return (FFTS[N] = { run, a: new Float64Array(N), b: new Float64Array(N), c: new Float64Array(N), e: new Float64Array(N), y: new Float64Array(N), cum: new Float64Array(N + 1) });
     }
     const bandMax = (nw, f, cents, hz) => {
       const lo = Math.max(1, Math.floor((f * Math.pow(2, -cents / 1200)) / hz)), hi = Math.min(nw.length - 1, Math.max(lo + 1, Math.ceil((f * Math.pow(2, cents / 1200)) / hz)));
@@ -409,17 +444,41 @@
       const lo = Math.max(1, Math.floor((f * Math.pow(2, -cents / 1200)) / hz)), hi = Math.min(nw.length - 2, Math.max(lo + 1, Math.ceil((f * Math.pow(2, cents / 1200)) / hz)));
       let m = 0; for (let k = lo; k <= hi; k++) if (nw[k] > m && nw[k] >= nw[k - 1] && nw[k] >= nw[k + 1]) m = nw[k]; return m;
     };
+    /* Low piano notes have a weak fundamental (and small mics barely pick it up), so YIN often locks onto the 2nd
+       harmonic and hears G2 as G3. The odd partials settle it: a real G2 also sounds 3×98 and 5×98 Hz, which a G3
+       (196, 392, 588 Hz …) never has. While they are there, step down an octave. */
+    const peakIn = (sp, a, b, hz, local) => { const lo = Math.max(1, Math.floor(a / hz)), hi = Math.min(sp.length - 2, Math.max(lo + 1, Math.ceil(b / hz))); let m = 0; for (let k = lo; k <= hi; k++) if (sp[k] > m && (!local || (sp[k] >= sp[k - 1] && sp[k] >= sp[k + 1]))) m = sp[k]; return m; };
+    const promAt = (sp, f, g, hz) => { // a partial at f that stands above the troughs on both sides (g = spacing of the series)
+      const m = peakIn(sp, f * Math.pow(2, -30 / 1200), f * Math.pow(2, 30 / 1200), hz, true);
+      const w = Math.max(0.2 * g, 3.5 * hz), ref = Math.max(peakIn(sp, f - 0.5 * g, f - w, hz), peakIn(sp, f + w, f + 0.5 * g, hz)); // troughs clear of the window's main lobe
+      return m > 3 * ref ? m : 0;
+    };
+    function trueF(f, sp, hz) {
+      for (let step = 0; step < 2; step++) { // twice at most: the deepest bass can be two octaves away from its loudest partial
+        const h = f / 2;
+        if (h < 26) break;
+        let even = 0; for (let n = 1; n <= 3; n++) even = Math.max(even, promAt(sp, n * f, h, hz));
+        if (!(even > 0)) break;
+        const odd = [1, 3, 5, 7].map((n) => promAt(sp, n * h, h, hz) / even);
+        if (!(odd[1] > 0.07 || odd.filter((r) => r > 0.05).length >= 2 || odd[0] > 0.25)) break; // a clear 3rd partial of the lower note is proof enough: the higher note never has a peak at 1.5× its pitch
+        f = h;
+      }
+      return f;
+    }
     function micTick() {
       const now = performance.now(), sr = MIC.ctx.sampleRate;
       MIC.small.getFloatTimeDomainData(MIC.td);
-      let q = 0; for (let i = 1024; i < 2048; i++) q += MIC.td[i] * MIC.td[i];
+      let q = 0; for (let i = MIC.td.length - 1024; i < MIC.td.length; i++) q += MIC.td[i] * MIC.td[i];
       const db = 10 * Math.log10(q / 1024 + 1e-12), prevMin = MIC.rms.length ? Math.min(...MIC.rms.slice(-5)) : db;
       MIC.level = db; MIC.rms.push(db); if (MIC.rms.length > 8) MIC.rms.shift();
       MIC.big.getFloatFrequencyData(MIC.fd);
       const lin = new Float32Array(NB); for (let k = 0; k < NB; k++) lin[k] = Math.pow(10, MIC.fd[k] / 20);
       MIC.ring.push({ t: now, lin }); if (MIC.ring.length > 16) MIC.ring.shift();
       if (db > thrDb() && db - prevMin > 7 && now - MIC.lastOnset > 150) { MIC.lastOnset = now; micOnset(now, (MIC.ring.find((f) => f.t >= now - 90) || MIC.ring[0]).lin); }
-      if (db > thrDb()) { const p = yin(MIC.td, sr); if (p.ap < 0.2) MIC.hear = Math.round(mOf(p.f)); } else if (db < thrDb() - 8) MIC.hear = null;
+      if (db > thrDb()) { // the shown note changes only after the same new reading repeats: twice just after a key strike, 5× on a ringing note (its fading tail drowns in room noise)
+        const p = yin(MIC.td, sr);
+        if (p.ap < 0.2) { const m = Math.round(mOf(trueF(p.f, lin, sr / FFT))), need = now - MIC.lastOnset < 400 ? 2 : 5; if (m === MIC.hear) MIC.cand = null; else { MIC.candN = m === MIC.cand ? MIC.candN + 1 : 1; MIC.cand = m; if (MIC.candN >= need) { MIC.hear = m; MIC.cand = null; } } }
+      } else if (db < thrDb() - 8) { MIC.hear = null; MIC.cand = null; }
       micListen(now, lin, sr);
       const el = $('#miclive');
       if (el) el.innerHTML = `<span>MIC</span><span class="meter"><i style="width:${Math.max(0, Math.min(100, (db + 80) * 1.4))}%"></i></span><span>HEARING <b>${MIC.hear != null ? plainName(MIC.hear) : '—'}</b></span>`;
@@ -440,10 +499,11 @@
       if (it.ms.length === 1) { // single note: pitch tracking, cross-checked with the spectrum on octave slips
         if (MIC.level < thrDb() - 6) return;
         const p = yin(MIC.td, sr); if (p.ap > 0.2) { st.votes = []; return; }
-        const m = Math.round(mOf(p.f)); st.votes.push(m); if (st.votes.length > 3) st.votes.shift();
+        const m = Math.round(mOf(trueF(p.f, nw, hz))); st.votes.push(m); if (st.votes.length > 3) st.votes.shift();
         if (st.votes.length < 3 || st.votes.some((v) => v !== m)) return;
         const t = it.ms[0];
         if (eq(m, t)) return micHit();
+        if (m === t + 12 && dt < 320) return; // an octave above the target is usually its weak-fundamental illusion: give the spectrum time to show the lower partials
         if (m % 12 === t % 12) {
           const lt = bandMax(nw, fOf(t), 35, hz), lm = bandMax(nw, fOf(m), 35, hz);
           if (m > t ? lt > lm * 0.25 : lm < lt * 0.25) return micHit();
@@ -467,11 +527,12 @@
       const floor = ref * Math.pow(10, -26 / 20), here = new Set();
       it.ms.forEach((t, i) => { const f = fs[i], lv = Math.max(peakAt(nw, f, 35, hz), f < 150 ? Math.min(peakAt(nw, 2 * f, 30, hz), peakAt(nw, 3 * f, 30, hz)) : 0); if (lv > floor) { here.add(t); if (st.prev.has(t)) st.conf.add(t); } });
       st.prev = here;
-      if (it.ms.every((t) => st.conf.has(t))) micHit();
+      const need = it.ms.filter((t) => !isDead(t));
+      if (need.length && need.every((t) => st.conf.has(t))) micHit();
     }
     function micHit() { const it = S.items[S.cur]; complete(it.first, (S.mic.first - S.t0) / 1000); }
     function micWrong(m) {
-      const it = S.items[S.cur]; it.first = false; it.state = 'bad'; it.names = true; S.mic = micFresh();
+      const it = S.items[S.cur]; it.first = false; it.state = 'bad'; it.names = true; S.mic = micFresh(); S.since = performance.now();
       S.fb = it.ms.length === 1 ? `bad|Heard ${plainName(m)}. Play ${namesOf(it.ns)} to go on.` : `bad|Heard ${plainName(m)}, which isn't in it. Play ${namesOf(it.ns)} to go on.`;
       draw();
     }
@@ -504,24 +565,25 @@
       S.prevKey = prev; S.cur = 0; S.phase = 'read'; S.wait = false;
       startItem();
     }
-    function startItem() { const it = S.items[S.cur]; it.state = 'cur'; it.first = true; fresh.clear(); S.mic = micFresh(); S.phase = 'read'; S.t0 = performance.now(); S.fb = ''; draw(); }
+    function startItem() { const it = S.items[S.cur]; it.state = 'cur'; it.first = true; fresh.clear(); S.mic = micFresh(); S.phase = 'read'; S.t0 = S.since = performance.now(); S.fb = ''; draw(); }
     const eq = (a, b) => (D.anyOct ? a % 12 === b % 12 : a === b);
     function judge(m) {
       if (!S || view !== 'drill' || S.wait || S.mode !== 'midi' || S.phase !== 'read') return;
       const it = S.items[S.cur];
       if (!it.ms.some((t) => eq(t, m))) {
-        it.first = false; it.state = 'bad'; it.names = true;
+        it.first = false; it.state = 'bad'; it.names = true; S.since = performance.now();
         S.fb = `bad|You played ${plainName(m)}. Play ${namesOf(it.ns)} to go on.`;
         draw(); return;
       }
-      if (it.ms.every((t) => [...fresh].some((f) => eq(f, t)))) complete(it.first, (performance.now() - S.t0) / 1000);
+      const need = it.ms.filter((t) => !isDead(t));
+      if (need.length && need.every((t) => [...fresh].some((f) => eq(f, t)))) complete(it.first, (performance.now() - S.t0) / 1000);
     }
     function record(it, ok, time) {
-      S.res.push(ok); if (ok) { S.times.push(time); S.last = time; }
+      S.res.push(ok); if (ok && time != null) { S.times.push(time); S.last = time; }
       it.ns.forEach((n) => {
         const nm = nameOf(n);
         D.w[nm] = Math.max(0, Math.min(4, (D.w[nm] || 0) * 0.8 + (ok ? 0 : 1))); if (D.w[nm] < 0.05) delete D.w[nm];
-        if (ok) D.sl[nm] = Math.round(((D.sl[nm] || 1) * 0.7 + 0.3 * Math.min(4, time / S.L.t)) * 1000) / 1000;
+        if (ok && time != null) D.sl[nm] = Math.round(((D.sl[nm] || 1) * 0.7 + 0.3 * Math.min(4, time / S.L.t)) * 1000) / 1000;
       });
       if (!ok) S.missed[it.key] = (S.missed[it.key] || 0) + 1;
     }
@@ -529,10 +591,18 @@
       const it = S.items[S.cur];
       record(it, ok, time); it.state = ok ? 'done' : 'fixed'; S.done++;
       if (S.cur + 1 < S.items.length) { S.cur++; startItem(); return; }
-      S.fb = ok ? `good|${namesOf(it.ns)} · ${time.toFixed(2)}s` : `bad|${namesOf(it.ns)} · counted as a miss`;
+      S.fb = !ok ? `bad|${namesOf(it.ns)} · counted as a miss` : time == null ? `good|${namesOf(it.ns)} · not heard, counted as played` : `good|${namesOf(it.ns)} · ${time.toFixed(2)}s`;
       S.wait = true; draw();
       setTimeout(() => { if (S && view === 'drill') (S.done >= S.total ? finish() : newScreen()); }, S.L.line ? 500 : 280);
     }
+    /* A note made only of keys that may not sound: if nothing comes in for the level's goal time (1.5 s at least), it
+       was probably pressed without sounding, so it counts as played (no time recorded, so the median stays honest). */
+    setInterval(() => {
+      if (!S || view !== 'drill' || S.wait || S.phase !== 'read' || (S.mode !== 'mic' && S.mode !== 'midi')) return;
+      const it = S.items[S.cur];
+      if (!it || !it.ms.every(isDead) || (S.mode === 'mic' ? S.mic.on : fresh.size)) return;
+      if (performance.now() - S.since > Math.max(1500, S.L.t * 1000)) complete(it.first, null);
+    }, 100);
     /* NO CABLE: SPACE when played; then mark yourself. */
     function selfSpace() {
       if (!S || S.mode !== 'self' || S.wait) return;
@@ -558,10 +628,12 @@
       const svg = staffSvg(items, L.clef, { cursor: L.line && !check ? S.cur : null, names: check && !!L.line, clickable: check && !!L.line });
       const [fbc, fbt] = S.fb ? S.fb.split('|') : ['', ''];
       let hint;
-      if (S.mode === 'midi') hint = L.line ? 'PLAY EACH COLUMN, LEFT TO RIGHT · NOTES IN ONE COLUMN TOGETHER' : 'PLAY IT ON YOUR KEYBOARD · ALL NOTES TOGETHER';
-      else if (S.mode === 'mic') hint = S.phase === 'confirm' ? 'NOT SURE I HEARD IT ALL · <span class="kbd">SPACE</span> I PLAYED IT RIGHT · <span class="kbd">X</span> I GOT IT WRONG' : `PLAY IT · THE MICROPHONE IS LISTENING · <span class="kbd">SPACE</span> IF IT DIDN'T HEAR YOU`;
-      else if (!check) hint = `PLAY IT ON YOUR KEYBOARD, THEN PRESS <span class="kbd">SPACE</span>${L.line ? ' FOR EACH COLUMN' : ''}`;
-      else hint = L.line ? 'CLICK EVERY COLUMN YOU GOT WRONG, THEN <span class="kbd">ENTER</span>' : '<span class="kbd">SPACE</span> I PLAYED IT RIGHT · <span class="kbd">X</span> I GOT IT WRONG';
+      if (S.mode === 'midi') hint = L.line ? 'Play each column, left to right · Notes in one column together' : 'Play it on your keyboard · All notes together';
+      else if (S.mode === 'mic') hint = S.phase === 'confirm' ? 'Not sure I heard it all · <span class="kbd">SPACE</span> I played it right · <span class="kbd">X</span> I got it wrong' : `Play it · The microphone is listening · <span class="kbd">SPACE</span> if it didn't hear you`;
+      else if (!check) hint = `Play it on your keyboard, then press <span class="kbd">SPACE</span>${L.line ? ' for each column' : ''}`;
+      else hint = L.line ? 'Click every column you got wrong, then <span class="kbd">ENTER</span>' : '<span class="kbd">SPACE</span> I played it right · <span class="kbd">X</span> I got it wrong';
+      const deadHere = S.mode !== 'self' && S.phase === 'read' && S.items[S.cur] ? S.items[S.cur].ms.filter(isDead) : [];
+      if (deadHere.length) hint += `<br>${deadHere.map(plainName).join(', ')} may not sound · If it doesn't, it counts as played`;
       $('#view').innerHTML = `
         <div class="drill-head"><h2>L${pad2(S.lv + 1)} · ${esc(L.name)}</h2><span class="label">PASS: ${PASS_ACC}% FIRST TRY · MEDIAN ≤ ${L.t.toFixed(1)}s · ESC TO QUIT</span></div>
         <section class="grid live">
@@ -579,7 +651,7 @@
           <div class="hint">${hint}</div>
           ${S.mode === 'midi' ? '<div class="held" id="held"></div>' : ''}${S.mode === 'mic' ? '<div class="micline" id="miclive"></div>' : ''}
         </section>
-        <div class="drill-foot"><span>${D.anyOct ? 'ANY OCTAVE ACCEPTED' : 'EXACT KEYS: THE OCTAVE COUNTS'} · MIDDLE C = C4</span><button class="btn sm" data-go="index">QUIT <span class="kbd">ESC</span></button></div>`;
+        <div class="drill-foot"><span>${D.anyOct ? 'Any octave accepted' : 'Exact keys: the octave counts'} · MIDDLE C = C4</span><button class="btn sm" data-go="index">QUIT <span class="kbd">ESC</span></button></div>`;
       renderHeld(); renderBar();
     }
 
@@ -605,8 +677,8 @@
           <div class="cell"><div class="label">ITEMS RIGHT</div><strong>${ok}/${n}</strong><small>ON THE FIRST TRY</small></div>
           <div class="cell"><div class="label">BEST MEDIAN HERE</div><strong>${sec(b.med == null ? null : b.med)}</strong><small>FROM RUNS AT ${PASS_ACC}%+</small></div>
         </section>
-        <div class="banner ${pass ? '' : 'no'}">${pass ? (firstClear ? `LEVEL ${lv + 1} CLEARED${lv + 1 < LV.length ? ` · L${pad2(lv + 2)} IS OPEN` : ' · ALL LEVELS CLEARED: KEEP PUSHING YOUR TIMES DOWN'}` : 'PASSED AGAIN') : `NOT YET: ${why}`}</div>
-        <div class="sec-head"><h2>MISSED THIS RUN</h2><span>MISSED AND SLOW NOTES COME BACK MORE OFTEN</span></div>
+        <div class="banner ${pass ? '' : 'no'}">${pass ? (firstClear ? `LEVEL ${lv + 1} CLEARED${lv + 1 < LV.length ? ` · L${pad2(lv + 2)} IS OPEN` : ' · ALL LEVELS CLEARED'}` : 'PASSED AGAIN') : `NOT YET: ${why}`}</div>
+        <div class="sec-head"><h2>MISSED THIS RUN</h2><span>Missed and slow notes come back more often</span></div>
         <div>${missed.length ? missed.map(([x, c]) => `<span class="chip">${esc(x)}<small>×${c}</small></span>`).join('') : '<p class="label">NOTHING MISSED</p>'}</div>
         <div class="foot">
           <button class="btn primary" id="again" data-start="${nextLv}">${nextLv !== lv ? `NEXT · L${pad2(nextLv + 1)}` : 'RUN AGAIN'} <span class="kbd">ENTER</span></button>
@@ -649,6 +721,7 @@
               <button class="btn primary" data-start="${nx}">${D.runs.length ? 'CONTINUE' : 'START'} · L${pad2(nx + 1)} ${esc(LV[nx].name)} <span class="kbd">ENTER</span></button>
             </div>
           </div>
+          <div class="cut" aria-hidden="true"></div>
           <div class="cell">
             <div class="label">READING SCORE · 70% LEVELS, 30% RECENT SPEED</div>
             <div class="score-big"><strong>${sc == null ? '—' : sc}</strong><span>/ 100</span></div>
@@ -656,11 +729,11 @@
             <div class="kv"><span>CURRENT LEVEL</span><b>L${pad2(nx + 1)} · GOAL ${LV[nx].t.toFixed(1)}s</b></div>
             <div class="kv"><span>YOUR BEST THERE</span><b>${bm ? bm.toFixed(2) + 's' : '—'}</b></div>
             <div class="kv"><span>RUNS · LAST 7 DAYS</span><b>${D.runs.length} · ${wk}</b></div>
-            ${saveOk ? '' : '<div class="kv"><span style="color:var(--danger)">NOT SAVING: BROWSER STORAGE IS BLOCKED</span></div>'}
+            ${saveOk ? '' : '<div class="kv"><span style="color:var(--danger)">Not saving: browser storage is blocked</span></div>'}
           </div>
         </section>
 
-        <div class="sec-head"><h2>YOUR KEYBOARD</h2><span>HOW THE LAB KNOWS WHAT YOU PLAYED</span></div>
+        <div class="sec-head"><h2>YOUR KEYBOARD</h2><span>How the lab knows what you played</span></div>
         <section class="grid setup">
           <div class="cell">
             <div class="eyebrow">CHECKING</div>
@@ -673,18 +746,20 @@
             <p class="sub" style="margin-top:10px"><span class="dot ${MIC.state === 'ok' ? 'on' : ''}"></span>${esc(micText())}</p>
             <div class="row" style="margin-top:10px">${MIC.state === 'ok' ? '' : '<button class="btn sm" data-mic>START MICROPHONE</button>'}<div class="micline" id="miclive"></div></div>
             <div class="row" style="margin-top:12px"><label class="check">SENSITIVITY <input type="range" id="micsens" min="1" max="5" step="1" value="${D.micSens || 3}"></label></div>
-            <p class="sub" style="margin-top:8px;font-size:.78rem">Play a note: HEARING should show it. If it misses soft notes, raise the sensitivity; if it reacts to noise, lower it. A quiet room and no sustain pedal help.</p>
+            <p class="sub" style="margin-top:8px;font-size:.832rem">Play a note: HEARING should show it. If it misses soft notes, raise the sensitivity; if it reacts to noise, lower it. A quiet room and no sustain pedal help.</p>
           </div>
           <div class="cell">
             <div class="eyebrow">MIDI</div>
             <p class="sub" style="margin-top:10px"><span class="dot ${midiState === 'ok' ? 'on' : ''}"></span>${esc(midiText())}</p>
             <div class="row" style="margin-top:12px">${midiState === 'ok' ? '' : '<button class="btn sm" data-midi>CONNECT MIDI</button>'}<span class="held" id="held"></span></div>
-            <div class="row" style="margin-top:14px"><label class="check"><input type="checkbox" id="anyoct" ${D.anyOct ? 'checked' : ''}> ACCEPT ANY OCTAVE (FOR A SMALL KEYBOARD)</label></div>
-            <p class="sub" style="margin-top:10px;font-size:.78rem">Press a key on your keyboard: it shows up next to HOLDING. Middle C is C4.</p>
+            <div class="row" style="margin-top:14px"><label class="check"><input type="checkbox" id="anyoct" ${D.anyOct ? 'checked' : ''}> Accept any octave (for a small keyboard)</label></div>
+            <p class="sub" style="margin-top:10px;font-size:.832rem">Press a key on your keyboard: it shows up next to HOLDING. Middle C is C4.</p>
+            <div class="row" style="margin-top:14px"><label class="check">KEYS THAT MAY NOT SOUND <input type="text" id="deadkeys" value="${esc((D.deadKeys || []).map(plainName).join(', '))}" placeholder="e.g. C5, F#3" style="width:9rem;padding:4px 8px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text)"></label></div>
+            <p class="sub" style="margin-top:8px;font-size:.832rem">For a key that sometimes stays silent: in a chord it isn't required, and on its own it counts as played if nothing is heard. MIDI and microphone modes.</p>
           </div>
         </section>
 
-        <div class="sec-head"><h2>LEVELS</h2><span>EASY TO HARD · CLEAR ONE TO OPEN THE NEXT · ${PER_RUN} ITEMS A RUN</span></div>
+        <div class="sec-head"><h2>LEVELS</h2><span>Easy to hard · Clear one to open the next · ${PER_RUN} items a run</span></div>
         <section class="grid levels">${LV.map((L, i) => {
           const b = D.best[i] || {}, locked = i > D.cleared;
           return `<button class="cell lv ${i < D.cleared ? 'cleared' : ''} ${i === D.cleared ? 'next' : ''}" data-start="${i}" ${locked ? 'disabled' : ''}>
@@ -693,7 +768,7 @@
             <span class="meta"><span>GOAL <b>${L.t.toFixed(1)}s</b></span><span>BEST <b>${b.med ? b.med.toFixed(2) + 's' : '—'}</b>${b.acc != null ? ` · ${b.acc}%` : ''}</span></span>
           </button>`; }).join('')}</section>
 
-        <div class="sec-head"><h2>WHERE YOU ARE SLOW</h2><span>ACROSS ALL RUNS · THESE COME BACK MORE OFTEN</span></div>
+        <div class="sec-head"><h2>WHERE YOU ARE SLOW</h2><span>Across all runs · These come back more often</span></div>
         <section class="grid insight">
           <div class="cell">
             <div class="eyebrow">SLOWEST NOTES · × YOUR GOAL TIME</div>
@@ -721,9 +796,9 @@
       if (t.closest('[data-mic]')) { micStart(); return; }
       const hit = t.closest('.hit');
       if (hit && S && S.phase === 'check') { const it = S.items[Number(hit.dataset.i)]; it.wrong = !it.wrong; draw(); return; }
-      if (t.closest('#reset') && confirm('Delete every PIANOLAB run and note statistic saved in this browser? This cannot be undone.')) { D = Object.assign(blank(), { mode: D.mode, anyOct: D.anyOct }); save(); renderIndex(); }
+      if (t.closest('#reset') && confirm('Delete every PIANOLAB run and note statistic saved in this browser? This cannot be undone.')) { D = Object.assign(blank(), { mode: D.mode, anyOct: D.anyOct, deadKeys: D.deadKeys }); save(); renderIndex(); }
     });
-    document.addEventListener('change', (e) => { if (e.target.id === 'anyoct') { D.anyOct = e.target.checked; save(); } if (e.target.id === 'micsens') { D.micSens = Number(e.target.value); save(); } });
+    document.addEventListener('change', (e) => { if (e.target.id === 'anyoct') { D.anyOct = e.target.checked; save(); } if (e.target.id === 'micsens') { D.micSens = Number(e.target.value); save(); } if (e.target.id === 'deadkeys') { D.deadKeys = parseKeys(e.target.value); save(); e.target.value = D.deadKeys.map(plainName).join(', '); } });
     // Browsers start audio paused until the page is touched: wake the microphone's audio on the first click or key.
     ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { if (MIC.ctx && MIC.ctx.state === 'suspended') MIC.ctx.resume(); }, true));
     document.addEventListener('keydown', (e) => {
@@ -759,7 +834,7 @@
     }; // for tests
   })();
   </script>
-  <script defer src="../../shared/pace-ambient.js?v=3"></script>
+  <script defer src="../../shared/pace-ambient.js?v=4"></script>
   <script defer src="../../shared/pace-return.js?v=6"></script>
 </body>
 </html>

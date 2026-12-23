@@ -1,17 +1,24 @@
 /* SPEAKPACE // STORAGE  (localStorage key "speakpace.v1", schema v1)
  * {
  *   version: 1, answerMode: 'mic' | 'self' | 'type', pinyin: true, freeRoam: false,
- *   ui: { view: 'index' | 'level', level, phase: 'learn' | 'recognize' | 'produce' | 'sprint', pattern },
- *   levels: { L1: { seen: { patternId: true }, recog: { best, runs }, sprint: { best, runs, cleared } } },
+ *   ui: { view: 'index' | 'level', level, phase: 'learn' | 'recognize' | 'arrange' | 'produce' | 'sprint', pattern },
+ *   levels: { L1: { seen: { patternId: true }, recog: { best, runs }, arrange: { best, runs }, sprint: { best, runs, cleared } } },
  *   items: { 'L1:shi-de:0': { n, ok, last: [bool ≤ 5], ms: [latency ≤ 5], box: 0–5, due: 'YYYY-MM-DD' } },
  *     box/due = spaced review: right → next box (3, 7, 14, 30, 60 days), wrong → box 0 (back tomorrow).
  *     Items saved before review existed have no due date and count as due now.
+ *   voice: { pick: 'recorded' or a speechSynthesis voice name (none = recorded), rate: 0.65–1 },
+ *   vocab: { style: 'choose' | 'type', dir, dirs: { 'en-zh' | 'zh-en': { level: 1–4 or a text id, active: [zh],
+ *     words: { zh: { streak, n, ok, t, seen, known: already knew it, checked: said they don't } } } } },
+ *   texts: { pinyin: 'off' | 'new' | 'all', list: [{ id, t, title, body, words: [[zh, py, en, [meanings]]], grammar, prog: { dir: { active, todo, go } } }] },
+ *   arrange: { from: 'mine' | 'all', size, runs, best, made: [sentences pasted from an AI: { en, zh, tiles, pins, pid, alts }],
+ *     items: { 'sentence without punctuation': { n, ok, last, t } } },
+ *     (vocab, texts and arrange were added later: saves from before them simply start these empty)
  *   log: [{ t, kind, level, label }], activity: { 'YYYY-MM-DD': { reps, ok } }
  * }
  */
 (function () {
   const KEY = 'speakpace.v1';
-  const fresh = () => ({ version: 1, answerMode: null, pinyin: true, freeRoam: false, ui: { view: 'index' }, levels: {}, items: {}, log: [], activity: {} });
+  const fresh = () => ({ version: 1, answerMode: null, pinyin: true, freeRoam: false, ui: { view: 'index' }, voice: {}, levels: {}, items: {}, vocab: {}, texts: {}, arrange: {}, log: [], activity: {} });
   const valid = (s) => s && typeof s === 'object' && s.version === 1 && typeof s.items === 'object' && Array.isArray(s.log);
 
   let state;
@@ -32,6 +39,7 @@
       const l = (state.levels[id] = state.levels[id] || {});
       l.seen = l.seen || {};
       l.recog = l.recog || { best: null, runs: 0 };
+      l.arrange = l.arrange || { best: null, runs: 0 };
       l.sprint = l.sprint || { best: null, runs: 0, cleared: false };
       return l;
     },
@@ -43,6 +51,10 @@
       if (ms != null) it.ms = it.ms.concat(Math.round(ms)).slice(-5);
       it.box = ok ? Math.min((it.box || 0) + 1, INTERVALS.length - 1) : 0;
       it.due = addDays(INTERVALS[it.box]);
+      Store.rep(ok);
+    },
+    // one practice answer of any kind, for today's count and the streak
+    rep(ok) {
       const a = (state.activity[dayKey()] = state.activity[dayKey()] || { reps: 0, ok: 0 });
       a.reps++; if (ok) a.ok++;
     },

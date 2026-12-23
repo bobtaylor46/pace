@@ -1,8 +1,7 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: eight whole-site palettes (DARK, LIGHT, NEON, TERMINAL, MIDNIGHT, ORBIT, SCHEMATIC,
- *   BLUEPRINT). The choice is stored in
+ * - THEMES: two whole-site palettes, NOTAN (dark, the default) and NOTAN LIGHT. The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
- * - In a lab, the lab's own color (labs.js) replaces the theme's signal color and faintly tints its surfaces.
+ *   Both use one accent everywhere: a lab or category has no colour of its own.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
  *   (the hub and the ◂ PACE button set sessionStorage 'pace-wipe' to the wipe's color before leaving).
  */
@@ -27,67 +26,29 @@
   })();
 
   var THEMES = {
-    dark: {
-      name: 'DARK', mode: 'dark',
-      bg: '#0a0a0b', elevated: '#111114', card: '#141417', cardHover: '#1b1b20', inset: '#0c0c0f',
-      border: '#2a2a30', borderStrong: '#52525b', text: '#f5f5f2', muted: '#a1a1aa', dim: '#86868e',
-      signal: '#ff3b1d', ink: '#0a0a0b', danger: '#ff3b1d', h1: ['#ffffff', '#c9c9cf']
+    // NOTAN and NOTAN LIGHT load shared/pace-notan.css and shared/pace-notan.js: a few large masses of dark and light, one
+    // slab per screen for the main thing, and yellow only for what is next or on.
+    notan: {
+      name: 'NOTAN', mode: 'dark', sheet: 'pace-notan.css?v=4', field: 'pace-notan.js?v=1',
+      bg: '#15181a', elevated: '#1a1e20', card: '#202427', cardHover: '#2a2f33', inset: '#111315',
+      border: '#343a3e', borderStrong: '#667075', text: '#eceeed', muted: '#bcc3c5', dim: '#98a1a4',
+      signal: '#ffc928', ink: '#15181a', danger: '#ff7a6b', h1: ['#eceeed', '#eceeed']
     },
-    light: {
-      name: 'LIGHT', mode: 'light',
-      bg: '#f3f2ee', elevated: '#fbfaf7', card: '#ffffff', cardHover: '#f1efea', inset: '#ebe9e3',
-      border: '#dad7ce', borderStrong: '#a29e93', text: '#16161a', muted: '#4a4a53', dim: '#686871',
-      signal: '#c92b16', ink: '#ffffff', danger: '#d92d14', h1: ['#16161a', '#3d3d45']
-    },
-    neon: {
-      name: 'NEON', mode: 'dark',
-      bg: '#0b0716', elevated: '#120c22', card: '#171029', cardHover: '#21173b', inset: '#0e0a1c',
-      border: '#2f2452', borderStrong: '#5f4c92', text: '#f4edff', muted: '#b6a8d8', dim: '#8d82b0',
-      signal: '#ff2bd6', ink: '#0b0716', danger: '#ff4d6d', h1: ['#ffffff', '#7df9ff']
-    },
-    terminal: {
-      name: 'TERMINAL', mode: 'dark',
-      bg: '#040905', elevated: '#07100a', card: '#0a150d', cardHover: '#0f1f13', inset: '#050c07',
-      border: '#17301d', borderStrong: '#2c6338', text: '#d6ffde', muted: '#8cc499', dim: '#679571',
-      signal: '#39ff6a', ink: '#03140a', danger: '#ff5f4a', h1: ['#e6ffea', '#39ff6a']
-    },
-    midnight: {
-      name: 'MIDNIGHT', mode: 'dark',
-      bg: '#0a0f1e', elevated: '#0f162a', card: '#131b32', cardHover: '#1a2440', inset: '#0c1224',
-      border: '#25314f', borderStrong: '#4a5a84', text: '#edf1ff', muted: '#a6b1d0', dim: '#8791ae',
-      signal: '#ffb347', ink: '#0a0f1e', danger: '#ff5a4f', h1: ['#ffffff', '#b9c6ee']
-    },
-    // ORBIT also loads shared/pace-orbit.css (below): space backdrop, planet glow, light type, rounded glass.
-    orbit: {
-      name: 'ORBIT', mode: 'dark', sheet: 'pace-orbit.css?v=1',
-      bg: '#000000', elevated: '#05070b', card: '#0a0e15', cardHover: '#111723', inset: '#030408',
-      border: '#1b2333', borderStrong: '#3b4b66', text: '#eef3f9', muted: '#a2adbf', dim: '#7c889b',
-      signal: '#6fd8ff', ink: '#00131c', danger: '#ff5f57', h1: ['#ffffff', '#8f9bb0']
-    },
-    // SCHEMATIC and BLUEPRINT also load shared/pace-schematic.css: a technical-editorial look taken from
-    // annotated print and instrument design. Flat surfaces with corner brackets, a dot-matrix field, a year dial
-    // with today's position, a DIN-style grotesk for titles and monospace labels. Black, off-white and one accent:
-    // SCHEMATIC is the dark one with international orange; BLUEPRINT is the paper one with cobalt.
-    schematic: {
-      name: 'SCHEMATIC', mode: 'dark', sheet: 'pace-schematic.css?v=19', field: 'pace-field.js?v=12', flat: true, mono: true,
-      bg: '#0a0a0a', elevated: '#101010', card: '#131313', cardHover: '#1a1a1a', inset: '#070707',
-      border: '#262626', borderStrong: '#4a4a4a', text: '#ededea', muted: '#a8a8a4', dim: '#8c8c88',
-      signal: '#ff5a1f', ink: '#0a0a0a', danger: '#ff4f4f', h1: ['#f2f2ef', '#f2f2ef']
-    },
-    blueprint: {
-      name: 'BLUEPRINT', mode: 'light', sheet: 'pace-schematic.css?v=19', field: 'pace-field.js?v=12', flat: true, mono: true,
-      bg: '#e9e8e4', elevated: '#efeeea', card: '#f5f4f1', cardHover: '#fbfaf8', inset: '#e1e0db',
-      border: '#cbc9c3', borderStrong: '#8d8b85', text: '#111111', muted: '#45453f', dim: '#5d5c57',
-      signal: '#1d4ed8', ink: '#ffffff', danger: '#c2261b', h1: ['#111111', '#111111']
+    notanlight: {
+      name: 'NOTAN LIGHT', mode: 'light', sheet: 'pace-notan.css?v=4', field: 'pace-notan.js?v=1',
+      bg: '#e3e7e6', elevated: '#eceeed', card: '#f5f7f6', cardHover: '#ffffff', inset: '#d8dddc',
+      border: '#c3c9c8', borderStrong: '#7d878a', text: '#15181a', muted: '#3f474a', dim: '#525b5e',
+      signal: '#15181a', ink: '#ffffff', danger: '#b3261e', h1: ['#15181a', '#15181a']
     }
   };
-  var id = 'orbit'; // the default theme
+  var id = 'notan'; // the default theme
   try {
-    // ORBIT became the default on 16 Dec 2026: switch everyone to it once; a theme picked after that sticks.
-    if (localStorage.getItem('pace.theme.orbit') !== '1') { localStorage.setItem('pace.theme', 'orbit'); localStorage.setItem('pace.theme.orbit', '1'); }
-    id = localStorage.getItem('pace.theme') || 'orbit';
+    id = localStorage.getItem('pace.theme') || 'notan';
+    // The themes before NOTAN were removed on 23 Dec 2026: a saved choice of one of them becomes NOTAN.
+    if (!THEMES[id]) { id = 'notan'; localStorage.setItem('pace.theme', id); }
+    localStorage.removeItem('pace.theme.orbit');
   } catch (e) { /* storage blocked */ }
-  if (!THEMES[id]) id = 'orbit';
+  if (!THEMES[id]) id = 'notan';
   var T = THEMES[id];
 
   var rgb = function (h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); };
@@ -97,53 +58,37 @@
   var set = function (k, v) { root.style.setProperty(k, v); };
 
   // On light surfaces, the bright lab colors (lime, amber, cyan…) are too pale to read: darken them.
-  var forMode = function (c) { return T.mode === 'light' ? mix(c, '#000000', 0.38) : c; };
-  if (T.mode === 'light') {
-    (window.PACE_CATEGORIES || []).forEach(function (c) { if (c.accent) c.accent = forMode(c.accent); });
-    (window.PACE_LABS || []).forEach(function (l) { if (l.accent) l.accent = forMode(l.accent); });
-  } else {
-    // On dark backgrounds, fully saturated colors "vibrate": take a little of the saturation out (toward a mid gray).
-    var soften = function (c) { return mix(c, '#a0a0a8', 0.14); };
-    (window.PACE_CATEGORIES || []).forEach(function (c) { if (c.accent) c.accent = soften(c.accent); });
-    (window.PACE_LABS || []).forEach(function (l) { if (l.accent) l.accent = soften(l.accent); });
-  }
+  // Each one goes only as dark as it must to read as small text (contrast 4.5:1 and a margin) on the theme's darkest surface.
+  var lum = function (h) { var v = rgb(h).map(function (x) { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  var forMode = function (c) {
+    if (T.mode !== 'light') return c;
+    var out = c, k = 0.38, floor = lum(T.inset) + 0.05;
+    while (k < 0.9 && floor / (lum(out = mix(c, '#000000', k)) + 0.05) < 5.3) k += 0.03;
+    return out;
+  };
+  // One accent for every category and lab
+  (window.PACE_CATEGORIES || []).concat(window.PACE_LABS || []).forEach(function (x) { x.own = x.accent = T.signal; });
 
-  // One-colour themes (SCHEMATIC, BLUEPRINT): the hub shows every category and lab in the theme's own accent.
-  // Each lab keeps its own color as .own: used on the lab's own page and next to its name in the PACE menu.
-  if (T.mono) {
-    var cats0 = window.PACE_CATEGORIES || [];
-    cats0.forEach(function (c) { c.own = c.accent; });
-    (window.PACE_LABS || []).forEach(function (l) {
-      var c = cats0.filter(function (x) { return x.id === l.category; })[0];
-      l.own = l.accent || (c && c.own); l.accent = T.signal;
-    });
-    cats0.forEach(function (c) { c.accent = T.signal; });
-  }
-
-  /* Surfaces from the theme, faintly tinted by tint (the lab's color, or the theme's own signal). */
-  function applyPalette(tint, signal) {
-    var k = T.mode === 'light' ? 0.6 : 1; // tint less on light backgrounds
-    if (tint === T.signal) k *= 0.4;      // the hub: near-neutral surfaces, so the category colors don't fight a red cast
-    if (T.flat) k = 0;                    // SCHEMATIC / BLUEPRINT: true neutrals, the color lives only in the accent
-    set('--accent', signal);
-    set('--signal', signal);
-    set('--rose', signal);
-    set('--signal-ink', T.mode === 'light' ? '#ffffff' : (signal === T.signal ? T.ink : '#0a0a0b'));
-    set('--signal-soft', mix(T.bg, signal, T.mode === 'light' ? 0.12 : 0.16));
-    set('--bg', mix(T.bg, tint, 0.025 * k));
-    set('--bg-elevated', mix(T.elevated, tint, 0.035 * k));
-    set('--bg-card', mix(T.card, tint, 0.045 * k));
-    set('--bg-card-hover', mix(T.cardHover, tint, 0.07 * k));
-    set('--bg-inset', mix(T.inset, tint, 0.03 * k));
-    set('--border', mix(T.border, tint, 0.10 * k));
-    set('--border-strong', mix(T.borderStrong, tint, 0.16 * k));
-  }
-
+  /* Surfaces */
+  ['--accent', '--signal', '--rose'].forEach(function (k) { set(k, T.signal); });
+  set('--signal-ink', T.ink);
+  set('--signal-soft', mix(T.bg, T.signal, T.mode === 'light' ? 0.12 : 0.16));
+  set('--bg', T.bg);
+  set('--bg-elevated', T.elevated);
+  set('--bg-card', T.card);
+  set('--bg-card-hover', T.cardHover);
+  set('--bg-inset', T.inset);
+  set('--border', T.border);
+  set('--border-strong', T.borderStrong);
   set('--text', T.text);
   set('--text-muted', T.muted);
   set('--text-dim', T.dim);
   set('--danger', T.danger);
   set('--danger-soft', mix(T.bg, T.danger, T.mode === 'light' ? 0.12 : 0.14));
+  if (T.mode === 'light') { // status and code colours, made for dark backgrounds
+    var fixed = { ok: '#22c55e', emerald: '#34d399', amber: '#fbbf24', warn: '#f5b942', cyan: '#38bdf8' };
+    Object.keys(fixed).forEach(function (k) { set('--' + k, forMode(fixed[k])); });
+  }
   set('--ok-soft', mix(T.bg, '#22c55e', T.mode === 'light' ? 0.14 : 0.12));
   set('--bg-rgb', rgb(T.bg).join(' '));
   set('--hi-rgb', T.mode === 'light' ? '0 0 0' : '255 255 255'); // faint highlight lines: white on dark, black on light
@@ -151,22 +96,13 @@
   set('--h1-bot', T.h1[1]);
   set('color-scheme', T.mode);
   root.setAttribute('data-pace-theme', id);
-  // Today's place in the year, for the SCHEMATIC year dial: --pace-doy (degrees round the dial) and --pace-day (1-366)
-  (function () {
-    var now = new Date(), start = new Date(now.getFullYear(), 0, 1);
-    var day = Math.floor((now - start) / 864e5) + 1, len = (new Date(now.getFullYear(), 11, 31) - start) / 864e5 + 1;
-    set('--pace-day', String(day));
-    set('--pace-len', String(len));
-    set('--pace-doy', ((day - 0.5) / len * 360).toFixed(2) + 'deg');
-  })();
-  // A theme's own stylesheet (ORBIT, SCHEMATIC, BLUEPRINT), written in while <head> is still being read so the first paint
+  // A theme's own stylesheet, written in while <head> is still being read so the first paint
   // already has it. Absolute address from this script's location, so it also works when PACE is opened as a file.
   if (T.sheet) {
     var src = (document.currentScript && document.currentScript.src) || location.href;
     document.write('<link rel="stylesheet" href="' + new URL(T.sheet, src).href + '">');
   }
-  root.setAttribute('data-pace-mode', T.mode); // (set again below; pace-field.js reads it as it loads)
-  // A theme's background script (SCHEMATIC, BLUEPRINT: shared/pace-field.js, the lit dot field and the date barcode)
+  // A theme's own script (pace-notan.js: the composition on the hub)
   if (T.field) {
     var fsrc = (document.currentScript && document.currentScript.src) || location.href;
     document.write('<script src="' + new URL(T.field, fsrc).href + '"><\/script>');
@@ -177,23 +113,7 @@
 
   var m = location.pathname.match(/\/labs\/([^\/]+)\//);
   var lab = m && (window.PACE_LABS || []).filter(function (l) { return l.id === m[1]; })[0];
-  var cat = lab && (window.PACE_CATEGORIES || []).filter(function (c) { return c.id === lab.category; })[0];
-  var accent = (lab && (lab.own || lab.accent)) || (cat && cat.accent);
-  if (accent) applyPalette(accent, accent);
-  else applyPalette(T.signal, T.signal);
-  if (lab) {
-    root.setAttribute('data-pace-lab', lab.id);
-    if (T.sheet) lab = null; // themes with their own sheet draw their own backdrop instead of the lab photos
-  }
-  if (lab) {
-    // Each lab's own background photo (shared/img/lab-<id>.jpg); pace-nav.css draws it, darkened by the theme.
-    // Absolute address, built from this script's own location: a relative url() in a CSS variable is
-    // resolved against the stylesheet that uses it, which breaks when PACE is opened as a file.
-    var base = (document.currentScript && document.currentScript.src) || location.href;
-    set('--lab-bg', 'url("' + new URL('img/lab-' + lab.id + '.jpg?v=4', base).href + '")');
-    // The same photo with a sideways motion blur (lab-<id>-motion.jpg): pace-nav.css shows it inside every box.
-    set('--lab-motion', 'url("' + new URL('img/lab-' + lab.id + '-motion.jpg?v=3', base).href + '")');
-  }
+  if (lab) root.setAttribute('data-pace-lab', lab.id);
 
   // For the hub's theme picker
   window.PACE_THEMES = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name, swatch: [THEMES[k].bg, THEMES[k].signal] }; });

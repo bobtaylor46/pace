@@ -783,7 +783,7 @@
           <h3>Transfer Score: <span class="tabular" style="color: var(--cyan)">${result.score}</span> / 100</h3>
           <p>${result.label} · ${result.accuracy}% accuracy</p>
           <p class="xfer-best-line tabular">${bestLine}</p>
-          <p class="xfer-note tabular">SAVED SEPARATELY · NOT COUNTED IN 00 INDEX</p>
+          <p class="xfer-note tabular">Saved separately · Not counted in 00 index</p>
         </div>
         <div class="summary-grid${(result.summaryMetrics || []).length === 4 ? " xfer-grid-4" : ""}">${metricsHtml}</div>
         <div class="summary-actions">
@@ -955,7 +955,7 @@
 
   function renderHistory(sessions) {
     if (!sessions.length) {
-      el.historyList.innerHTML = `<div class="empty-state">NO SESSIONS RECORDED</div>`;
+      el.historyList.innerHTML = `<div class="empty-state">No sessions recorded</div>`;
       return;
     }
 

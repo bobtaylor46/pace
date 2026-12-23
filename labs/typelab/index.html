@@ -28,21 +28,21 @@
     .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
     .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
     .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
-    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
-    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+    .brand-name { display: block; font-weight: 800; font-size: .868rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
 
     main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 120px; }
 
     .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
     .cell { background: var(--bg); padding: 18px 20px; }
-    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
-    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .eyebrow { font-family: var(--font-mono); font-size: .768rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
-    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+    .sec-head span { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
-      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      font-family: var(--font-mono); font-size: .786rem; font-weight: 700; letter-spacing: .12em;
       background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
     .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
     .btn:disabled { opacity: .35; cursor: default; }
@@ -50,7 +50,7 @@
     .btn.primary:hover:not(:disabled) { background: transparent; color: var(--accent); }
     .btn.ghost { border-color: var(--border); color: var(--text-dim); }
     .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
-    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: max(.9em, .75rem); opacity: .7; }
 
     /* Index */
     .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
@@ -60,7 +60,7 @@
     .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
     .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
     .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
-    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .777rem; letter-spacing: .08em; color: var(--text-dim); }
     .kv b { color: var(--text); }
 
     .weak { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
@@ -68,39 +68,39 @@
     .kb-row { display: flex; gap: 5px; }
     .kb-row:nth-child(2) { padding-left: 22px; } .kb-row:nth-child(3) { padding-left: 34px; } .kb-row:nth-child(4) { padding-left: 52px; }
     .key { position: relative; width: 44px; height: 44px; border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 4px 6px;
-      font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--text-muted); background: var(--bg); }
-    .key small { font-size: .5rem; font-weight: 400; color: var(--text-dim); text-align: right; }
+      font-family: var(--font-mono); font-size: .841rem; font-weight: 700; color: var(--text-muted); background: var(--bg); }
+    .key small { font-size: .75rem; font-weight: 400; color: var(--text-dim); text-align: right; }
     .key.nodata { color: var(--text-dim); opacity: .5; }
     .key.top { border-color: var(--accent); color: var(--text); }
     .key.top small { color: var(--text); }
     .slips { margin-top: 12px; }
-    .slip { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .72rem; }
-    .slip b { color: var(--danger); } .slip span { color: var(--text-dim); font-size: .62rem; }
-    .chip { display: inline-block; padding: 3px 8px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .7rem; }
+    .slip { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .805rem; }
+    .slip b { color: var(--danger); } .slip span { color: var(--text-dim); font-size: .759rem; }
+    .chip { display: inline-block; padding: 3px 8px; margin: 0 6px 6px 0; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: .795rem; }
 
     .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .lv { display: flex; flex-direction: column; gap: 10px; min-height: 230px; }
     .lv:hover:not(.locked) { background: var(--bg-elevated); }
     .lv .top { display: flex; justify-content: space-between; align-items: baseline; }
     .lv h3 { font-size: 1.05rem; font-weight: 800; letter-spacing: .02em; }
-    .lv .ex { font-family: var(--font-mono); font-size: .78rem; color: var(--text-muted); }
+    .lv .ex { font-family: var(--font-mono); font-size: .832rem; color: var(--text-muted); }
     .lv .rows { margin-top: auto; border-top: 1px solid var(--border); }
-    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; color: var(--text-dim); }
+    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--text-dim); }
     .lv .row b { color: var(--text); }
     .lv .btn { width: 100%; }
     .lv.locked > * { opacity: .4; }
-    .state { font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .14em; }
+    .state { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
     .state.cleared { color: var(--accent); } .state.open { color: var(--text); } .state.locked { color: var(--text-dim); }
 
-    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .04em; }
-    th { text-align: left; font-weight: 700; font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .795rem; letter-spacing: .04em; }
+    th { text-align: left; font-weight: 700; font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
     td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
     td.n, th.n { text-align: right; }
     .ok { color: var(--accent) !important; font-weight: 700; } .bad { color: var(--danger) !important; font-weight: 700; }
-    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-dim); border: 1px dashed var(--border); }
+    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .777rem; letter-spacing: .01em; color: var(--text-dim); border: 1px dashed var(--border); }
     .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .how h4 { font-size: .78rem; letter-spacing: .1em; margin: 8px 0 6px; }
-    .how p { font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+    .how h4 { font-size: .832rem; letter-spacing: .1em; margin: 8px 0 6px; }
+    .how p { font-size: .841rem; color: var(--text-muted); line-height: 1.55; }
     .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
 
     /* Typing */
@@ -116,27 +116,27 @@
     .textbox .c.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 20%, transparent); }
     .textbox .c.cur { box-shadow: inset 0 -3px 0 var(--accent); color: var(--text); }
     @keyframes blink { 50% { box-shadow: none; } }
-    .focus-tag { margin-top: 14px; font-family: var(--font-mono); font-size: .62rem; letter-spacing: .12em; color: var(--text-dim); }
+    .focus-tag { margin-top: 14px; font-family: var(--font-mono); font-size: .759rem; letter-spacing: .12em; color: var(--text-dim); }
     .focus-tag b { color: var(--accent); }
-    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
 
     /* Summary */
     .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
     .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; font-family: var(--font-mono); }
-    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .814rem; font-weight: 700; letter-spacing: .12em; }
     .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
     .two { grid-template-columns: 1fr 1fr; }
 
     /* Bottom bar: progress through the 8 levels, on every screen */
     .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
       height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
-    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
     .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding-top: 10px; }
     .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
     .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
     .labbar .lb-seg.next { outline: 1px solid var(--accent); outline-offset: 1px; }
-    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); }
-    .labbar .lb-num { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
+    .labbar .lb-num { font-family: var(--font-mono); font-size: .777rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .labbar .lb-num b { color: var(--accent); font-size: .9rem; }
     #pace-return { bottom: 10px !important; }
 
@@ -144,14 +144,14 @@
       .hero, .how, .weak, .two { grid-template-columns: 1fr; }
       .levels { grid-template-columns: 1fr 1fr; }
       .sum, .live { grid-template-columns: 1fr 1fr; }
-      .key { width: 34px; height: 38px; font-size: .7rem; }
+      .key { width: 34px; height: 38px; font-size: .795rem; }
     }
-    @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
+    @media (max-width: 560px) { .kb, .kb-row { gap: 3px; } .kb-row { margin-left: 0 !important; padding-left: 0 !important; } .key { flex: 1 1 0; width: auto; min-width: 0; padding: 3px; } .key small { display: none; } .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
     @media (prefers-reduced-motion: reduce) { .textbox.idle .c.cur { animation: none; } }
   </style>
-  <script src="../../shared/labs.js?v=21"></script>
-  <script src="../../shared/pace-theme.js?v=20"></script>
-  <link rel="stylesheet" href="../../shared/pace-nav.css?v=15" />
+  <script src="../../shared/labs.js?v=22"></script>
+  <script src="../../shared/pace-theme.js?v=27"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -379,6 +379,7 @@
               <button class="btn" data-focus ${canFocus ? '' : 'disabled'} title="${canFocus ? '' : 'Unlocks after about 60 keystrokes'}">FOCUS DRILL${canFocus ? ` // ${W.top.map((k) => esc(showKey(k))).join(' · ')}` : ''} <span class="kbd">F</span></button>
             </div>
           </div>
+          <div class="cut" aria-hidden="true"></div>
           <div class="cell">
             <div class="label">LAB SCORE</div>
             <div class="score-big"><strong class="mono">${st.score == null ? '—' : st.score}</strong><span>/ 100</span></div>
@@ -390,7 +391,7 @@
           </div>
         </section>
 
-        <div class="sec-head"><h2>YOUR WEAK SPOTS</h2><span>REDDER = MORE MISTAKES · OUTLINED = TOP 3, DRILLED HARDEST</span></div>
+        <div class="sec-head"><h2>YOUR WEAK SPOTS</h2><span>Redder = more mistakes · Outlined = top 3, drilled hardest</span></div>
         <section class="grid weak">
           <div class="cell">
             <div class="label">KEY MAP · ERROR RATE</div>
@@ -404,13 +405,13 @@
           </div>
           <div class="cell">
             <div class="label">MOST COMMON SLIPS · MEANT → TYPED</div>
-            <div class="slips">${slips.length ? slips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.72rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${Math.round(n)}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">NONE YET</p>'}</div>
+            <div class="slips">${slips.length ? slips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.805rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${Math.round(n)}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">NONE YET</p>'}</div>
             <div class="label" style="margin-top:18px">WORDS COMING BACK · ${missed.length}</div>
-            <div style="margin-top:10px">${missed.length ? missed.slice(0, 18).map((w) => `<span class="chip">${esc(w)}</span>`).join('') : '<p class="label">WORDS YOU MISTYPE RETURN HERE UNTIL YOU TYPE THEM CLEANLY TWICE.</p>'}</div>
+            <div style="margin-top:10px">${missed.length ? missed.slice(0, 18).map((w) => `<span class="chip">${esc(w)}</span>`).join('') : '<p class="label">Words you mistype return here until you type them cleanly twice.</p>'}</div>
           </div>
         </section>
 
-        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>KEYS 1–8 START AN OPEN LEVEL · F = FOCUS DRILL</span></div>
+        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>Keys 1–8 start an open level · F = focus drill</span></div>
         <section class="grid levels">
           ${LEVELS.map((L, i) => {
             const d = lvData(i), isOpen = i <= open, state = d.cleared ? 'cleared' : isOpen ? 'open' : 'locked';
@@ -433,9 +434,9 @@
           ${recent.map((x) => `<tr><td>${new Date(x.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase()}</td>
             <td>${x.focus ? 'FOCUS DRILL' : `L${pad2(x.lv)} ${LEVELS[x.lv - 1].name}`}</td><td class="n">${Math.round(x.wpm)}</td><td class="n">${x.acc.toFixed(1)}%</td><td class="n">${x.errors}</td>
             <td class="n ${x.clear ? 'ok' : ''}">${x.clear ? 'CLEARED' : '—'}</td></tr>`).join('')}
-        </tbody></table>` : '<div class="empty">NO RUNS YET · PRESS ENTER TO START LEVEL 01</div>'}
+        </tbody></table>` : '<div class="empty">No runs yet · Press Enter to start level 01</div>'}
 
-        <div class="sec-head"><h2>HOW IT ADAPTS</h2><span>DECAY ${DECAY} PER RUN · RECENT MISTAKES WEIGH MORE</span></div>
+        <div class="sec-head"><h2>HOW IT ADAPTS</h2><span>Decay ${DECAY} per run · Recent mistakes weigh more</span></div>
         <section class="grid how">
           <div class="cell"><span class="eyebrow">KEYS</span><h4>WEAK KEYS GET MORE PRACTICE</h4><p>Each key gets a weakness score from its error rate and how much slower it is than your average key. Words and lines that contain your weak keys are picked more often.</p></div>
           <div class="cell"><span class="eyebrow">WORDS</span><h4>MISTYPED WORDS COME BACK</h4><p>Any word you get wrong returns in later runs until you type it cleanly twice. Older stats fade a little every run, so a key you have fixed stops being drilled.</p></div>
@@ -463,7 +464,7 @@
       const L = LEVELS[lv];
       $('#view').innerHTML = `
         <div class="drill-head"><h2><span class="eyebrow">${S.focus ? 'FOCUS //' : `L${pad2(lv + 1)} //`}</span> ${S.focus ? 'FOCUS DRILL' : L.name}</h2>
-          <span class="label">${S.focus ? 'BUILT FROM YOUR WEAKEST KEYS · NOT A LEVEL ATTEMPT' : `TARGET ${L.wpm} WPM · ${L.acc}% ACCURACY`}</span></div>
+          <span class="label">${S.focus ? 'Built from your weakest keys · Not a level attempt' : `TARGET ${L.wpm} WPM · ${L.acc}% ACCURACY`}</span></div>
         <section class="grid live">
           <div class="cell"><div class="label">WPM</div><strong id="l-wpm">0</strong></div>
           <div class="cell"><div class="label">ACCURACY</div><strong id="l-acc">100%</strong></div>
@@ -472,8 +473,8 @@
         </section>
         <div class="textbox idle" id="tb">${S.chars.map((c, i) => `<span class="c${i === 0 ? ' cur' : ''}">${esc(c)}</span>`).join('')}</div>
         ${S.top.length ? `<div class="focus-tag">ADAPTED TO YOUR WEAK KEYS: ${S.top.map((k) => `<b>${esc(showKey(k))}</b>`).join(' · ')}${b.missUsed ? ` · ${b.missUsed} MISTYPED WORD${b.missUsed > 1 ? 'S' : ''} BACK` : ''}</div>`
-          : b.missUsed ? `<div class="focus-tag">${b.missUsed} MISTYPED WORD${b.missUsed > 1 ? 'S' : ''} BACK FROM EARLIER RUNS</div>` : '<div class="focus-tag">NO MISTAKE DATA YET · THIS RUN STARTS LEARNING YOUR WEAK KEYS</div>'}
-        <div class="drill-foot"><span>START TYPING · TIMER STARTS ON THE FIRST KEY · BACKSPACE FIXES · TAB = NEW TEXT</span>
+          : b.missUsed ? `<div class="focus-tag">${b.missUsed} MISTYPED WORD${b.missUsed > 1 ? 'S' : ''} BACK FROM EARLIER RUNS</div>` : '<div class="focus-tag">No mistake data yet · This run starts learning your weak keys</div>'}
+        <div class="drill-foot"><span>Start typing · Timer starts on the first key · Backspace fixes · Tab = new text</span>
           <button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
       S.spans = [...document.querySelectorAll('#tb .c')];
       clearInterval(ticker);
@@ -586,14 +587,14 @@
           <div class="cell"><div class="label">TIME</div><strong>${(el / 1000).toFixed(1)} S</strong></div>
           <div class="cell"><div class="label">LAB SCORE</div><strong>${st.score}${before.score != null && st.score !== before.score ? ` <span class="label">${st.score > before.score ? '+' : ''}${st.score - before.score}</span>` : ''}</strong></div>
         </section>
-        ${S.focus ? `<div class="banner no">FOCUS DRILLS TRAIN YOUR WEAK KEYS AND COUNT AS RUNS, BUT DON'T CLEAR LEVELS.</div>`
+        ${S.focus ? `<div class="banner no">Focus drills train your weak keys and count as runs, but don't clear levels.</div>`
           : firstClear ? `<div class="banner">LEVEL ${pad2(S.lv + 1)} CLEARED${S.lv + 1 < LEVELS.length ? ` · L${pad2(S.lv + 2)} ${LEVELS[S.lv + 1].name} IS OPEN` : ' · ALL LEVELS CLEARED'}</div>`
           : clearNow ? `<div class="banner">TARGET MET AGAIN · LEVEL ${pad2(S.lv + 1)} ALREADY CLEARED</div>`
           : `<div class="banner no">NOT YET: NEED ${L.wpm} WPM AND ${L.acc}% IN THE SAME RUN · ${wpm < L.wpm ? `${Math.ceil(L.wpm - wpm)} WPM SHORT` : 'SPEED OK'} · ${acc < L.acc ? `${(L.acc - acc).toFixed(1)} PTS OF ACCURACY SHORT` : 'ACCURACY OK'}</div>`}
         <section class="grid two" style="margin-top:18px">
           <div class="cell">
             <div class="label">THIS RUN'S SLIPS · MEANT → TYPED</div>
-            <div class="slips">${runSlips.length ? runSlips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.72rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${n}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">CLEAN RUN · NO SLIPS</p>'}</div>
+            <div class="slips">${runSlips.length ? runSlips.map(([k, n]) => { const [a, b] = k.split('\u0000'); return `<div class="slip"><span style="color:var(--text);font-size:.805rem">${esc(showKey(a))} → <b>${esc(showKey(b))}</b></span><span>×${n}</span></div>`; }).join('') : '<p class="label" style="padding:10px 0">CLEAN RUN · NO SLIPS</p>'}</div>
             ${runKeys.length ? `<div class="label" style="margin-top:16px">KEYS MISSED</div><div style="margin-top:8px">${runKeys.map(([k, v]) => `<span class="chip">${esc(showKey(k))} ×${v.e}</span>`).join('')}</div>` : ''}
           </div>
           <div class="cell">
@@ -649,7 +650,7 @@
     renderIndex();
   })();
   </script>
-  <script defer src="../../shared/pace-ambient.js?v=3"></script>
+  <script defer src="../../shared/pace-ambient.js?v=4"></script>
   <script defer src="../../shared/pace-return.js?v=6"></script>
 </body>
 </html>

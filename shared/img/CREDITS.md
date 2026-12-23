@@ -39,3 +39,7 @@ One photo per lab, shown darkened behind it (also Unsplash, same license).
 | lab-bodypace.jpg | https://unsplash.com/photos/a-row-of-dumbs-in-a-gym-m4Jqyv5VwqY |
 
 The `lab-<id>-motion.jpg` files are the same photos with a sideways motion blur, made for the see-through lab boxes.
+
+The `cut-<lab>-ink.png` and `cut-<lab>-paper.png` files are two-tone versions made for the NOTAN themes, each from its
+`lab-<lab>.jpg`, except BodyPace (cat-physical.jpg), LogicLab (cat-mind.jpg) and CodePace (cat-career.jpg);
+CPEPace is from lab-codepace.jpg.

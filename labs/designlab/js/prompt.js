@@ -77,6 +77,7 @@
     }
     f.filter((x) => x.type === 'lblur').forEach((x) => out.push('filter: blur(' + x.amt + 'px)'));
     f.filter((x) => x.type === 'bblur').forEach((x) => out.push('backdrop-filter: blur(' + x.amt + 'px)'));
+    f.filter((x) => x.type === 'refract').forEach((x) => out.push('refraction (glass that bends what is behind it): ' + x.amt + 'px bend at the edge over a ' + x.edge + 'px bevel' + (x.lens ? ', magnifies the middle ' + x.lens + '%' : '') + (x.disp ? ', ' + x.disp + 'px colour fringe' : '') + (x.light ? ', lit rim' : '') + '. CSS has no direct equivalent: use an SVG feDisplacementMap filter through backdrop-filter, or a small WebGL shader; fall back to backdrop-filter: blur(4px) saturate(160%)'));
     f.filter((x) => x.type === 'outline').forEach((x) => out.push('outline: ' + x.w + 'px ' + (x.style || 'solid') + ' ' + col(x.color, x.op) + '; outline-offset: ' + (x.gap || 0) + 'px'));
     if (!isLine && e.fill && !g && e.fillOp != null && e.fillOp < 1) out.push('background-color: ' + col(e.fill, e.fillOp));
     const ds = e.ds || 'solid';

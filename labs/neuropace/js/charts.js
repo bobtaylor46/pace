@@ -13,7 +13,7 @@
 
   function renderTrendChart(container, sessions) {
     if (!sessions || sessions.length < 2) {
-      container.innerHTML = `<div class="empty-state">RUN 2+ DRILLS TO PLOT TRAJECTORY</div>`;
+      container.innerHTML = `<div class="empty-state">Run 2+ drills to plot trajectory</div>`;
       return;
     }
 
@@ -217,7 +217,7 @@
       if (s.overallIndex !== null) series.push({ index: s.overallIndex, cal: s.calibratedCount, ts: sessions[i].timestamp });
     }
     if (series.length < 2) {
-      container.innerHTML = `<div class="empty-state">RUN 2+ BENCHMARK DRILLS TO PLOT INDEX</div>`;
+      container.innerHTML = `<div class="empty-state">Run 2+ benchmark drills to plot index</div>`;
       return;
     }
 

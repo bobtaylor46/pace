@@ -94,7 +94,7 @@
             </div>
           </div>
 
-          <div class="tabular" style="font-size: 0.84rem; color: var(--text-muted);" id="symbol-streak">
+          <div class="tabular" style="font-size: 0.859rem; color: var(--text-muted);" id="symbol-streak">
             Streak: 0 · Press keys 1–${keyCount} or tap legend cards
           </div>
         </div>

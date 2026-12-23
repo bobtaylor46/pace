@@ -215,7 +215,7 @@
           <span class="history-title"><span class="kind-tag ${kind[1]}">${kind[0]}</span>${esc(e.label)}</span>
           <span class="history-meta">${esc(e.level)} · ${d.toLocaleDateString()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div>
         <div class="history-metrics tabular"><span class="history-score">${e.attempts != null ? e.attempts + (e.attempts === 1 ? ' TRY' : ' TRIES') : ''}</span></div></div>`;
-    }).join('') || '<div class="empty-state">NO ACTIVITY RECORDED</div>';
+    }).join('') || '<div class="empty-state">No activity recorded</div>';
 
     const next = n && n.done
       ? `<div class="next-card"><div class="next-title">TRACK COMPLETE</div><div class="next-sub">ALL ${L().length} LEVELS CLEARED. ${esc(track.finale || "")}</div></div>`
@@ -228,13 +228,14 @@
         <div class="hero-copy">
           <div class="eyebrow">00 // CURRICULUM LAUNCHER · ${esc(track.label)}</div>
           <h1>PROGRAMMING LAB</h1>
-          <p class="hero-desc tabular">${esc(track.blurb)}<br>LOOP PER LEVEL: 01 LEARN → 02 DRILL → 03 BUILD</p>
+          <p class="hero-desc tabular">${esc(track.blurb)}<br>Loop per level: 01 learn → 02 drill → 03 build</p>
           <div class="hero-cta-row">
             <button class="btn btn-primary btn-lg" id="cta-continue" ${n && n.done ? 'disabled' : ''}>${esc(ctaLabel)}</button>
             <button class="btn btn-secondary btn-lg" id="cta-review" ${reviewable.length ? '' : 'disabled'} title="Open a random drill you've already cleared">REVIEW // RANDOM DRILL</button>
             <div class="circuit-meta"><span class="meta-dot"></span><span class="tabular">TODAY: ${todayCount} · STREAK: ${streak}D</span></div>
           </div>
         </div>
+        <div class="cut" aria-hidden="true"></div>
         <div class="hero-index-card">
           <div class="index-header"><span>MASTERY INDEX</span><span class="badge badge-subtle tabular">CLEARED: ${cleared}/${L().length}</span></div>
           <div class="index-score-row">
@@ -247,7 +248,7 @@
 
       <div class="section-head">
         <h2>LEVELS // 01–${pad2(L().length)}</h2>
-        <span class="section-hint tabular">BEGINNER → EXPERT · CTRL+ENTER: CHECK · ALT+ENTER: RUN · ESC: INDEX</span>
+        <span class="section-hint tabular">Beginner → expert · Ctrl+Enter: check · Alt+Enter: run · Esc: index</span>
       </div>
       <div class="modules-grid">
         ${cards}
@@ -265,16 +266,16 @@
 
       <div class="telemetry-grid">
         <section class="panel">
-          <div class="panel-head"><div><h3>${pad2(L().length + 2)} // NEXT ACTION</h3><p class="panel-sub tabular">FIRST UNFINISHED STEP IN THE LOOP</p></div></div>
+          <div class="panel-head"><div><h3>${pad2(L().length + 2)} // NEXT ACTION</h3><p class="panel-sub tabular">First unfinished step in the loop</p></div></div>
           ${next}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>${pad2(L().length + 3)} // SESSION LOG</h3><p class="panel-sub tabular">CLEARS · QUIZZES · BUILDS · ATTEMPTS</p></div></div>
+          <div class="panel-head"><div><h3>${pad2(L().length + 3)} // SESSION LOG</h3><p class="panel-sub tabular">Clears · Quizzes · Builds · Attempts</p></div></div>
           <div class="history-list">${history}</div>
         </section>
         <section class="panel">
           <div class="panel-head">
-            <div><h3>${pad2(L().length + 4)} // DATA</h3><p class="panel-sub tabular">LOCALSTORAGE · SAVED AUTOMATICALLY</p></div>
+            <div><h3>${pad2(L().length + 4)} // DATA</h3><p class="panel-sub tabular">Saved automatically in this browser</p></div>
           </div>
           <div class="storage-feedback hidden" id="storage-feedback" role="status" aria-live="polite"></div>
           <div class="meta-list tabular" style="margin-bottom:12px">
@@ -293,7 +294,7 @@
       <div class="telemetry-grid telemetry-grid-pair">
         <section class="panel">
           <div class="panel-head">
-            <div><h3>${pad2(L().length + 5)} // ACTIVITY</h3><p class="panel-sub tabular">LAST 14 DAYS · CHECKS RUN VS CHECKS PASSED</p></div>
+            <div><h3>${pad2(L().length + 5)} // ACTIVITY</h3><p class="panel-sub tabular">Last 14 days · Checks run vs checks passed</p></div>
             <div class="trend-legend tabular">
               <span class="legend-item"><i class="dot-checks"></i>CHECKS</span>
               <span class="legend-item"><i class="dot-cyan"></i>PASSED</span>
@@ -302,7 +303,7 @@
           ${activityChart()}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>${pad2(L().length + 6)} // WEAK SPOTS</h3><p class="panel-sub tabular">MOST FAILED CHECKS · REVISIT THESE</p></div></div>
+          <div class="panel-head"><div><h3>${pad2(L().length + 6)} // WEAK SPOTS</h3><p class="panel-sub tabular">Most failed checks · Revisit these</p></div></div>
           ${weakSpots()}
         </section>
       </div>`;
@@ -331,7 +332,7 @@
       days.push({ d, checks: e.checks || 0, passes: e.passes || 0 });
     }
     const totalChecks = days.reduce((a, x) => a + x.checks, 0);
-    if (!totalChecks) return '<div class="chart-container"><div class="empty-state">RUN A CHECK TO START THE TRACE</div></div>';
+    if (!totalChecks) return '<div class="chart-container"><div class="empty-state">Run a check to start the trace</div></div>';
     const totalPasses = days.reduce((a, x) => a + x.passes, 0);
     const max = Math.max(...days.map((x) => x.checks));
     const W = 640, H = 170, top = 14, base = 140, slot = W / days.length, bw = slot * 0.56;
@@ -374,7 +375,7 @@
       if (s.project.fails >= 3) items.push({ i, phase: 'build', k: 0, label: `${lv.id} BUILD ${lv.project.title}`, fails: s.project.fails, passed: s.project.passed });
     });
     items.sort((a, b) => (a.passed - b.passed) || (b.fails - a.fails));
-    if (!items.length) return '<div class="empty-state">NO WEAK SPOTS YET<br>ITEMS APPEAR AFTER REPEATED FAILED CHECKS</div>';
+    if (!items.length) return '<div class="empty-state">No weak spots yet<br>Items appear after repeated failed checks</div>';
     return '<div class="history-list">' + items.slice(0, 6).map((x) => `
       <div class="history-row">
         <div class="history-main"><span class="history-title">${esc(x.label)}</span>
@@ -479,7 +480,7 @@
     const doneOf = { learn: learnDone(lv), drill: drillsDone(lv), build: projectDone(lv) };
     $('#phase-bar').innerHTML = `
       <div class="circuit-banner-left"><div class="circuit-banner-title">LOOP</div>
-        <span class="loop-hint">${phaseUnlocked(lv, 'build') ? 'ALL PHASES OPEN' : !phaseUnlocked(lv, 'drill') ? 'PASS THE CHECKPOINT TO UNLOCK DRILLS' : 'PASS EVERY DRILL TO UNLOCK THE BUILD'}</span></div>
+        <span class="loop-hint">${phaseUnlocked(lv, 'build') ? 'ALL PHASES OPEN' : !phaseUnlocked(lv, 'drill') ? 'Pass the checkpoint to unlock drills' : 'Pass every drill to unlock the build'}</span></div>
       <div class="circuit-steps">${PHASES.map((p) => {
         const cls = [ui.phase === p.id ? 'active' : '', doneOf[p.id] ? 'done' : '', phaseUnlocked(lv, p.id) ? '' : 'locked'].join(' ');
         return `<button class="c-step phase-btn ${cls}" data-phase="${p.id}">${p.num} ${p.label}${doneOf[p.id] ? ' ✓' : ''}</button>`;
@@ -488,7 +489,7 @@
       b.onclick = () => {
         const ph = b.dataset.phase;
         if (!phaseUnlocked(lv, ph)) {
-          toast(ph === 'drill' ? 'LOCKED // PASS THE LEARN CHECKPOINT FIRST' : 'LOCKED // PASS EVERY DRILL FIRST', true);
+          toast(ph === 'drill' ? 'Locked // Pass the learn checkpoint first' : 'Locked // Pass every drill first', true);
           return;
         }
         let item = 0;
@@ -540,7 +541,7 @@
   /* ───────────── Editor ───────────── */
   function editorHTML(id, label, compact) {
     return `<div class="editor ${compact ? 'compact' : ''}" id="${id}">
-      <div class="editor-head"><strong>${esc(label)}</strong><span>TAB INDENT · SHIFT+TAB DEDENT · CTRL+ENTER CHECK · ALT+ENTER RUN</span></div>
+      <div class="editor-head"><strong>${esc(label)}</strong><span>Tab indent · Shift+Tab dedent · Ctrl+Enter check · Alt+Enter run</span></div>
       <div class="editor-body"><pre class="gutter" aria-hidden="true"></pre>
         <div class="code-area"><pre class="hl" aria-hidden="true"><code></code></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="${esc(label)}"></textarea></div></div>
     </div>`;
@@ -677,7 +678,7 @@
     $$('.run-action').forEach((b) => { b.disabled = on; });
     if (on) {
       const el = $('.console-out');
-      if (el) el.innerHTML = `<span class="dim">${esc(label || 'RUNNING…')}${runner().status !== 'ready' ? '\nBOOTING THE ' + track.label + ' RUNTIME. THE FIRST LOAD TAKES A FEW SECONDS AND NEEDS INTERNET.' : ''}</span>`;
+      if (el) el.innerHTML = `<span class="dim">${esc(label || 'RUNNING…')}${runner().status !== 'ready' ? '\nStarting the ' + track.label + ' runtime. The first load takes a few seconds and needs internet.' : ''}</span>`;
     }
   }
 
@@ -731,7 +732,7 @@
       <div class="bench-head"><span class="module-tag">C${pad2(i + 1)} // CONCEPT</span><span class="module-best tabular">${i + 1}/${lv.concepts.length}</span></div>
       <h2>${esc(c.title)}</h2>
       <div class="prose">${c.body}</div>
-      ${editorHTML('ex-editor', 'EXAMPLE // EDIT IT, BREAK IT, RUN IT', true)}
+      ${editorHTML('ex-editor', 'Example // Edit it, break it, run it', true)}
       <div class="stdin-box"><div class="editor-head"><strong>STDIN</strong><span>ONE LINE PER input() CALL</span></div><textarea id="ex-stdin" spellcheck="false">${esc(c.stdin || '')}</textarea></div>
       <div class="action-row">
         <button class="btn btn-primary run-action" id="ex-run">RUN [ALT+ENTER]</button>
@@ -766,7 +767,7 @@
           if (graded && picked === oi) cls += right ? ' right' : ' wrong';
           return `<button class="opt ${cls}" data-q="${qi}" data-o="${oi}">${esc(o)}</button>`;
         }).join('')}</div>
-        ${graded ? `<div class="q-why ${right ? 'ok' : 'bad'}">${right ? '✓ ' + q.why : '✕ NOT QUITE. REVIEW THE CONCEPTS AND TRY ANOTHER OPTION.'}</div>` : ''}
+        ${graded ? `<div class="q-why ${right ? 'ok' : 'bad'}">${right ? '✓ ' + q.why : '✕ Not quite. Review the concepts and try another option.'}</div>` : ''}
       </div>`;
     }).join('');
     const answered = qs.every((_, qi) => picks[qi] != null);
@@ -820,7 +821,7 @@
         <span class="module-best tabular" id="drill-status">${drillStatus(ds)}</span></div>
       <h2>${esc(d.title)}</h2>
       <div class="prose">${d.prompt}</div>
-      <p class="loop-hint">${isProgram ? 'PROGRAM MODE // READS input(); THE CHECKER FEEDS ITS OWN INPUTS AND COMPARES WHAT YOU PRINT' : 'MODULE MODE // THE CHECKER CALLS YOUR FUNCTIONS / CLASSES AND INSPECTS WHAT THEY RETURN'}</p>
+      <p class="loop-hint">${isProgram ? 'PROGRAM MODE // READS input(); THE CHECKER FEEDS ITS OWN INPUTS AND COMPARES WHAT YOU PRINT' : 'Module mode // The checker calls your functions / classes and inspects what they return'}</p>
       <div id="drill-banner"></div>
       ${editorHTML('drill-editor', `${lv.id}_${d.id}.${track.ext || "py"}`)}
       ${isProgram ? `<div class="stdin-box"><div class="editor-head"><strong>STDIN FOR RUN</strong><span>ONE LINE PER input() CALL · CHECK USES ITS OWN</span></div><textarea id="drill-stdin" spellcheck="false">${esc(s.stdin[stdinKey] != null ? s.stdin[stdinKey] : d.stdin || '')}</textarea></div>` : ''}
@@ -835,7 +836,7 @@
         <button class="btn btn-secondary" id="drill-next">${lastDrill ? 'BUILD →' : 'NEXT →'}</button>
       </div>
       <div class="reveal hidden" id="drill-hint-box"><div class="reveal-label">HINT</div>${esc(d.hint)}</div>
-      <div class="reveal hidden" id="drill-sol-box"><div class="reveal-label">REFERENCE SOLUTION // READ IT, THEN RETYPE IT FROM MEMORY</div><pre>${hl(strip(d.solution))}</pre></div>
+      <div class="reveal hidden" id="drill-sol-box"><div class="reveal-label">Reference solution // Read it, then retype it from memory</div><pre>${hl(strip(d.solution))}</pre></div>
       ${consoleHTML('drill-out')}
       <div id="drill-results"></div>`;
 
@@ -889,7 +890,7 @@
     $('#drill-next').onclick = () => {
       if (!lastDrill) go('level', { level: ui.level, phase: 'drill', item: i + 1 });
       else if (phaseUnlocked(lv, 'build')) go('level', { level: ui.level, phase: 'build' });
-      else toast('LOCKED // PASS EVERY DRILL TO UNLOCK THE BUILD', true);
+      else toast('Locked // Pass every drill to unlock the build', true);
     };
   }
 
@@ -901,7 +902,7 @@
   function unlockBannerFor(lv, i, justUnlockedBuild) {
     const nextK = lv.drills.findIndex((d) => !(st(lv).drills[d.id] || {}).passed);
     if (drillsDone(lv)) {
-      return `<div class="unlock-banner"><span>${justUnlockedBuild ? 'ALL DRILLS PASSED // BUILD UNLOCKED' : 'DRILL PASSED'}</span><button class="btn btn-ok btn-sm" data-goto="build">GO TO BUILD →</button></div>`;
+      return `<div class="unlock-banner"><span>${justUnlockedBuild ? 'All drills passed // Build unlocked' : 'Drill passed'}</span><button class="btn btn-ok btn-sm" data-goto="build">GO TO BUILD →</button></div>`;
     }
     return `<div class="unlock-banner"><span>DRILL PASSED // ${lv.drills.length - drillsPassed(lv)} LEFT</span><button class="btn btn-ok btn-sm" data-goto="drill" data-item="${nextK}">NEXT OPEN DRILL →</button></div>`;
   }
@@ -946,13 +947,13 @@
       ${pat ? patternHTML(lv, pat, pst, spotted) : ''}`;
 
     if (!spotted && !S.state.freeRoam) {
-      $('#bench').innerHTML = head + `<div class="empty-state">NAME THE PATTERN ABOVE TO OPEN THE EDITOR</div>`;
+      $('#bench').innerHTML = head + `<div class="empty-state">Name the pattern above to open the editor</div>`;
       bindPattern(lv, pat, pst);
       return;
     }
 
     $('#bench').innerHTML = head + `
-      <p class="loop-hint">${isProgram ? 'PROGRAM MODE // READS input(); CHECK RUNS EVERY MILESTONE WITH ITS OWN INPUTS' : 'MODULE MODE // CHECK RUNS EVERY MILESTONE AGAINST YOUR FUNCTIONS AND CLASSES'} · BUILD THEM IN ORDER</p>
+      <p class="loop-hint">${isProgram ? 'Program mode // Reads input(); Check runs every milestone with its own inputs' : 'Module mode // Check runs every milestone against your functions and classes'} · Build them in order</p>
       <div id="proj-banner">${ps.passed ? clearedBanner() : ''}</div>
       ${editorHTML('proj-editor', `${lv.id}_project.${track.ext || "py"}`)}
       ${isProgram ? `<div class="stdin-box"><div class="editor-head"><strong>STDIN FOR RUN</strong><span>ONE LINE PER input() CALL</span></div><textarea id="proj-stdin" spellcheck="false">${esc(s.stdin[stdinKey] != null ? s.stdin[stdinKey] : p.stdin || '')}</textarea></div>` : ''}
@@ -964,7 +965,7 @@
         <button class="btn btn-ghost" id="proj-sol" title="Unlocks after 3 failed checks">REFERENCE BUILD</button>
       </div>
       <div class="reveal hidden" id="proj-hint-box"><div class="reveal-label">HINT</div>${esc(p.hint)}</div>
-      <div class="reveal hidden" id="proj-sol-box"><div class="reveal-label">REFERENCE BUILD // COMPARE DESIGNS, THEN FINISH YOUR OWN</div><pre>${hl(strip(p.solution))}</pre></div>
+      <div class="reveal hidden" id="proj-sol-box"><div class="reveal-label">Reference build // Compare designs, then finish your own</div><pre>${hl(strip(p.solution))}</pre></div>
       ${consoleHTML('proj-out')}
       <div id="proj-results"></div>`;
     bindBanner();
@@ -1112,7 +1113,7 @@
     $('#toggle-roam').onclick = () => {
       S.state.freeRoam = !S.state.freeRoam;
       S.save();
-      toast(S.state.freeRoam ? 'FREE ROAM ON // EVERY LEVEL AND PHASE OPEN' : 'FREE ROAM OFF // GATES RESTORED');
+      toast(S.state.freeRoam ? 'Free roam on // Every level and phase open' : 'Free roam off // Gates restored');
       render();
     };
     $('#runtime-status').onclick = () => runner().ensure().catch(() => {});

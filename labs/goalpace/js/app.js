@@ -41,7 +41,7 @@
 
   function save(kind, label) {
     if (kind) S.log(kind, label);
-    if (!S.save()) toast('SAVE FAILED // BROWSER STORAGE IS FULL OR BLOCKED', true);
+    if (!S.save()) toast('Save failed // Browser storage is full or blocked', true);
   }
 
   /* ───────────── Chrome ───────────── */
@@ -87,7 +87,7 @@
   function goalForm(g) {
     const v = g || { template: 'brand' };
     return `<form class="panel edit-form" data-form="goal" data-id="${esc(v.id || '')}">
-      <div class="panel-head"><div><h3>${g ? 'EDIT GOAL' : 'NEW GOAL'}</h3><p class="panel-sub tabular">A GOAL IS SOMETHING YOU CAN FINISH. NAME IT SO YOU'LL KNOW WHEN IT'S DONE.</p></div></div>
+      <div class="panel-head"><div><h3>${g ? 'EDIT GOAL' : 'NEW GOAL'}</h3><p class="panel-sub tabular">A goal is something you can finish. Name it so you'll know when it's done.</p></div></div>
       <div class="form-grid">
         <label class="field"><span>GOAL *</span><input name="name" maxlength="60" required value="${esc(v.name)}" placeholder="e.g. Launch my brand"></label>
         <label class="field"><span>TARGET DATE</span><input name="date" type="date" value="${esc(v.date)}"></label>
@@ -139,10 +139,11 @@
         <div class="hero-copy">
           <div class="eyebrow">00 // PERSONAL GOALS LAB · THINGS YOU WANT TO BUILD, START OR BECOME</div>
           <h1>GOALPACE</h1>
-          <p class="hero-desc tabular">PICK THE NEXT MILESTONE. WRITE 1–3 ACTIONS FOR THIS WEEK. DO THEM. TICK IT OFF.<br>
-            GOALS: ${act.length} ACTIVE · ${goals.filter((g) => g.status === 'done').length} DONE</p>
+          <p class="hero-desc tabular">Pick the next milestone. Write 1–3 actions for this week. Do them. Tick it off.<br>
+            Goals: ${act.length} active, ${goals.filter((g) => g.status === 'done').length} done</p>
           <div class="hero-cta-row"><button class="btn btn-primary btn-lg" data-act="new-goal">+ NEW GOAL</button></div>
         </div>
+        <div class="cut" aria-hidden="true"></div>
         <div class="hero-index-card">
           <div class="index-header"><span>THIS WEEK</span><span class="badge badge-subtle tabular">SINCE MONDAY</span></div>
           <div class="index-score-row">
@@ -151,29 +152,29 @@
           </div>
           <div class="domain-bars">${act.slice(0, 5).map((g) => `<div class="domain-bar-item">
             <div class="domain-bar-label"><span>${esc(g.name.toUpperCase())}</span><span class="tabular">${pct(g)}%</span></div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct(g)}%"></div></div></div>`).join('') || '<div class="empty-state">NO ACTIVE GOALS</div>'}</div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct(g)}%"></div></div></div>`).join('') || '<div class="empty-state">No active goals</div>'}</div>
         </div>
       </div>
 
       ${form}
-      <div class="section-head"><h2>GOALS // ${goals.length}</h2><span class="section-hint tabular">ACTIVE FIRST, NEAREST TARGET DATE FIRST</span></div>
+      <div class="section-head"><h2>GOALS // ${goals.length}</h2><span class="section-hint tabular">Active first, nearest target date first</span></div>
       ${sorted.length ? `<div class="modules-grid">${sorted.map(goalCard).join('')}</div>`
-        : form ? '' : '<div class="empty-state big">NO GOALS YET. START WITH THE ONE YOU THINK ABOUT MOST.</div>'}
+        : form ? '' : '<div class="empty-state big">No goals yet. Start with the one you think about most.</div>'}
 
       <div class="telemetry-grid">
         <section class="panel">
-          <div class="panel-head"><div><h3>01 // THIS WEEK'S ACTIONS</h3><p class="panel-sub tabular">ALL ACTIVE GOALS · ADD THEM ON EACH GOAL'S PAGE</p></div></div>
+          <div class="panel-head"><div><h3>01 // THIS WEEK'S ACTIONS</h3><p class="panel-sub tabular">All active goals · Add them on each goal's page</p></div></div>
           ${week.length ? `<div class="act-list">${open.concat(week.filter(([, a]) => a.done)).map(([g, a]) => actionRow(g, a, true)).join('')}</div>`
-            : '<div class="empty-state">NO ACTIONS THIS WEEK. OPEN A GOAL AND WRITE ONE.</div>'}
+            : '<div class="empty-state">No actions this week. Open a goal and write one.</div>'}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>02 // LOG</h3><p class="panel-sub tabular">MILESTONES · ACTIONS · JOURNAL</p></div></div>
+          <div class="panel-head"><div><h3>02 // LOG</h3><p class="panel-sub tabular">Milestones · Actions · Journal</p></div></div>
           ${log.length ? `<div class="history-list log-scroll">${log.map((e) => `<div class="history-row"><div class="history-main">
             <span class="history-title"><span class="kind-tag">${kindTag[e.kind] || esc(e.kind).toUpperCase()}</span>${esc(e.label)}</span>
-            <span class="history-meta">${stamp(e.t)}</span></div></div>`).join('')}</div>` : '<div class="empty-state">NO ACTIVITY RECORDED</div>'}
+            <span class="history-meta">${stamp(e.t)}</span></div></div>`).join('')}</div>` : '<div class="empty-state">No activity recorded</div>'}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>03 // DATA</h3><p class="panel-sub tabular">LOCALSTORAGE · SAVED ON EVERY CHANGE</p></div></div>
+          <div class="panel-head"><div><h3>03 // DATA</h3><p class="panel-sub tabular">Saved in this browser on every change</p></div></div>
           <div class="meta-list tabular" style="margin-bottom:12px">
             <div class="meta-row"><span>GOALS</span><strong>${goals.length}</strong></div>
             <div class="meta-row"><span>LOG ENTRIES</span><strong>${st().log.length}</strong></div>
@@ -195,7 +196,7 @@
     const filled = fields.filter((f) => (g.brief[f.id] || '').trim()).length;
     if (editing && editing.kind === 'brief') {
       return `<form class="panel edit-form" data-form="brief" data-id="${g.id}">
-        <div class="panel-head"><div><h3>BRIEF</h3><p class="panel-sub tabular">SHORT ANSWERS. YOU CAN CHANGE THEM AS YOU LEARN.</p></div></div>
+        <div class="panel-head"><div><h3>BRIEF</h3><p class="panel-sub tabular">Short answers. You can change them as you learn.</p></div></div>
         <div class="form-grid">${fields.map((f) => `<label class="field ${f.wide ? 'span-2' : ''}"><span>${f.label}</span>
           <input name="${f.id}" maxlength="240" value="${esc(g.brief[f.id])}" placeholder="${esc(f.ph)}"></label>`).join('')}</div>
         <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">SAVE BRIEF</button>
@@ -203,7 +204,7 @@
       </form>`;
     }
     return `<section class="panel">
-      <div class="panel-head"><div><h3>BRIEF // ${filled}/${fields.length}</h3><p class="panel-sub tabular">THE BRAND ON ONE PAGE</p></div>
+      <div class="panel-head"><div><h3>BRIEF // ${filled}/${fields.length}</h3><p class="panel-sub tabular">The brand on one page</p></div>
         <button class="btn btn-ghost btn-sm" data-act="edit-brief">EDIT</button></div>
       <div class="brief-list">${fields.map((f) => `<div class="brief-row ${f.wide ? 'wide' : ''}"><span>${f.label}</span>
         ${(g.brief[f.id] || '').trim() ? `<strong>${esc(g.brief[f.id])}</strong>` : '<em>—</em>'}</div>`).join('')}</div>
@@ -254,7 +255,7 @@
       <div class="goal-grid">
         <section class="panel">
           <div class="panel-head"><div><h3>MILESTONES // ${doneCount(g)}/${items(g).length}</h3>
-            <p class="panel-sub tabular">IN ORDER · HOVER ONE TO SEE WHAT DONE MEANS · CLICK TO TICK</p></div></div>
+            <p class="panel-sub tabular">In order · Hover one to see what done means · Click to tick</p></div></div>
           ${nx ? `<div class="next-box"><span>NEXT UP</span><strong>${esc(nx.item.label)}</strong>${nx.item.desc ? `<p>${esc(nx.item.desc)}</p>` : ''}</div>`
             : items(g).length ? '<div class="next-box done"><span>ALL MILESTONES DONE</span><strong>Mark the goal DONE, or add the next stage below.</strong></div>' : ''}
           ${g.stages.map((s, i) => stageBlock(g, s, i, nx)).join('')}
@@ -263,14 +264,14 @@
 
         <div class="goal-side">
           <section class="panel">
-            <div class="panel-head"><div><h3>THIS WEEK // ${doneA.length}/${wa.length}</h3><p class="panel-sub tabular">1–3 CONCRETE ACTIONS TOWARD THE NEXT MILESTONE</p></div></div>
+            <div class="panel-head"><div><h3>THIS WEEK // ${doneA.length}/${wa.length}</h3><p class="panel-sub tabular">1–3 concrete actions toward the next milestone</p></div></div>
             <form class="act-add" data-form="action" data-id="${g.id}"><input name="text" maxlength="140" placeholder="${nx ? esc('e.g. for ' + nx.item.label.toLowerCase() + ': …') : 'What will you do this week?'}">
               <button class="btn btn-primary btn-sm" type="submit">ADD</button></form>
-            ${wa.length ? `<div class="act-list">${openA.concat(doneA).map((a) => actionRow(g, a, false)).join('')}</div>` : '<div class="empty-state">NO ACTIONS YET THIS WEEK</div>'}
+            ${wa.length ? `<div class="act-list">${openA.concat(doneA).map((a) => actionRow(g, a, false)).join('')}</div>` : '<div class="empty-state">No actions yet this week</div>'}
           </section>
           ${briefPanel(g)}
           <section class="panel">
-            <div class="panel-head"><div><h3>JOURNAL // ${g.journal.length}</h3><p class="panel-sub tabular">IDEAS, DECISIONS, WHAT YOU LEARNED</p></div></div>
+            <div class="panel-head"><div><h3>JOURNAL // ${g.journal.length}</h3><p class="panel-sub tabular">Ideas, decisions, what you learned</p></div></div>
             <form class="journal-add" data-form="journal" data-id="${g.id}"><textarea name="text" rows="2" maxlength="2000" placeholder="Write a note…"></textarea>
               <button class="btn btn-secondary btn-sm" type="submit">ADD NOTE</button></form>
             ${g.journal.length ? `<div class="journal-list">${g.journal.map((j, i) => `<div class="journal-entry">

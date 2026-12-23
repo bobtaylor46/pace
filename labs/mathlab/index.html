@@ -28,22 +28,22 @@
     .brand { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border: 0; border-right: 1px solid var(--border); background: none; cursor: pointer; text-align: left; }
     .brand-mark { width: 18px; height: 18px; border: 1px solid var(--accent); display: grid; place-items: center; }
     .brand-mark i { width: 6px; height: 6px; background: var(--accent); }
-    .brand-name { display: block; font-weight: 800; font-size: .86rem; letter-spacing: .06em; }
-    .brand-sub { display: block; font-family: var(--font-mono); font-size: .58rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
+    .brand-name { display: block; font-weight: 800; font-size: .868rem; letter-spacing: .06em; }
+    .brand-sub { display: block; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); margin-top: 2px; }
 
     main { max-width: 1240px; margin: 0 auto; padding: 32px 24px 96px; }
 
     /* 1px-rule grid */
     .grid { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); }
     .cell { background: var(--bg); padding: 18px 20px; }
-    .eyebrow { font-family: var(--font-mono); font-size: .64rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); }
-    .label { font-family: var(--font-mono); font-size: .58rem; letter-spacing: .14em; color: var(--text-dim); }
+    .eyebrow { font-family: var(--font-mono); font-size: .768rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); }
+    .label { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
     .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 40px 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
     .sec-head h2 { font-size: 1rem; letter-spacing: .14em; font-weight: 800; }
-    .sec-head span { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+    .sec-head span { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); }
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; cursor: pointer;
-      font-family: var(--font-mono); font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+      font-family: var(--font-mono); font-size: .786rem; font-weight: 700; letter-spacing: .12em;
       background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
     .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
     .btn:disabled { opacity: .35; cursor: default; }
@@ -51,7 +51,7 @@
     .btn.primary:hover { background: transparent; color: var(--accent); }
     .btn.ghost { border-color: var(--border); color: var(--text-dim); }
     .btn.danger:hover { border-color: var(--danger) !important; color: var(--danger) !important; }
-    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: .9em; opacity: .7; }
+    .kbd { display: inline-block; padding: 1px 5px; border: 1px solid currentColor; font-size: max(.9em, .75rem); opacity: .7; }
 
     /* Index */
     .hero { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
@@ -61,7 +61,7 @@
     .score-big { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 18px; }
     .score-big strong { font-size: 4.4rem; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
     .score-big span { font-family: var(--font-mono); color: var(--text-dim); font-size: .9rem; }
-    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--text-dim); }
+    .kv { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: .777rem; letter-spacing: .08em; color: var(--text-dim); }
     .kv b { color: var(--text); }
 
     .levels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -71,24 +71,24 @@
     .lv h3 { font-size: 1.1rem; font-weight: 800; letter-spacing: .02em; }
     .lv .ex { font-family: var(--font-mono); font-size: .9rem; color: var(--text-muted); }
     .lv .rows { margin-top: auto; border-top: 1px solid var(--border); }
-    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .6rem; letter-spacing: .08em; color: var(--text-dim); }
+    .lv .row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: var(--font-mono); font-size: .75rem; letter-spacing: .08em; color: var(--text-dim); }
     .lv .row b { color: var(--text); }
     .lv .btn { width: 100%; }
     .lv.locked > * { opacity: .4; }
-    .lv .state { font-family: var(--font-mono); font-size: .58rem; font-weight: 700; letter-spacing: .14em; }
+    .lv .state { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; letter-spacing: .1em; }
     .lv .state.cleared { color: var(--accent); }
     .lv .state.open { color: var(--text); }
     .lv .state.locked { color: var(--text-dim); }
 
-    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .04em; }
-    th { text-align: left; font-weight: 700; font-size: .56rem; letter-spacing: .14em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+    table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: .795rem; letter-spacing: .04em; }
+    th { text-align: left; font-weight: 700; font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
     td { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--text-muted); }
     td.n, th.n { text-align: right; }
     .fast { color: var(--accent) !important; font-weight: 700; } .slow { color: var(--warn) !important; font-weight: 700; } .miss { color: var(--danger) !important; font-weight: 700; }
-    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-dim); border: 1px dashed var(--border); }
+    .empty { padding: 28px; text-align: center; font-family: var(--font-mono); font-size: .777rem; letter-spacing: .01em; color: var(--text-dim); border: 1px dashed var(--border); }
     .how { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .how h4 { font-size: .78rem; letter-spacing: .1em; margin: 8px 0 6px; }
-    .how p { font-size: .8rem; color: var(--text-muted); line-height: 1.55; }
+    .how h4 { font-size: .832rem; letter-spacing: .1em; margin: 8px 0 6px; }
+    .how p { font-size: .841rem; color: var(--text-muted); line-height: 1.55; }
     .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; gap: 12px; flex-wrap: wrap; }
 
     /* Drill */
@@ -102,32 +102,32 @@
     .timer i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
     .timer.over i { background: var(--warn); }
     .timer .mark { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--text-muted); left: 50%; }
-    .timer-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em; color: var(--text-dim); }
+    .timer-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .12em; color: var(--text-dim); }
     .stage { display: grid; place-items: center; gap: 22px; padding: 64px 0 40px; text-align: center; }
     .problem { font-family: var(--font-mono); font-size: clamp(2.6rem, 8vw, 5.4rem); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
     .stage input { width: min(360px, 90vw); padding: 14px 18px; text-align: center; font-family: var(--font-mono); font-size: 2rem; font-weight: 700;
       background: var(--bg-inset, var(--bg)); border: 1px solid var(--border-strong); outline: none; }
     .stage input:focus { border-color: var(--accent); }
     .stage input.bad { border-color: var(--danger); color: var(--danger); }
-    .verdict { min-height: 1.4em; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; letter-spacing: .14em; }
-    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
+    .verdict { min-height: 1.4em; font-family: var(--font-mono); font-size: .841rem; font-weight: 700; letter-spacing: .14em; }
+    .drill-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); gap: 12px; flex-wrap: wrap; }
 
     /* Summary */
     .sum { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; }
     .sum strong { display: block; font-size: 2rem; font-weight: 800; margin-top: 8px; }
-    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .74rem; font-weight: 700; letter-spacing: .12em; }
+    .banner { margin-top: 18px; padding: 16px 20px; border: 1px solid var(--accent); font-family: var(--font-mono); font-size: .814rem; font-weight: 700; letter-spacing: .12em; }
     .banner.no { border-color: var(--border-strong); color: var(--text-muted); font-weight: 400; }
 
     /* Lab progress: fixed to the bottom of the page, on every screen */
     .labbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 18px;
       height: 50px; padding: 0 20px 0 112px; background: var(--bg); border-top: 1px solid var(--border); }
-    .labbar .lb-label { font-family: var(--font-mono); font-size: .6rem; font-weight: 700; letter-spacing: .16em; color: var(--accent); white-space: nowrap; }
+    .labbar .lb-label { font-family: var(--font-mono); font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: var(--accent); white-space: nowrap; }
     .labbar .lb-track { flex: 1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; padding-top: 10px; }
     .labbar .lb-seg { position: relative; height: 8px; background: var(--bg-card-hover); }
     .labbar .lb-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
     .labbar .lb-seg.next { outline: 1px solid var(--accent); outline-offset: 1px; }
-    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .5rem; letter-spacing: .1em; color: var(--text-dim); }
-    .labbar .lb-num { font-family: var(--font-mono); font-size: .66rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .labbar .lb-seg span { position: absolute; top: -13px; left: 0; font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; color: var(--text-dim); }
+    .labbar .lb-num { font-family: var(--font-mono); font-size: .777rem; font-weight: 700; letter-spacing: .08em; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .labbar .lb-num b { color: var(--accent); font-size: .9rem; }
     #pace-return { bottom: 10px !important; }
     main { padding-bottom: 120px; }
@@ -139,9 +139,9 @@
     }
     @media (max-width: 560px) { .levels { grid-template-columns: 1fr; } .brand-sub { display: none; } .labbar .lb-label, .labbar .lb-seg span { display: none; } }
   </style>
-  <script src="../../shared/labs.js?v=21"></script>
-  <script src="../../shared/pace-theme.js?v=20"></script>
-  <link rel="stylesheet" href="../../shared/pace-nav.css?v=15" />
+  <script src="../../shared/labs.js?v=22"></script>
+  <script src="../../shared/pace-theme.js?v=27"></script>
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -249,6 +249,7 @@
               <button class="btn primary" data-level="${next}">${cleared() === LEVELS.length ? 'PLAY' : 'CONTINUE'} // L${pad2(next + 1)} ${LEVELS[next].name} <span class="kbd">ENTER</span></button>
             </div>
           </div>
+          <div class="cut" aria-hidden="true"></div>
           <div class="cell">
             <div class="label">LAB SCORE</div>
             <div class="score-big"><strong class="mono">${st.score == null ? '—' : st.score}</strong><span>/ 100</span></div>
@@ -259,7 +260,7 @@
           </div>
         </section>
 
-        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>KEYS 1–8 START AN OPEN LEVEL · EASY → PRO</span></div>
+        <div class="sec-head"><h2>LEVELS // 01–08</h2><span>Keys 1–8 start an open level · Easy → pro</span></div>
         <section class="grid levels">
           ${LEVELS.map((L, i) => {
             const d = lvData(i), open = i <= next, state = d.cleared ? 'cleared' : open ? 'open' : 'locked';
@@ -282,7 +283,7 @@
           ${recent.map((x) => `<tr><td>${new Date(x.t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).toUpperCase()}</td>
             <td>L${pad2(x.lv)} ${LEVELS[x.lv - 1].name}</td><td class="n fast">${x.fast}</td><td class="n slow">${x.slow}</td><td class="n miss">${x.miss}</td>
             <td class="n">${x.avg == null ? '—' : sec(x.avg) + ' S'}</td><td class="n ${x.fast >= TO_CLEAR ? 'fast' : ''}">${x.fast >= TO_CLEAR ? 'CLEARED' : '—'}</td></tr>`).join('')}
-        </tbody></table>` : '<div class="empty">NO RUNS YET · PRESS ENTER TO START LEVEL 01</div>'}
+        </tbody></table>` : '<div class="empty">No runs yet · Press Enter to start level 01</div>'}
 
         <div class="sec-head"><h2>RULES</h2><span>${PER_RUN} QUESTIONS PER RUN</span></div>
         <section class="grid how">
@@ -315,7 +316,7 @@
           <input id="ans" autocomplete="off" inputmode="numeric" aria-label="Your answer" />
           <div class="verdict" id="verdict"></div>
         </div>
-        <div class="drill-foot"><span>ACCEPTED AS SOON AS IT IS RIGHT · ENTER = SUBMIT A WRONG GUESS</span><button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
+        <div class="drill-foot"><span>Accepted as soon as it is right · Enter = submit a wrong guess</span><button class="btn ghost" data-quit type="button">QUIT <span class="kbd">ESC</span></button></div>`;
       ask();
     }
 
@@ -392,7 +393,7 @@
         </section>
         ${firstClear ? `<div class="banner">LEVEL ${pad2(lvKey)} CLEARED${S.lv + 1 < LEVELS.length ? ` · L${pad2(lvKey + 1)} ${LEVELS[S.lv + 1].name} IS OPEN` : ' · ALL LEVELS CLEARED'}</div>`
           : d.cleared ? `<div class="banner">LEVEL ${pad2(lvKey)} ALREADY CLEARED · BEST ${d.bestFast}/${PER_RUN} IN TIME</div>`
-          : `<div class="banner no">${TO_CLEAR - fast} MORE IN TIME TO CLEAR · NEED ${TO_CLEAR} OF ${PER_RUN} INSIDE ${L.budget} S</div>`}
+          : `<div class="banner no">${TO_CLEAR - fast} more in time to clear · Need ${TO_CLEAR} of ${PER_RUN} inside ${L.budget} s</div>`}
         <div class="sec-head"><h2>QUESTION BY QUESTION</h2><span>WRONG FIRST, THEN SLOWEST</span></div>
         <table><thead><tr><th>#</th><th>QUESTION</th><th class="n">ANSWER</th><th class="n">YOU</th><th class="n">TIME</th><th class="n">RESULT</th></tr></thead><tbody>
           ${slowest.sort((a, b) => (b.kind === 'miss') - (a.kind === 'miss') || b.ms - a.ms).map((x) => `<tr><td>${pad2(x.k + 1)}</td><td>${esc(x.q.q)}</td><td class="n">${fmtN(x.q.a)}</td>
@@ -449,7 +450,7 @@
     renderIndex();
   })();
   </script>
-  <script defer src="../../shared/pace-ambient.js?v=3"></script>
+  <script defer src="../../shared/pace-ambient.js?v=4"></script>
   <script defer src="../../shared/pace-return.js?v=6"></script>
 </body>
 </html>

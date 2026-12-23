@@ -25,6 +25,11 @@ self.addEventListener('fetch', function (e) {
     }));
     return;
   }
+  // On this computer the files are right here, so always use the current ones; the copy is only for when the server is off.
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+    e.respondWith(fetch(req).then(keep).catch(function () { return caches.match(req).then(function (hit) { return hit || Response.error(); }); }));
+    return;
+  }
   e.respondWith(caches.match(req).then(function (hit) {
     var net = fetch(req).then(keep).catch(function () { return hit; });
     return hit || net;

@@ -230,7 +230,7 @@
     let sel = '';
     if (s.length === 1) { const b = DL.bbox(s[0]); sel = `${DL.TYPE_NAMES[s[0].type]} · X ${Math.round(b.x)} Y ${Math.round(b.y)} · ${Math.round(b.w)} × ${Math.round(b.h)}`; }
     else if (s.length) sel = s.length + ' SELECTED';
-    st.innerHTML = `<span>${esc(pg.name.toUpperCase())} · ${pg.width} × ${pg.height} · ${DL.deviceOf(pg.width).name}</span><span>${sel}</span><span>${pt ? `X ${Math.round(pt.x)} Y ${Math.round(pt.y)}` : ''}</span><span class="dl-keys">DRAG MOVE · SHIFT LOCK/RATIO · ALT NO SNAP · DBL-CLICK EDIT TEXT · CTRL C/V/D/Z</span>`;
+    st.innerHTML = `<span>${esc(pg.name.toUpperCase())} · ${pg.width} × ${pg.height} · ${DL.deviceOf(pg.width).name}</span><span>${sel}</span><span>${pt ? `X ${Math.round(pt.x)} Y ${Math.round(pt.y)}` : ''}</span><span class="dl-keys">Drag move · Shift lock/ratio · Alt no snap · Dbl-click edit text · Ctrl C/V/D/Z</span>`;
   }
 
   /* Inspector */
@@ -255,7 +255,7 @@
     const list = e.fx || [];
     const types = Object.keys(DL.FX).filter((t) => DL.fxAllowed(e, t));
     const presets = DL.FX_PRESETS.filter((p) => p.fx.every(([t]) => DL.fxAllowed(e, t)));
-    return `<div class="dl-f dl-fx"><span>EFFECTS · STACK AS MANY AS YOU LIKE</span>
+    return `<div class="dl-f dl-fx"><span>Effects · Stack as many as you like</span>
       <select data-act="fx-add" aria-label="Add an effect">
         <option value="">+ ADD EFFECT…</option>
         <optgroup label="Effects">${types.map((t) => `<option value="${t}">${DL.FX[t].label}</option>`).join('')}</optgroup>
@@ -276,6 +276,7 @@
     else if (f.type === 'glow' || f.type === 'iglow') body = `<div class="dl-row2">${n('blur', 'BLUR', 'min="0"')}${n('spread', 'SPREAD')}</div><div class="dl-row2">${c('color', 'COLOUR')}${op}</div>`;
     else if (f.type === 'outline') body = `<div class="dl-row2">${n('w', 'WIDTH', 'min="0.5" step="0.5"')}${n('gap', 'GAP FROM EDGE')}</div>${sg('style', [['solid', 'SOLID'], ['dashed', 'DASHED'], ['dotted', 'DOTTED']])}<div class="dl-row2">${c('color', 'COLOUR')}${op}</div>`;
     else if (f.type === 'gradient') body = `${sg('kind', [['linear', 'LINEAR'], ['radial', 'RADIAL']])}<div class="dl-row2">${c('c1', 'FROM')}${c('c2', 'TO')}</div><div class="dl-row2">${f.kind === 'radial' ? '' : n('angle', 'ANGLE °', 'step="15"')}${op}</div>`;
+    else if (f.type === 'refract') body = `${r('amt', 'BEND', 0, 100, 1, ' PX')}${r('edge', 'BEVEL WIDTH', 2, 160, 1, ' PX')}${r('lens', 'MAGNIFY', 0, 100, 1, ' %')}${r('disp', 'COLOUR FRINGE', 0, 20, 0.5, ' PX')}${r('light', 'RIM LIGHT', 0, 1, 0.05)}<p class="dl-tip">Bends whatever is behind it. Lower the fill opacity to see through.</p>`;
     else body = r('amt', 'AMOUNT', 0, 60, 1, ' PX');
     return `<div class="dl-fxc ${f.on === false ? 'off' : ''}">
       <div class="dl-fxh"><b>${D.label}</b>
@@ -289,7 +290,7 @@
   function linkField(e) {
     const p = P(), l = e.link || {};
     const val = l.page ? 'p:' + l.page : l.url != null ? 'url' : '';
-    return `<div class="dl-f"><span>LINK · WHERE IT GOES WHEN CLICKED</span>
+    return `<div class="dl-f"><span>Link · Where it goes when clicked</span>
       <select data-act="link">
         <option value="">No link</option>
         ${p.pages.map((pg) => `<option value="p:${pg.id}" ${val === 'p:' + pg.id ? 'selected' : ''}>Page: ${esc(pg.name)}</option>`).join('')}
@@ -320,7 +321,7 @@
         ${s.some((e) => e.type !== 'line' && e.type !== 'text') ? colorRow('fill', 'FILL', s.find((e) => e.type !== 'line').fill, true) : ''}
         ${allT ? colorRow('color', 'TEXT COLOUR', s[0].color, false) : ''}
         ${range('op', 'OPACITY', Math.round((s[0].op == null ? 1 : s[0].op) * 100) / 100, 0, 1, 0.05)}
-        ${fxBlock({ type: 'box', fill: '#000000', fx: [] }).replace('STACK AS MANY AS YOU LIKE', 'ADDED TO EACH SELECTED ELEMENT')}
+        ${fxBlock({ type: 'box', fill: '#000000', fx: [] }).replace('Stack as many as you like', 'Added to each selected element')}
         ${actionsBlock()}`;
       return;
     }
@@ -335,7 +336,7 @@
       ${isTxt ? `
         <label class="dl-f"><span>TEXT</span><textarea data-k="text" data-t="text" rows="${T === 'text' ? 4 : 2}">${esc(e.text)}</textarea></label>
         <label class="dl-f"><span>FONT</span><select data-act="font">${fontOpts}<option value="__custom" ${custom ? 'selected' : ''}>Other font…</option></select></label>
-        ${custom ? `<label class="dl-f"><span>FONT FAMILY (INSTALLED ON THIS COMPUTER)</span><input type="text" data-k="font" data-t="text" value="${esc(e.font)}" placeholder="e.g. Inter, sans-serif" /></label>` : ''}
+        ${custom ? `<label class="dl-f"><span>Font family (installed on this computer)</span><input type="text" data-k="font" data-t="text" value="${esc(e.font)}" placeholder="e.g. Inter, sans-serif" /></label>` : ''}
         <div class="dl-row3">${num('fs', 'SIZE', e.fs, 'min="4" max="400"')}
           <label class="dl-f dl-n"><span>WEIGHT</span><select data-k="fw" data-t="num">${[300, 400, 500, 600, 700, 800, 900].map((w) => `<option ${e.fw === w ? 'selected' : ''}>${w}</option>`).join('')}</select></label>
           ${num('lh', 'LINE H', e.lh, 'min="0.6" max="4" step="0.05"')}</div>
@@ -362,7 +363,7 @@
       ${fxBlock(e)}
       ${range('op', 'OPACITY', Math.round((e.op == null ? 1 : e.op) * 100) / 100, 0, 1, 0.05)}
       ${linkField(e)}
-      <label class="dl-f dl-note"><span>NOTE FOR THE AI · BEHAVIOUR, CONTENT, INTENT</span><textarea data-k="note" data-t="text" rows="3" placeholder="e.g. Sticky on scroll. Opens a sign-up modal. Swap for a real photo of the team.">${esc(e.note)}</textarea></label>
+      <label class="dl-f dl-note"><span>Note for the AI · Behaviour, content, intent</span><textarea data-k="note" data-t="text" rows="3" placeholder="e.g. Sticky on scroll. Opens a sign-up modal. Swap for a real photo of the team.">${esc(e.note)}</textarea></label>
       ${actionsBlock()}`;
   }
   function actionsBlock() {
@@ -684,7 +685,9 @@
     ctx.save();
     ctx.translate(PAD, PAD); ctx.scale(z, z);
     const skip = S.editing ? { [S.editing.id]: 1 } : null;
+    DL.draft = !!(S.drag && S.drag.mode !== 'marquee'); // refraction at half resolution while dragging
     DL.drawPage(ctx, pg, { scale: z * dpr, skip, onload: queue });
+    DL.draft = false;
     if (data.prefs.grid) {
       const step = GRID * z >= 6 ? GRID : GRID * 5;
       ctx.beginPath();
@@ -760,7 +763,7 @@
     // empty page hint
     if (!pg.els.length) {
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.font = '600 13px Consolas, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('EMPTY PAGE · ADD A BLOCK OR AN ELEMENT FROM THE LEFT', PAD + W / 2, PAD + Math.min(H / 2, 200));
+      ctx.fillText('Empty page · Add a block or an element from the left', PAD + W / 2, PAD + Math.min(H / 2, 200));
     }
     ctx.restore();
   }
@@ -1160,11 +1163,11 @@
         </section>
         <div class="dl-two">
           <section class="panel">
-            <div class="dl-h"><span>SITE NOTES</span><em>GO INTO THE PROMPT · SAVED AS YOU TYPE</em></div>
-            ${[['purpose', 'PURPOSE · WHAT THE SITE IS FOR, WHO IT IS FOR', 'e.g. A portfolio for a freelance photographer. Visitors should book a shoot.'],
+            <div class="dl-h"><span>SITE NOTES</span><em>These go into the prompt · Saved as you type</em></div>
+            ${[['purpose', 'Purpose · What the site is for, who it is for', 'e.g. A portfolio for a freelance photographer. Visitors should book a shoot.'],
                ['colors', 'COLOURS', 'e.g. Brand red #d7261e for buttons only. Off-white background, near-black text.'],
                ['fonts', 'FONTS', 'e.g. Headings in a bold grotesk (Inter Tight), body text in Inter.'],
-               ['links', 'LINKS AND BUTTONS · HOW PAGES CONNECT', 'e.g. The logo goes home. "Book" buttons open the Contact page with the form scrolled into view.'],
+               ['links', 'Links and buttons · How pages connect', 'e.g. The logo goes home. "Book" buttons open the Contact page with the form scrolled into view.'],
                ['other', 'OTHER INSTRUCTIONS · STACK, BEHAVIOUR, CONTENT', 'e.g. Plain HTML, CSS and JavaScript, no frameworks. Sticky header. Subtle fade-in on scroll.']]
               .map(([k, l, ph]) => `<label class="dl-f"><span>${l}</span><textarea data-note="${k}" rows="${k === 'purpose' || k === 'other' ? 3 : 2}" placeholder="${esc(ph)}">${esc(N[k])}</textarea></label>`).join('')}
           </section>
@@ -1260,6 +1263,7 @@
             <button type="button" class="btn btn-primary" data-act="new">NEW PROJECT</button>
             <button type="button" class="btn btn-secondary" data-act="import">IMPORT PROJECT FILE</button>
           </div>
+          <div class="cut" aria-hidden="true"></div>
         </section>
         <section class="dl-plist">${list.map((p) => `
           <article class="panel dl-proj ${p.id === data.current ? 'on' : ''}" data-proj="${p.id}">

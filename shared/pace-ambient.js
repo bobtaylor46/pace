@@ -134,39 +134,14 @@
       var hp = v.filter('bandpass', 1800, 0.6), n = v.noise('pink', 0.22, [hp]);
       v.lfo(n.gain.gain, 0.05, 0.12);
       v.every(4000, 9000, function (t) { v.blip(t, [1046.5, 1318.5, 1568][Math.floor(Math.random() * 3)], 'sine', 0.02, 2.2); }); // chimes
-    },
-    neon: function (v) { // cyberpunk city: dark synth pad, rain on glass, far-off traffic hum
-      v.pad([73.4, 110, 146.8, 174.6], 'sawtooth', 0.045, 700);
-      v.noise('pink', 0.4, [v.filter('highpass', 900), v.filter('lowpass', 6000)]);
-      var lp = v.filter('lowpass', 160), n = v.noise('brown', 0.6, [lp]); v.lfo(n.gain.gain, 0.03, 0.3);
-      v.every(5000, 12000, function (t) { v.blip(t, 880, 'triangle', 0.012, 1.5, 860); }); // distant sign buzz
-    },
-    terminal: function (v) { // old computer: CRT whine, fan, data chatter
-      v.noise('brown', 0.55, [v.filter('lowpass', 450)]);
-      var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 60; g.gain.value = 0.04; o.connect(g); g.connect(v.out); o.start(); v.src.push(o);
-      var w = ctx.createOscillator(), wg = ctx.createGain(); w.frequency.value = 15700; wg.gain.value = 0.0025; w.connect(wg); wg.connect(v.out); w.start(); v.src.push(w);
-      v.every(300, 1800, function (t) { var n = 2 + Math.floor(Math.random() * 6); for (var k = 0; k < n; k++) v.blip(t + k * 0.045, 600 + Math.random() * 2400, 'square', 0.005, 0.03); });
-    },
-    midnight: function (v) { // night: deep pad, slow waves, rare bells
-      v.pad([65.4, 98, 130.8, 155.6], 'triangle', 0.06, 600);
-      var lp = v.filter('lowpass', 500), n = v.noise('brown', 0.6, [lp]); v.lfo(lp.frequency, 0.06, 250); v.lfo(n.gain.gain, 0.06, 0.3);
-      v.every(6000, 14000, function (t) { v.blip(t, [523.3, 622.3, 784][Math.floor(Math.random() * 3)], 'sine', 0.018, 3); });
-    },
-    schematic: function (v) { // an instrument room at night: mains hum through a wall, a slow clock, a rare data chirp
-      v.noise('brown', 0.5, [v.filter('lowpass', 260)]);
-      [55, 110].forEach(function (hz, i) { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = 0.022 / (i + 1); o.connect(g); g.connect(v.out); o.start(); v.src.push(o); });
-      v.pad([110, 164.8], 'sine', 0.03, 500);
-      v.every(1950, 2050, function (t) { v.blip(t, 3200, 'sine', 0.006, 0.02); }); // the clock, once every ~2 s
-      v.every(7000, 16000, function (t) { v.blip(t, 1320, 'square', 0.004, 0.05); v.blip(t + 0.08, 1760, 'square', 0.004, 0.05); });
-    },
-    blueprint: function (v) { BUILD.schematic(v); }
+    }
   };
 
   function start() {
     if (!ctx) return;
     if (ctx.state === 'suspended') ctx.resume();
     var id = voice();
-    if (id === 'theme') id = document.documentElement.getAttribute('data-pace-theme') || 'dark';
+    if (id === 'theme') id = document.documentElement.getAttribute('data-pace-mode') || 'dark';
     if (!BUILD[id]) id = 'dark';
     if (cur && cur.id === id) { applyVolume(); return; }
     if (cur) cur.stop();

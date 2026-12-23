@@ -37,9 +37,9 @@
     return `<div class="ew ew-${w.type}${done ? ' done' : ''}" data-wid="${q.ws.id}">${body}${foot}</div>`;
   };
   const HINT = {
-    tt: 'TAP A CELL TO CYCLE 0 · 1 · X, OR SELECT IT AND TYPE 0, 1 OR X',
-    kmap: 'SELECT CELLS, THEN ADD GROUP. GROUPS MAY WRAP AROUND THE EDGES',
-    circ: 'ADD GATES · DRAG TO MOVE · TAP AN OUTPUT DOT, THEN AN INPUT DOT, TO WIRE · TAP A WIRE TO REMOVE IT'
+    tt: 'Tap a cell to cycle 0 · 1 · X, or select it and type 0, 1 or X',
+    kmap: 'Select cells, then add group. Groups may wrap around the edges',
+    circ: 'Add gates · Drag to move · Tap an output dot, then an input dot, to wire · Tap a wire to remove it'
   };
   W.grade = (q) => (q.work.type === 'tt' ? ttGrade(q) : q.work.type === 'kmap' ? kmGrade(q) : ciGrade(q));
 
@@ -339,7 +339,7 @@
     if (P.tab === 'km') extra = `<span class="ew-hint">COPY FROM TABLE</span>${P.tt.work.outs.map((o, j) => `<button class="btn btn-sm btn-ghost" data-padcopy="${j}">${esc(o)}</button>`).join('')}`;
     const body = W.html(P[P.tab], false);
     return `<details class="el-pad" data-pad="${P.id}"${P.open ? ' open' : ''}>
-      <summary data-padsum="1"><span class="hud-label">SCRATCH PAD · WORK IT OUT HERE</span><em>TRUTH TABLE · K-MAP · CIRCUIT · NOT MARKED</em></summary>
+      <summary data-padsum="1"><span class="hud-label">Scratch pad · Work it out here</span><em>Truth table · K-map · Circuit · Not marked</em></summary>
       <div class="el-padbar"><div class="ew-tools">${tabs}</div><div class="ew-tools"><span class="ew-hint">VARIABLES</span>${nBtns}${extra}</div></div>
       ${body}</details>`;
   };

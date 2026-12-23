@@ -172,11 +172,23 @@
       summarize(d) {
         const lv = (d && d.levels) || {};
         const cleared = Object.values(lv).filter((l) => l && l.sprint && l.sprint.cleared).length;
+        // A cleared lesson counts fully. An open one counts for its steps: learn 10%, recognize 20%, arrange 20%, produce 40%.
+        const items = (d && d.items) || {};
+        const part = Object.entries(lv).filter(([id]) => /^L\d$/.test(id)).reduce((sum, [id, l]) => {
+          if (!l) return sum;
+          if (l.sprint && l.sprint.cleared) return sum + 1;
+          const pats = Object.keys(l.seen || {});
+          const good = pats.filter((p) => {
+            const last = Object.keys(items).filter((k) => k.startsWith(`${id}:${p}:`)).flatMap((k) => arr(items[k] && items[k].last));
+            return last.length && last.filter(Boolean).length / last.length >= 0.8;
+          }).length;
+          return sum + (pats.length ? 0.1 + (good / pats.length) * 0.4 : 0) + (num(l.recog && l.recog.best) || 0) * 0.2 + (num(l.arrange && l.arrange.best) || 0) * 0.2;
+        }, 0);
         const act = (d && d.activity) || {};
         const today = act[new Date().toLocaleDateString('sv')] || {};
         const t = arr(d && d.log).map((e) => num(e && e.t)).filter((x) => x);
         return {
-          score: d && d.levels ? Math.round((cleared / 8) * 100) : null,
+          score: d && d.levels ? Math.round((part / 8) * 100) : null,
           stats: [['LEVELS CLEARED', `${cleared}/8`], ['REPS TODAY', today.reps || 0], ['ROUNDS', t.length]],
           last: t.length ? Math.max(...t) : null,
           days: t

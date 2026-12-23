@@ -72,13 +72,13 @@
     const v = e == null ? 70 : e;
     $('#main').innerHTML = `
       <section class="view bp">
-        <div class="bp-head">
+        <div class="bp-top">
+         <div class="bp-left">
+          <div class="bp-head">
           <div class="eyebrow">00 // PHYSICAL LAB · EFFORT LOG</div>
           <h1>BODYPACE<span class="bp-dot">.</span></h1>
           <p class="hero-desc">Volleyball, a workout, anything that moved you: log how hard you went. That's it.</p>
-        </div>
-
-        <div class="bp-top">
+          </div>
           <div class="panel bp-log">
             <div class="panel-head"><div><div class="hud-label">${isToday ? 'TODAY' : isYest ? 'YESTERDAY' : 'EDITING'}</div><div class="bp-date">${nice(sel)}</div></div>
               ${e != null ? `<span class="bp-saved">LOGGED · ${e}%</span>` : '<span class="bp-saved dim">NOT LOGGED</span>'}</div>
@@ -94,14 +94,18 @@
               ${e != null ? '<button class="btn btn-ghost" data-act="clear">CLEAR DAY</button>' : ''}
             </div>
           </div>
+         </div>
+         <div class="bp-right">
+          <div class="cut" aria-hidden="true"></div>
           <div class="bp-stats">
             ${[['THIS WEEK', s.score + '%', `${s.a7}/7 DAYS ACTIVE`], ['LAST 30 DAYS', s.a30, 'ACTIVE DAYS'], ['AVG EFFORT', s.avg == null ? '—' : s.avg + '%', 'ON ACTIVE DAYS'], ['LOGGED', s.total, 'DAYS IN TOTAL']]
               .map(([k, val, sub]) => `<div class="panel bp-stat"><div class="hud-label">${k}</div><strong class="tabular">${val}</strong><span>${sub}</span></div>`).join('')}
           </div>
+         </div>
         </div>
 
         <div class="panel bp-map">
-          <div class="panel-head"><div><div class="hud-label">LAST 12 MONTHS</div><div class="panel-sub">CLICK A DAY TO LOG OR CHANGE IT</div></div></div>
+          <div class="panel-head"><div><div class="hud-label">LAST 12 MONTHS</div><div class="panel-sub">Click a day to log or change it</div></div></div>
           ${heatmap()}
         </div>
       </section>`;

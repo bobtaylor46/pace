@@ -54,24 +54,69 @@
 
   /* ───────── Voice playback ───────── */
   if (typeof window === 'undefined') return;
+  // The lab's own sentences and words are recorded (audio/, made by tools/make-audio.py) and play in any browser, offline too.
+  // Anything else (texts the learner pastes) is spoken by one of the browser's voices.
+  const REC = 'recorded';
+  const clips = root.SP_AUDIO || {};
+  const hasClips = Object.keys(clips).length > 0;
+  let player = null;
+
+  // The browser lists its voices in no useful order, so they are ranked here. Taiwan voices only, when there is one:
+  //   natural  Edge's "Online (Natural)" voices: close to a real person
+  //   good     Google's voice, in Chrome (online)
+  //   basic    the voices installed with Windows or the phone; they work offline
+  // Online voices send the sentence to Microsoft or Google to be spoken. If one doesn't start, an offline one takes over.
   const synth = window.speechSynthesis;
-  let voice = null;
-  function pickVoice() {
-    if (!synth) return null;
-    const vs = synth.getVoices();
-    voice = vs.find((v) => /zh[-_]TW/i.test(v.lang)) || vs.find((v) => /zh[-_](HK|Hant)/i.test(v.lang)) || vs.find((v) => /^zh|cmn/i.test(v.lang)) || null;
-    return voice;
+  const WAIT = 3000; // ms an online voice gets to start before the offline one takes over
+  let list = [], turn = 0, lastUsed = null;
+  const quality = (v) => (/natural/i.test(v.name) ? 'natural' : /google/i.test(v.name) || v.localService === false ? 'good' : 'basic');
+  const rank = (v) => ({ natural: 0, good: 1, basic: 2 })[quality(v)] * 2 + (/hanhan/i.test(v.name) ? 1 : 0); // Hanhan is the oldest
+  const label = (v) => v.name.replace(/^Microsoft\s+/, '').replace(/\s+Online \(Natural\)/i, '').replace(/\s+-\s+.*$/, '').replace(/\s*[（(].*$/, '');
+  const pref = () => (root.SPStore && root.SPStore.state.voice) || {};
+
+  function readVoices() {
+    const vs = synth ? synth.getVoices() : [];
+    const sets = [/^zh[-_](Hant[-_])?TW/i, /^zh[-_](HK|Hant)/i, /^(zh|cmn)/i].map((re) => vs.filter((v) => re.test(v.lang)));
+    list = (sets.find((x) => x.length) || []).slice().sort((a, b) => rank(a) - rank(b));
+    return list;
   }
-  if (synth) { pickVoice(); synth.onvoiceschanged = () => { pickVoice(); window.dispatchEvent(new Event('sp-voices')); }; }
+  function current() { if (!list.length) readVoices(); return list.find((v) => v.name === pref().pick) || list[0] || null; }
+  const recorded = () => hasClips && (!pref().pick || pref().pick === REC || !list.some((v) => v.name === pref().pick));
+  if (synth) { readVoices(); synth.onvoiceschanged = () => { readVoices(); window.dispatchEvent(new Event('sp-voices')); }; }
 
   function speak(text, rate) {
-    if (!synth || !voice) return false;
+    if (player) { player.pause(); player = null; }
+    if (recorded() && Object.hasOwn(clips, text)) {
+      if (synth) synth.cancel();
+      const me = ++turn, a = (player = new Audio(`audio/${clips[text]}.mp3`));
+      a.playbackRate = a.defaultPlaybackRate = rate || pref().rate || 0.9; // the pitch stays the same
+      a.onplaying = () => { lastUsed = REC; };
+      a.onerror = () => { if (me === turn) synthesize(text, rate); }; // the file is missing
+      a.play().catch(() => { /* onerror covers a missing file; a pause or a page not clicked yet needs nothing */ });
+      return true;
+    }
+    return synthesize(text, rate);
+  }
+
+  function synthesize(text, rate) {
+    let v = current();
+    if (!v) return false;
+    const offline = list.find((x) => x.localService);
+    if (!v.localService && navigator.onLine === false && offline) v = offline;
+    const me = ++turn;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice;
-    u.lang = voice.lang;
-    u.rate = rate || 0.9;
-    synth.speak(u);
+    const say = (vo) => {
+      const u = new SpeechSynthesisUtterance(text);
+      let started = false, timer = 0;
+      u.voice = vo; u.lang = vo.lang; u.rate = rate || pref().rate || 0.9;
+      const backup = () => { clearTimeout(timer); if (started || me !== turn || vo.localService || !offline) return; started = true; synth.cancel(); say(offline); };
+      u.onstart = () => { if (started) return; started = true; clearTimeout(timer); lastUsed = vo.name; };
+      u.onerror = (e) => { if (!/cancel|interrupt|not-allowed/.test(e.error || '')) backup(); };
+      if (!vo.localService) timer = setTimeout(backup, WAIT);
+      say.u = u; // kept: Chrome can drop an utterance nobody holds, and its events with it
+      synth.speak(u);
+    };
+    say(v);
     return true;
   }
 
@@ -111,8 +156,15 @@
   function stopListening() { if (rec) { try { rec.stop(); } catch (e) { /* already stopped */ } } }
 
   root.SPSpeech = {
-    get canSpeak() { return !!(synth && (voice || pickVoice())); },
-    get voiceName() { return voice ? `${voice.name} (${voice.lang})` : null; },
+    get canSpeak() { return hasClips || !!current(); },
+    canSay: (text) => Object.hasOwn(clips, text) || !!current(),
+    /* the voices to choose from, best first: [{ name, label, quality, online }] */
+    get voices() {
+      const own = (list.length ? list : readVoices()).map((v) => ({ name: v.name, label: label(v), quality: quality(v), online: !v.localService }));
+      return hasClips ? [{ name: REC, label: '曉臻', quality: 'natural', recorded: true }].concat(own) : own;
+    },
+    get voiceName() { if (recorded()) return REC; const v = current(); return v ? v.name : null; },
+    get lastUsed() { return lastUsed; }, // for tests
     canListen: !!SR,
     speak,
     listen,

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NEUROPACE // VISUAL TELEMETRY</title>
   <link rel="stylesheet" href="styles.css" />
-  <script src="../../shared/labs.js?v=21"></script>
-  <script src="../../shared/pace-theme.js?v=20"></script>
+  <script src="../../shared/labs.js?v=22"></script>
+  <script src="../../shared/pace-theme.js?v=27"></script>
   <link rel="stylesheet" href="../../shared/pace-skin.css?v=3" />
-  <link rel="stylesheet" href="../../shared/pace-nav.css?v=15" />
+  <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -56,7 +56,7 @@
             <div class="eyebrow">00 // PROTOCOL LAUNCHER</div>
             <h1>SPEED &amp; ATTENTION LAB</h1>
             <p class="hero-desc tabular">
-              7 PARADIGMS · SUB-MS RT · ADAPTIVE PACING · LOCAL TELEMETRY
+              7 paradigms · Sub-ms RT · Adaptive pacing · Local telemetry
             </p>
             <div class="hero-cta-row">
               <button class="btn btn-primary btn-lg" id="start-circuit-btn">
@@ -71,6 +71,8 @@
               </div>
             </div>
           </div>
+
+          <div class="cut" aria-hidden="true"></div>
 
           <div class="hero-index-card">
             <div class="index-header">
@@ -117,7 +119,7 @@
         <!-- Drill Modules Grid -->
         <div class="section-head">
           <h2>MODULES // 01–07</h2>
-          <span class="section-hint tabular">INPUT: KEYBOARD + POINTER · ABORT: ESC</span>
+          <span class="section-hint tabular">Input: keyboard + pointer · Abort: Esc</span>
         </div>
 
         <div class="modules-grid">
@@ -128,7 +130,7 @@
               <span class="module-best tabular" id="best-schulte">BEST: —</span>
             </div>
             <h3>PERIPHERAL SCAN</h3>
-            <p class="tabular">PAR: 950MS/CELL · MODES: ASC / REV / DUAL-COLOR</p>
+            <p class="tabular">Par: 950ms/cell · Modes: asc / rev / dual-color</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>GRID</span>
@@ -157,7 +159,7 @@
               <span class="module-best tabular" id="best-symbol">BEST: —</span>
             </div>
             <h3>SYMBOL ENCODING</h3>
-            <p class="tabular">PAR: 58–72/MIN · KEYS: 1–6 · LOOKAHEAD: +1</p>
+            <p class="tabular">Par: 58–72/min · Keys: 1–6 · Lookahead: +1</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>DURATION</span>
@@ -185,7 +187,7 @@
               <span class="module-best tabular" id="best-stroop">BEST: —</span>
             </div>
             <h3>INTERFERENCE CONTROL</h3>
-            <p class="tabular">PAR: 680–820MS · INCONGRUENT COST (MS)</p>
+            <p class="tabular">Par: 680–820ms · Incongruent cost (ms)</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>TRIALS</span>
@@ -213,7 +215,7 @@
               <span class="module-best tabular" id="best-pulse">BEST: —</span>
             </div>
             <h3>VIGILANCE STREAM</h3>
-            <p class="tabular">34 TRIALS · ISI: 330–900MS ADAPTIVE · SPACE</p>
+            <p class="tabular">34 trials · ISI: 330–900ms adaptive · Space</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>PARADIGM</span>
@@ -241,7 +243,7 @@
               <span class="module-best tabular" id="best-search">BEST: —</span>
             </div>
             <h3>CONJUNCTION SCAN</h3>
-            <p class="tabular">14 ROUNDS · FEATURE / CONJUNCTION · 16–36 CELLS</p>
+            <p class="tabular">14 rounds · Feature / conjunction · 16–36 cells</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>FIELD</span>
@@ -269,7 +271,7 @@
               <span class="module-best tabular" id="best-trail">BEST: —</span>
             </div>
             <h3>FLASH RECALL</h3>
-            <p class="tabular">6 ROUNDS · SPAN: 4–9 ADAPTIVE · 5×4 MATRIX</p>
+            <p class="tabular">6 rounds · Span: 4–9 adaptive · 5×4 matrix</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>FLASH</span>
@@ -296,7 +298,7 @@
               <span class="module-best tabular" id="best-flanker">BEST: —</span>
             </div>
             <h3>SPATIAL CONFLICT</h3>
-            <p class="tabular">PAR: 450–560MS · FLANKER COST (MS) · ARROWS/WASD</p>
+            <p class="tabular">Par: 450–560ms · Flanker cost (ms) · Arrows/WASD</p>
             <div class="module-controls">
               <label class="mini-select">
                 <span>TRIALS</span>
@@ -340,7 +342,7 @@
             <div class="panel-head">
               <div>
                 <h3>08 // PROCESSING MATRIX</h3>
-                <p class="panel-sub tabular">7-AXIS POLAR PROFILE · SCORE VS ACC</p>
+                <p class="panel-sub tabular">7-axis polar profile · Score vs acc</p>
               </div>
               <div class="trend-legend tabular">
                 <span class="legend-item"><i class="dot-cyan"></i>SCORE</span>
@@ -348,7 +350,7 @@
               </div>
             </div>
             <div class="chart-container" id="matrix-chart-container">
-              <div class="empty-state">CALIBRATING MATRIX</div>
+              <div class="empty-state">Calibrating matrix</div>
             </div>
           </section>
 
@@ -356,7 +358,7 @@
             <div class="panel-head">
               <div>
                 <h3>09 // TREND TRAJECTORY</h3>
-                <p class="panel-sub tabular">LAST 18 SESSIONS · COMPOSITE VS ACCURACY</p>
+                <p class="panel-sub tabular">Last 18 sessions · Composite vs accuracy</p>
               </div>
               <div class="trend-legend tabular">
                 <span class="legend-item"><i class="dot-cyan"></i>SCORE</span>
@@ -364,7 +366,7 @@
               </div>
             </div>
             <div class="chart-container" id="trend-chart-container">
-              <div class="empty-state">RUN 2+ DRILLS TO PLOT TRAJECTORY</div>
+              <div class="empty-state">Run 2+ drills to plot trajectory</div>
             </div>
           </section>
 
@@ -372,7 +374,7 @@
             <div class="panel-head">
               <div>
                 <h3>10 // SESSION LOG</h3>
-                <p class="panel-sub tabular">LOCALSTORAGE · SCHEMA V1</p>
+                <p class="panel-sub tabular">Saved in this browser · Schema v1</p>
               </div>
               <div class="panel-actions">
                 <input type="file" id="import-file-input" accept=".json,application/json" hidden />
@@ -383,7 +385,7 @@
             </div>
             <div class="storage-feedback hidden" id="storage-feedback" role="status" aria-live="polite"></div>
             <div class="history-list" id="history-list">
-              <div class="empty-state">NO SESSIONS RECORDED</div>
+              <div class="empty-state">No sessions recorded</div>
             </div>
           </section>
         </div>
@@ -394,7 +396,7 @@
             <div class="panel-head">
               <div>
                 <h3>11 // INDEX TRAJECTORY</h3>
-                <p class="panel-sub tabular">00 INDEX AFTER EACH BENCHMARK RUN · LAST 40 · FITTED TREND</p>
+                <p class="panel-sub tabular">00 index after each benchmark run · Last 40 · Fitted trend</p>
               </div>
               <div class="trend-legend tabular">
                 <span class="legend-item"><i class="dot-cyan"></i>INDEX</span>
@@ -402,7 +404,7 @@
               </div>
             </div>
             <div class="chart-container" id="index-trend-container">
-              <div class="empty-state">RUN 2+ BENCHMARK DRILLS TO PLOT INDEX</div>
+              <div class="empty-state">Run 2+ benchmark drills to plot index</div>
             </div>
           </section>
 
@@ -410,7 +412,7 @@
             <div class="panel-head">
               <div>
                 <h3>12 // WEAKEST LINK</h3>
-                <p class="panel-sub tabular">LOWEST DOMAIN · LIMITER · NEXT DRILL</p>
+                <p class="panel-sub tabular">Lowest domain · Limiter · Next drill</p>
               </div>
             </div>
             <div id="weakest-link-container">
@@ -479,7 +481,7 @@
   <script defer src="js/drills/flanker.js"></script>
   <script defer src="js/drills/transfer.js"></script>
   <script defer src="js/app.js"></script>
-  <script defer src="../../shared/pace-ambient.js?v=3"></script>
+  <script defer src="../../shared/pace-ambient.js?v=4"></script>
   <script defer src="../../shared/pace-return.js?v=6"></script>
 </body>
 </html>

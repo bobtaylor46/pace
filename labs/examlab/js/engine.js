@@ -132,10 +132,13 @@
       </div>`;
     });
     main().innerHTML = `<section class="view el">
-      <div class="el-head">
+      <div class="el-head el-head-cut">
+       <div>
         <div class="eyebrow">EXAMLAB // SUBJECTS</div>
         <h1>EXAMLAB<span class="el-dot">.</span></h1>
         <p class="hero-desc">One minilab per exam subject. Every subject counts toward KNOWLEDGE on the hub, and an undrilled one counts as 0. To add a subject, send Claude its slides and a practice paper.</p>
+       </div>
+       <div class="cut" aria-hidden="true"></div>
       </div>
       <div class="el-stats el-stats3">
         <div class="panel el-stat"><strong class="tabular">${cov.total ? `${cov.drilled}/${cov.total}` : '—'}</strong><span>SUBJECTS DRILLED</span></div>
@@ -430,7 +433,7 @@
     if (ds.animGo != null) return animAct(ds.aid, 'go', +ds.animGo);
     if (ds.reex) return redrawCard((exampleFor(topicById(ds.reex), true), ds.reex));
     if (ds.reveal) { learnPick[ds.reveal] = -1; return redrawCard(ds.reveal); }
-    if (ds.drillunit) { data.ui.focus = data.ui.focus || {}; data.ui.focus[pack.id] = [ds.drillunit]; save(); toast('SMART DRILL SET TO THIS UNIT'); return startDrill(); }
+    if (ds.drillunit) { data.ui.focus = data.ui.focus || {}; data.ui.focus[pack.id] = [ds.drillunit]; save(); toast('Smart drill set to this unit'); return startDrill(); }
     if (ds.topic) return startDrill(ds.topic);
     if (ds.focus) {
       const f = focus().slice(), i = f.indexOf(ds.focus);

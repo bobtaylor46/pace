@@ -14,7 +14,7 @@ html.lockin-open body { overflow: hidden; }
   background: repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / .18) 3px 4px);
 }
 .lockin-tag {
-  font-family: var(--font-mono); font-size: .7rem; letter-spacing: .32em; color: var(--text-dim);
+  font-family: var(--font-mono); font-size: .795rem; letter-spacing: .1em; color: var(--text-dim);
   display: flex; align-items: center; gap: 10px;
 }
 .lockin-tag i { width: 7px; height: 7px; background: var(--signal); animation: li-blink 1.6s steps(2) infinite; }
@@ -43,7 +43,7 @@ html.lockin-open body { overflow: hidden; }
   background: linear-gradient(180deg, var(--h1-top, #fff) 0%, var(--h1-bot, #c9c9cf) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .lockin-title b { color: var(--signal); -webkit-text-fill-color: var(--signal); }
-.lockin-hint { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .28em; color: var(--text-dim); margin-top: -18px; }
+.lockin-hint { font-family: var(--font-mono); font-size: .777rem; letter-spacing: .1em; color: var(--text-dim); margin-top: -18px; }
 
 /* Activating: the ring charges, the button lights up, then the screen powers off into the hub */
 .lockin.on .lockin-btn { animation: none; background: var(--signal); border-color: var(--signal);

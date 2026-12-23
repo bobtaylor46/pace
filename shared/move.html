@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PACE // MOVE</title>
+  <script src="labs.js?v=22"></script>
+  <script src="pace-theme.js?v=27"></script>
+  <link rel="stylesheet" href="pace-base.css" />
+  <link rel="stylesheet" href="pace-skin.css?v=3" />
+  <link rel="stylesheet" href="pace-nav.css?v=16" />
+  <style>
+    .mv { max-width: 860px; margin: 0 auto; padding: 56px 24px 96px; display: grid; gap: 20px; }
+    .mv h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1; margin: 0; }
+    .mv p { max-width: 62ch; font-size: 1rem; line-height: 1.55; margin: 0; }
+    .mv table { width: 100%; border-collapse: collapse; }
+    .mv th, .mv td { text-align: left; vertical-align: top; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--border); font-size: .9375rem; line-height: 1.45; }
+    .mv thead th { font-size: .8125rem; color: var(--text-muted); font-weight: 600; }
+    .mv td small { display: block; font-size: .8125rem; color: var(--text-muted); }
+    .mv label { display: flex; gap: 8px; align-items: baseline; padding: 2px 0; }
+    .mv .acts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .mv code { font-family: var(--font-mono); }
+    @media (max-width: 640px) { .mv thead { display: none; } .mv tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); } .mv th, .mv td { display: block; border: 0; padding: 2px 0; } }
+  </style>
+</head>
+<body>
+  <main class="mv" id="mv"></main>
+  <script src="move.js?v=1"></script>
+  <script src="move-page.js?v=1"></script>
+</body>
+</html>

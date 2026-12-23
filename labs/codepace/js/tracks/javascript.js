@@ -2586,8 +2586,8 @@ function detectObjects(img, t) {
     ext: 'js',
     indent: 2,
     blockOpen: /[{[(]\s*(\/\/.*)?$/,
-    finale: 'NEXT STEP: RUN L09 ON REAL CANVAS PIXELS, THEN TRY OPENCV.JS.',
-    blurb: '9 LEVELS · BEGINNER → EXPERT · ASYNC JS · ENDS IN FROM-SCRATCH COMPUTER VISION',
+    finale: 'Next step: run L09 on real canvas pixels, then try OpenCV.js.',
+    blurb: '9 levels · Beginner → expert · Async JS · Ends in from-scratch computer vision',
     levels,
     errorHelp: [
       [/^TIMEOUT/, 'Something never finished: a loop whose condition never becomes false, or a promise that never resolves or rejects.'],

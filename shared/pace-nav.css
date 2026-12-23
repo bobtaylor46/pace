@@ -168,3 +168,34 @@ html[data-pace-lab="neuropace"] :is(.stage-hud, .circuit-banner, .stage-arena) {
   html[data-pace-lab] .brand { max-width: 100%; min-width: 0; }
   html[data-pace-lab] :is(.brand-name, .brand-sub) { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* ══ Reading text: sentences are set to be read, labels stay small mono capitals ══
+ * Descriptions get more size and contrast than labels; hints lose the wide tracking that only suits capitals.
+ * Nothing in PACE goes below 12px. */
+.hero-desc { font-family: var(--font-sans, inherit); font-size: .969rem; line-height: 1.5; letter-spacing: 0; color: var(--text-muted); max-width: 66ch; }
+.module-card > p, .module-card p.tabular { font-size: .844rem; line-height: 1.5; letter-spacing: 0; color: var(--text-muted); }
+.panel-sub, .section-hint, .sec-head span, .empty-state, .loop-hint, .self-hint { letter-spacing: .01em; line-height: 1.45; }
+.panel-sub, .section-hint, .empty-state { font-size: .813rem; }
+.sec-head span { font-size: .813rem; }
+.section-head { flex-wrap: wrap; }
+.section-hint { text-wrap: balance; }
+
+/* Grid cells shrink to their column instead of pushing the page wider than the window */
+.modules-grid > *, .module-controls > * { min-width: 0; }
+.module-controls select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+/* One option per row, label beside it, so a dropdown never hides its own value */
+.module-controls { grid-template-columns: minmax(0, 1fr); }
+.module-controls .mini-select { display: grid; grid-template-columns: 5.6rem minmax(0, 1fr); align-items: center; gap: 8px; }
+.section-hint, .sec-head span { color: var(--text-muted); }
+.hero-card > *, .hero-index-card > * { min-width: 0; }
+.meta-row select { min-width: 0; max-width: 62%; text-overflow: ellipsis; }
+.meta-list { grid-template-columns: minmax(0, 1fr); }
+.legend-item { white-space: nowrap; }
+.panel-head { flex-wrap: wrap; }
+.panel-head > div:first-child { flex: 1 1 12rem; min-width: 0; }
+@media (max-width: 760px) {
+  .hero-card { grid-template-columns: minmax(0, 1fr); }
+  .sec-head { flex-wrap: wrap; row-gap: 4px; }
+  .sec-head h2 { flex: 1 1 100%; }
+  .sec-head span { text-align: left; }
+}

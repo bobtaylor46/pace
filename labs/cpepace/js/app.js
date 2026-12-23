@@ -79,6 +79,7 @@
           <p class="hero-desc dim small">Source: <a href="${D.source}" target="_blank" rel="noopener noreferrer">official CPE archive</a>.
             <span class="d-unv">Underlined dates</span> are from exams before ${D.VERIFIED_FROM}, read from a summary of the archive: check them there before relying on them.</p>
         </div>
+        <div class="cut" aria-hidden="true"></div>
       </section>
       <div class="toolbar">
         <input id="q" class="search" type="search" placeholder="Search UVa number or title" value="${esc(query)}" />

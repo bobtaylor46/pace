@@ -45,7 +45,23 @@ Labs are grouped by category on the hub:
 
 SPEAKPACE speech recognition needs Chrome or Edge, an internet connection and microphone access, and sends your
 audio to the browser's speech service. Without it, use SELF (say it aloud, then check yourself) or TYPE mode.
-`node labs/speakpace/tools/verify.js` checks that every answer uses its pattern and grades as correct.
+`node labs/speakpace/tools/verify.js` checks that every answer uses its pattern and grades as correct,
+and that the vocabulary words and the sentences to arrange match the lab's own sentences.
+
+LOGICLAB builder: each exercise has a ladder of levels in `labs/logiclab/js/builder.js`. Right within the target time moves
+up, right but slower stays, wrong moves down; the target follows your own pace and the level is saved.
+`node labs/logiclab/tools/check.js` checks the questions at every level and the moves.
+
+SPEAKPACE lessons: learn, recognize, arrange, produce, sprint. ARRANGE uses the tiles in `labs/speakpace/js/content-order.js`,
+as a step of its own and at the start of every DRILL in LEARN;
+every pattern needs at least 3 sentences there (`verify.js` checks it).
+
+SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (11 MB, voice 曉臻) and play offline.
+After adding a sentence or word, run `pip install edge-tts` once, then `python labs/speakpace/tools/make-audio.py`; it only
+makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.
+
+SPEAKPACE TEXTS: paste a Chinese text, copy the prompt into any AI, paste its answer back. The answer format is at the
+top of `labs/speakpace/js/texts.js`.
 
 A category with no labs yet shows on the hub as a dimmed PLANNED section.
 
@@ -53,9 +69,11 @@ Each lab has a small **◂ PACE** button in its bottom-left corner that goes bac
 
 ## Bringing old progress over
 
-The originals are still in their old places, untouched. Progress saved while opening a lab
-straight from its file (a `file:///…` address) doesn't appear here on its own. For each lab:
-open the old copy, use its **export**, then open it in PACE and **import** the file.
+Progress saved while PACE was opened as a file (a `file:///…` address) doesn't appear here on its own.
+With `start-pace.cmd` running, open `index.html` as a file in the browser you used before and press **MOVE MY PROGRESS**
+(`shared/move.js`, `shared/move.html`). It copies every lab, the settings and DESIGNLAB's images; the original stays.
+The browser it was moved in is noted in `shared/.browser` (not in git), and `start-pace.cmd` opens that one.
+For a single lab, its own **export** and **import** still work.
 CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.
 
 ## Adding a lab
@@ -71,7 +89,7 @@ CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.
    <link rel="stylesheet" href="../../shared/pace-skin.css" />
    <link rel="stylesheet" href="../../shared/pace-nav.css" />
    ```
-   `pace-theme.js` gives the lab its category's color (`accent` in `PACE_CATEGORIES`) and the page wipe;
+   `pace-theme.js` sets the theme (NOTAN or NOTAN LIGHT) and the page wipe;
    `pace-skin.css` adds the depth, accent and motion; `pace-nav.css` styles the wipe and the ◂ PACE button.
    A lab with its own theme can skip `pace-skin.css`. Add `focus-mode` to `.app-shell` during
    timed drills and the background grid and grain switch off.

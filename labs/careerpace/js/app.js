@@ -61,7 +61,7 @@
 
   function save(kind, label) {
     if (kind) S.log(kind, label);
-    if (!S.save()) toast('SAVE FAILED // BROWSER STORAGE IS FULL OR BLOCKED', true);
+    if (!S.save()) toast('Save failed // Browser storage is full or blocked', true);
   }
 
   /* ───────────── Chrome ───────────── */
@@ -138,38 +138,39 @@
         <div class="hero-copy">
           <div class="eyebrow">00 // CAREER LAB · PORTFOLIO & APPLICATIONS</div>
           <h1>CAREERPACE</h1>
-          <p class="hero-desc tabular">SHIP PROJECTS A RECRUITER CAN CHECK. TRACK EVERY APPLICATION TO A DECISION.<br>
-            PORTFOLIO: ${ship}/${live.length} SHIPPED · APPLICATIONS: ${activeApps().length} ACTIVE · ${sentApps().length} SENT</p>
+          <p class="hero-desc tabular">Ship projects a recruiter can check. Track every application to a decision.<br>
+            Portfolio: ${ship} of ${live.length} shipped · Applications: ${activeApps().length} active, ${sentApps().length} sent</p>
           <div class="hero-cta-row">
             <button class="btn btn-primary btn-lg" data-act="new-project">+ PROJECT</button>
             <button class="btn btn-secondary btn-lg" data-act="new-app">+ APPLICATION</button>
           </div>
         </div>
+        <div class="cut" aria-hidden="true"></div>
         <div class="hero-index-card">${targetHTML()}</div>
       </div>
 
       <div class="telemetry-grid">
         <section class="panel">
-          <div class="panel-head"><div><h3>01 // NEXT ACTIONS</h3><p class="panel-sub tabular">DEADLINES FIRST, THEN INTERVIEWS, THEN UNSHIPPED PROJECTS</p></div></div>
+          <div class="panel-head"><div><h3>01 // NEXT ACTIONS</h3><p class="panel-sub tabular">Deadlines first, then interviews, then unshipped projects</p></div></div>
           ${acts.length ? `<div class="action-list">${acts.map((a) => `
             <button class="action-item" data-go="${a.view}">
               <span class="kind-tag ${a.cls}">${a.tag}</span>
               <span class="action-main"><strong>${esc(a.title)}</strong><span class="tabular ${a.cls}">${esc(a.sub)}</span></span>
               <span class="action-arrow">›</span>
             </button>`).join('')}</div>`
-            : '<div class="empty-state">NOTHING QUEUED. ADD A PROJECT OR AN APPLICATION.</div>'}
+            : '<div class="empty-state">Nothing queued. Add a project or an application.</div>'}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>02 // DEADLINES</h3><p class="panel-sub tabular">ACTIVE APPLICATIONS · NEXT 45 DAYS</p></div></div>
+          <div class="panel-head"><div><h3>02 // DEADLINES</h3><p class="panel-sub tabular">Active applications · Next 45 days</p></div></div>
           ${upcoming.length ? `<div class="history-list">${upcoming.map(([a, n]) => `
             <div class="history-row"><div class="history-main">
               <span class="history-title">${esc(a.company)} · ${esc(a.role)}</span>
               <span class="history-meta">${statusOf(a.status).label} · ${fmtDate(a.deadline)}</span></div>
               <div class="history-metrics tabular"><span class="history-score ${dueClass(n)}">${fmtDays(n)}</span></div></div>`).join('')}</div>`
-            : '<div class="empty-state">NO DEADLINES IN THE NEXT 45 DAYS</div>'}
+            : '<div class="empty-state">No deadlines in the next 45 days</div>'}
         </section>
         <section class="panel">
-          <div class="panel-head"><div><h3>03 // DATA</h3><p class="panel-sub tabular">LOCALSTORAGE · SAVED ON EVERY CHANGE</p></div></div>
+          <div class="panel-head"><div><h3>03 // DATA</h3><p class="panel-sub tabular">Saved in this browser on every change</p></div></div>
           <div class="meta-list tabular" style="margin-bottom:12px">
             <div class="meta-row"><span>PROJECTS</span><strong>${st().projects.length}</strong></div>
             <div class="meta-row"><span>APPLICATIONS</span><strong>${st().apps.length}</strong></div>
@@ -185,13 +186,13 @@
       </div>
 
       <section class="panel log-panel">
-        <div class="panel-head"><div><h3>04 // CAREER LOG</h3><p class="panel-sub tabular">MILESTONES · STATUS CHANGES · NEW ENTRIES</p></div></div>
+        <div class="panel-head"><div><h3>04 // CAREER LOG</h3><p class="panel-sub tabular">Milestones · Status changes · New entries</p></div></div>
         ${log.length ? `<div class="history-list">${log.map((e) => {
           const d = new Date(e.t);
           return `<div class="history-row"><div class="history-main">
             <span class="history-title"><span class="kind-tag">${kindTag[e.kind] || esc(e.kind).toUpperCase()}</span>${esc(e.label)}</span>
             <span class="history-meta">${d.toLocaleDateString()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}</span></div></div>`;
-        }).join('')}</div>` : '<div class="empty-state">NO ACTIVITY RECORDED</div>'}
+        }).join('')}</div>` : '<div class="empty-state">No activity recorded</div>'}
       </section>`;
   }
 
@@ -199,11 +200,11 @@
   function projectForm(p) {
     const v = p || {};
     return `<form class="panel edit-form" data-form="project" data-id="${esc(v.id || '')}">
-      <div class="panel-head"><div><h3>${p ? 'EDIT PROJECT' : 'NEW PROJECT'}</h3><p class="panel-sub tabular">ONLY THE NAME IS REQUIRED. FILL THE REST AS IT BECOMES TRUE.</p></div></div>
+      <div class="panel-head"><div><h3>${p ? 'EDIT PROJECT' : 'NEW PROJECT'}</h3><p class="panel-sub tabular">Only the name is required. Fill the rest as it becomes True.</p></div></div>
       <div class="form-grid">
         <label class="field"><span>NAME *</span><input name="name" maxlength="80" required value="${esc(v.name)}" placeholder="e.g. Multi-object tracker"></label>
         <label class="field"><span>STACK</span><input name="stack" maxlength="120" value="${esc(v.stack)}" placeholder="e.g. Python · OpenCV · YOLOv8"></label>
-        <label class="field span-2"><span>ONE-LINE PITCH (WHAT IT DOES, FOR WHOM, HOW WELL)</span><input name="pitch" maxlength="200" value="${esc(v.pitch)}" placeholder="e.g. Tracks players in volleyball video at 25 FPS, 0.71 MOTA"></label>
+        <label class="field span-2"><span>One-line pitch (what it does, for whom, how well)</span><input name="pitch" maxlength="200" value="${esc(v.pitch)}" placeholder="e.g. Tracks players in volleyball video at 25 FPS, 0.71 MOTA"></label>
         <label class="field"><span>REPO URL</span><input name="repo" type="url" maxlength="300" value="${esc(v.repo)}" placeholder="https://github.com/…"></label>
         <label class="field"><span>DEMO URL</span><input name="demo" type="url" maxlength="300" value="${esc(v.demo)}" placeholder="video, GIF or live link"></label>
         <label class="field span-2"><span>NOTES</span><textarea name="notes" rows="2" maxlength="1000">${esc(v.notes)}</textarea></label>
@@ -251,13 +252,13 @@
     return `
       <div class="section-head">
         <h2>PORTFOLIO // ${shipCount}/${live.length} SHIPPED</h2>
-        <span class="section-hint tabular">A PROJECT COUNTS WHEN ALL 4 MILESTONES ARE DONE · HOVER A MILESTONE TO SEE WHAT DONE MEANS</span>
+        <span class="section-hint tabular">A project counts when all 4 milestones are done · Hover a milestone to see what done means</span>
       </div>
       <div class="view-actions"><button class="btn btn-primary" data-act="new-project">+ NEW PROJECT</button></div>
       ${form}
       ${live.length ? `<div class="modules-grid">${live.map((p) => projectCard(p, all.indexOf(p))).join('')}</div>`
-        : form ? '' : `<div class="empty-state big">NO PROJECTS YET. ADD THE ONE YOU'RE CLOSEST TO FINISHING; A SHIPPED SMALL PROJECT BEATS AN UNFINISHED BIG ONE.</div>`}
-      ${arch.length ? `<div class="section-head cat-head"><h2>ARCHIVED <span class="cat-count">// ${arch.length}</span></h2><span class="section-hint tabular">PARKED · NOT COUNTED</span></div>
+        : form ? '' : `<div class="empty-state big">No projects yet. Add the one you're closest to finishing; a shipped small project beats an unfinished big one.</div>`}
+      ${arch.length ? `<div class="section-head cat-head"><h2>ARCHIVED <span class="cat-count">// ${arch.length}</span></h2><span class="section-hint tabular">Parked · Not counted</span></div>
         <div class="modules-grid">${arch.map((p) => projectCard(p, all.indexOf(p))).join('')}</div>` : ''}`;
   }
 
@@ -265,14 +266,14 @@
   function appForm(a) {
     const v = a || { status: 'wishlist' };
     return `<form class="panel edit-form" data-form="app" data-id="${esc(v.id || '')}">
-      <div class="panel-head"><div><h3>${a ? 'EDIT APPLICATION' : 'NEW APPLICATION'}</h3><p class="panel-sub tabular">COMPANY AND ROLE ARE REQUIRED. ADD THE DEADLINE SO IT SHOWS UP IN NEXT ACTIONS.</p></div></div>
+      <div class="panel-head"><div><h3>${a ? 'EDIT APPLICATION' : 'NEW APPLICATION'}</h3><p class="panel-sub tabular">Company and role are required. Add the deadline so it shows up in next actions.</p></div></div>
       <div class="form-grid">
         <label class="field"><span>COMPANY *</span><input name="company" maxlength="80" required value="${esc(v.company)}"></label>
         <label class="field"><span>ROLE *</span><input name="role" maxlength="100" required value="${esc(v.role)}" placeholder="e.g. Computer Vision Intern"></label>
         <label class="field"><span>DEADLINE</span><input name="deadline" type="date" value="${esc(v.deadline)}"></label>
         <label class="field"><span>STATUS</span><select name="status">${S.STATUSES.map((s) => `<option value="${s.id}" ${s.id === v.status ? 'selected' : ''}>${s.label}</option>`).join('')}</select></label>
         <label class="field span-2"><span>POSTING URL</span><input name="link" type="url" maxlength="300" value="${esc(v.link)}" placeholder="https://…"></label>
-        <label class="field span-2"><span>NOTES (CONTACTS, WHAT THEY ASKED, WHAT TO PREPARE)</span><textarea name="notes" rows="2" maxlength="1500">${esc(v.notes)}</textarea></label>
+        <label class="field span-2"><span>Notes (contacts, what they asked, what to prepare)</span><textarea name="notes" rows="2" maxlength="1500">${esc(v.notes)}</textarea></label>
       </div>
       <div class="form-actions">
         <button class="btn btn-primary btn-sm" type="submit">${a ? 'SAVE' : 'ADD APPLICATION'}</button>
@@ -313,7 +314,7 @@
     return `
       <div class="section-head">
         <h2>APPLICATIONS // ${activeApps().length} ACTIVE</h2>
-        <span class="section-hint tabular">SORTED BY DEADLINE · CHANGE STATUS IN PLACE; EVERY MOVE IS LOGGED</span>
+        <span class="section-hint tabular">Sorted by deadline · Change status in place; every move is logged</span>
       </div>
       <div class="view-actions">
         <button class="btn btn-primary" data-act="new-app">+ NEW APPLICATION</button>
@@ -321,7 +322,7 @@
       </div>
       ${form}
       ${sorted.length ? `<div class="app-list">${sorted.map(appRow).join('')}</div>`
-        : form ? '' : `<div class="empty-state big">${all.length ? 'NOTHING IN THIS FILTER' : 'NO APPLICATIONS YET. START A WISHLIST: ROLES YOU WANT, WITH THEIR DEADLINES.'}</div>`}`;
+        : form ? '' : `<div class="empty-state big">${all.length ? 'Nothing in this filter' : 'No applications yet. Start a wishlist: roles you want, with their deadlines.'}</div>`}`;
   }
 
   /* ───────────── Actions ───────────── */
@@ -442,7 +443,7 @@
         st().projects.push({ id: S.uid(), name: v.name, stack: v.stack, pitch: v.pitch, repo: v.repo, demo: v.demo, notes: v.notes,
           archived: false, ms: { runs: null, readme: null, results: null, published: null }, created: now, updated: now });
         save('project', `${v.name} added`);
-        toast('PROJECT ADDED // TICK MILESTONES AS THEY BECOME TRUE');
+        toast('Project added // Tick milestones as they become True');
       }
     } else if (kind === 'app') {
       if (!v.company || !v.role) return;
