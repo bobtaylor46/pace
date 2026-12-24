@@ -29,13 +29,13 @@
     // NOTAN and NOTAN LIGHT load shared/pace-notan.css and shared/pace-notan.js: a few large masses of dark and light, one
     // slab per screen for the main thing, and yellow only for what is next or on.
     notan: {
-      name: 'NOTAN', mode: 'dark', sheet: 'pace-notan.css?v=5', field: 'pace-notan.js?v=2',
+      name: 'NOTAN', mode: 'dark', sheet: 'pace-notan.css?v=6', field: 'pace-notan.js?v=2',
       bg: '#15181a', elevated: '#1a1e20', card: '#202427', cardHover: '#2a2f33', inset: '#111315',
       border: '#343a3e', borderStrong: '#667075', text: '#eceeed', muted: '#bcc3c5', dim: '#98a1a4',
       signal: '#ffc928', ink: '#15181a', danger: '#ff7a6b', h1: ['#eceeed', '#eceeed']
     },
     notanlight: {
-      name: 'NOTAN LIGHT', mode: 'light', sheet: 'pace-notan.css?v=5', field: 'pace-notan.js?v=2',
+      name: 'NOTAN LIGHT', mode: 'light', sheet: 'pace-notan.css?v=6', field: 'pace-notan.js?v=2',
       bg: '#e3e7e6', elevated: '#eceeed', card: '#f5f7f6', cardHover: '#ffffff', inset: '#d8dddc',
       border: '#c3c9c8', borderStrong: '#7d878a', text: '#15181a', muted: '#3f474a', dim: '#525b5e',
       signal: '#15181a', ink: '#ffffff', danger: '#b3261e', h1: ['#15181a', '#15181a']

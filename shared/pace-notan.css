@@ -74,7 +74,7 @@ html[data-pace-theme^="notan"][data-pace-mode] :is(.hero-card, .panel, .module-c
 
 /* ══ Type ══ */
 html[data-pace-theme^="notan"][data-pace-mode] body { font-family: var(--font-sans); font-synthesis: none; }
-html[data-pace-theme^="notan"][data-pace-mode] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title, .lockin-title),
+html[data-pace-theme^="notan"][data-pace-mode] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title),
 html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] h1 {
   font-family: var(--font-sans) !important; font-weight: 700 !important; letter-spacing: -.025em !important; line-height: .98 !important;
   color: var(--text) !important; -webkit-text-fill-color: currentColor; background: none !important; text-shadow: none;
@@ -242,13 +242,6 @@ html[data-pace-lab="speakpace"] .cut { background-position: 50% 22%; }
   html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1fr); }
   html[data-pace-theme^="notan"][data-pace-mode] :is(.hero-card, .grid.hero) > .cut { order: -1; min-height: 200px; }
 }
-
-/* ══ LOCK IN: one yellow disc on the ground ══ */
-html[data-pace-theme^="notan"][data-pace-mode] :is(.lockin, .li-door-in) { background: var(--bg) !important; }
-html[data-pace-theme^="notan"][data-pace-mode] .lockin::before { display: none; }
-html[data-pace-theme^="notan"][data-pace-mode] .lockin-btn { background: var(--yellow); border-color: var(--yellow); box-shadow: none; animation: none; }
-html[data-pace-theme^="notan"][data-pace-mode] .lockin-btn svg.li-icon { stroke: var(--on-yellow); filter: none; }
-html[data-pace-theme^="notan"][data-pace-mode] .lockin-title { text-transform: none; }
 
 @media (max-width: 760px) {
   html[data-pace-theme^="notan"][data-pace-mode] .hero-card { padding: 0; }

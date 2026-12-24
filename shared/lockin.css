@@ -1,121 +1,47 @@
-/* PACE // LOCK IN: the power-button screen in front of the hub, shown once per browser session (shared/lockin.js). */
+/* PACE // LOCK IN: the screen in front of the hub, shown once per browser session (shared/lockin.js).
+ * Three flat shapes: the ground, a wall with a round notch, and a yellow disc that fits it. Pressing the disc slides it home.
+ * --d: the disc's size. --edge: where the wall begins. --out: how far the disc sits from its notch before it is pressed. */
 .lockin {
-  position: fixed; inset: 0; z-index: 9999;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
-  background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 9%, var(--bg)) 0%, var(--bg) 62%);
-  color: var(--text); font-family: var(--font-sans);
-  transition: opacity .55s ease, transform .55s cubic-bezier(.6,0,.4,1), filter .55s ease;
+  --d: clamp(240px, 46vmin, 460px); --edge: 56%; --out: calc(var(--d) * -.62); --gap: 8px;
+  --notch: calc(var(--d) / 2 + var(--gap));
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+  background: var(--bg); color: var(--text); font-family: var(--font-sans);
+  transition: opacity .25s ease;
 }
 html.lockin-skip .lockin { display: none; }
 html.lockin-open body { overflow: hidden; }
 
-.lockin::before { /* faint scanlines */
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-  background: repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / .18) 3px 4px);
+.lockin > .li-wall {
+  position: absolute; z-index: 0; inset: 0 0 0 var(--edge);
+  background: radial-gradient(circle at 0 50%, transparent var(--notch), var(--text) calc(var(--notch) + .75px));
 }
-.lockin-tag {
-  font-family: var(--font-mono); font-size: .795rem; letter-spacing: .1em; color: var(--text-dim);
-  display: flex; align-items: center; gap: 10px;
+.lockin > .lockin-btn {
+  position: absolute; z-index: 1; left: var(--edge); top: 50%; width: var(--d); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50% !important; /* the page-wide square corners */
+  background: var(--yellow, #ffc928); color: var(--on-yellow, #15181a); cursor: pointer;
+  transform: translate(var(--out), 0); transition: transform .3s cubic-bezier(.5, 0, .2, 1);
 }
-.lockin-tag i { width: 7px; height: 7px; background: var(--signal); animation: li-blink 1.6s steps(2) infinite; }
+.lockin > .lockin-btn:active { transform: translate(calc(var(--out) * .9), 0); }
+html[data-pace-theme] .lockin > .lockin-btn:focus-visible { outline: 3px solid var(--text) !important; outline-offset: 6px; }
+.lockin.on > .lockin-btn { transform: none; }
+html[data-pace-theme] .lockin.on > .lockin-btn:focus-visible { outline: none !important; }
 
-/* The button */
-.lockin-btn {
-  position: relative; width: 190px; height: 190px; border-radius: 50%; padding: 0; cursor: pointer;
-  display: grid; place-items: center;
-  background: radial-gradient(circle at 50% 40%, var(--bg-card-hover), var(--bg-elevated) 70%);
-  border: 2px solid color-mix(in srgb, var(--signal) 55%, var(--border));
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 11px var(--border), 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 2px 14px rgb(0 0 0 / .5);
-  animation: li-breathe 2.8s ease-in-out infinite;
-  transition: transform .15s ease, background .3s ease, border-color .3s ease;
+.lockin .lockin-title { font-size: calc(var(--d) * .25); font-weight: 800; line-height: .92; letter-spacing: -.03em; text-align: left; color: inherit; }
+.lockin > .lockin-tag, .lockin > .lockin-hint { position: absolute; left: clamp(24px, 5vw, 72px); font-size: 1.0625rem; }
+.lockin > .lockin-tag { top: clamp(24px, 5vw, 56px); font-weight: 800; }
+.lockin > .lockin-hint { bottom: clamp(24px, 5vw, 56px); color: var(--text-muted); }
+.lockin .li-touch { display: none; }
+@media (hover: none) { .lockin .li-touch { display: inline; } .lockin .li-keys { display: none; } }
+
+.lockin.out { opacity: 0; pointer-events: none; }
+
+/* Taller than wide: the wall is the floor, and the disc drops into it */
+@media (max-aspect-ratio: 1/1) {
+  .lockin { --d: min(64vw, 46vh, 420px); --edge: 62%; }
+  .lockin > .li-wall { inset: var(--edge) 0 0; background: radial-gradient(circle at 50% 0, transparent var(--notch), var(--text) calc(var(--notch) + .75px)); }
+  .lockin > .lockin-btn { left: 50%; top: var(--edge); transform: translate(0, var(--out)); }
+  .lockin > .lockin-btn:active { transform: translate(0, calc(var(--out) * .9)); }
+  .lockin.on > .lockin-btn { transform: none; }
+  .lockin > .lockin-hint { left: 0; right: 0; text-align: center; color: var(--bg); }
 }
-.lockin-btn:hover { transform: scale(1.04); border-color: var(--signal); }
-.lockin-btn:active { transform: scale(.96); }
-.lockin-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 16px; }
-.lockin-btn svg.li-icon { width: 78px; height: 78px; fill: none; stroke: var(--signal); stroke-width: 2.4; stroke-linecap: round;
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--signal) 70%, transparent)); transition: stroke .3s ease; }
-.lockin-btn svg.li-ring { position: absolute; inset: -18px; width: calc(100% + 36px); height: calc(100% + 36px); pointer-events: none; overflow: visible; }
-.li-ring rect { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: square; stroke-dasharray: 100; stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 6px var(--signal)); }
-
-.lockin-title {
-  font-size: clamp(3rem, 8vw, 5.4rem); font-weight: 800; line-height: .9; letter-spacing: -0.05em; text-transform: uppercase;
-  background: linear-gradient(180deg, var(--h1-top, #fff) 0%, var(--h1-bot, #c9c9cf) 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.lockin-title b { color: var(--signal); -webkit-text-fill-color: var(--signal); }
-.lockin-hint { font-family: var(--font-mono); font-size: .777rem; letter-spacing: .1em; color: var(--text-dim); margin-top: -18px; }
-
-/* Activating: the ring charges, the button lights up, then the screen powers off into the hub */
-.lockin.on .lockin-btn { animation: none; background: var(--signal); border-color: var(--signal);
-  box-shadow: 0 0 0 10px color-mix(in srgb, var(--signal) 18%, transparent), 0 0 90px var(--signal); transition-delay: .55s; }
-.lockin.on .li-icon { stroke: var(--signal-ink, #0a0a0b); filter: none; transition-delay: .55s; }
-.lockin.on .li-ring rect { animation: li-charge .6s cubic-bezier(.5,0,.3,1) forwards; }
-.lockin.on .lockin-tag i { animation: none; background: var(--ok, #22c55e); }
-.lockin.out { opacity: 0; transform: scale(1.08); filter: blur(6px); pointer-events: none; }
-
-@keyframes li-breathe { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--bg) 70%, transparent), 0 0 0 11px var(--border), 0 0 70px color-mix(in srgb, var(--signal) 40%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); } }
-@keyframes li-charge { to { stroke-dashoffset: 0; } }
-@keyframes li-blink { 50% { opacity: .15; } }
-
-@media (prefers-reduced-motion: reduce) {
-  .lockin-btn, .lockin-tag i { animation: none; }
-  .lockin.out { transform: none; filter: none; }
-}
-
-/* ══ 3D (shared/lockin.js adds .li-3d, the doors and the disc's edge) ══
-   The screen's background (the running-track photo, washed, under the glow and scanlines) sits on a layer behind
-   everything, in two halves that line up as one picture. The button is a thick disc tilted by --rx/--ry. */
-.lockin.li-3d { background: none; perspective: 1100px; perspective-origin: 50% 45%; }
-.lockin.li-3d::before { display: none; } /* the scanlines move onto the doors */
-.lockin > .li-doors { position: absolute; inset: 0; z-index: 0; perspective: 1400px; pointer-events: none; }
-.li-door { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; backface-visibility: hidden;
-}
-.li-door.l { left: 0; transform-origin: 0 50%; }
-.li-door.r { right: 0; transform-origin: 100% 50%; }
-.li-door-in { position: absolute; top: 0; bottom: 0; width: 200%;
-  background:
-    repeating-linear-gradient(0deg, transparent 0 3px, rgb(0 0 0 / .14) 3px 4px),
-    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 10%, transparent) 0%, transparent 62%),
-    linear-gradient(rgb(var(--bg-rgb) / .8), rgb(var(--bg-rgb) / .93)),
-    url("img/hub-bg.jpg") center / cover no-repeat,
-    var(--bg); }
-html[data-pace-mode="light"] .li-door-in { background:
-    radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--signal) 8%, transparent) 0%, transparent 62%),
-    linear-gradient(rgb(var(--bg-rgb) / .84), rgb(var(--bg-rgb) / .94)),
-    url("img/hub-bg.jpg") center / cover no-repeat,
-    var(--bg); }
-.li-door.l .li-door-in { left: 0; }
-.li-door.r .li-door-in { right: 0; }
-
-/* The disc: face (the button itself) over 12 stacked rings that make its edge */
-.lockin.li-3d .lockin-btn {
-  --rx: 0deg; --ry: 0deg; --tz: 0px; --s: 1;
-  transform-style: preserve-3d;
-  transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz)) scale(var(--s));
-  transition: transform .25s cubic-bezier(.3,.7,.3,1), background .3s ease, border-color .3s ease;
-}
-.lockin.li-3d .lockin-btn:hover { --s: 1.04; transform: rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz)) scale(var(--s)); }
-.lockin.li-3d .lockin-btn:active { --tz: -26px; }
-.li-slice { position: absolute; inset: -2px; border-radius: 50%; pointer-events: none;
-  transform: translateZ(calc(var(--i) * -2.2px));
-  background: color-mix(in srgb, var(--signal) calc(40% - var(--i) * 2.5%), #050506);
-  border: 1px solid color-mix(in srgb, var(--signal) 30%, transparent); }
-html[data-pace-mode="light"] .li-slice { background: color-mix(in srgb, var(--signal) calc(45% - var(--i) * 2.5%), #b9b9c0); }
-.lockin.li-3d .li-icon, .lockin.li-3d .li-ring { transform: translateZ(3px); }
-
-/* Pressed (.on): the disc settles flat and dips slightly while the ring charges and it lights */
-.lockin.li-3d.on .lockin-btn { --rx: 0deg; --ry: 0deg; --tz: -12px; transition: transform .35s cubic-bezier(.3,.7,.3,1), background .3s ease .55s, border-color .3s ease .55s; }
-/* Leaving (.out): one plain fade, no zoom or blur */
-.lockin.li-3d.out { opacity: 0; transform: none; filter: none; transition: opacity .55s ease; }
-
-/* A round disc (the page-wide square-corner rule would make it a block) with a round charging ring, starting at the top */
-.lockin .lockin-btn, .lockin .li-slice { border-radius: 50% !important; }
-.li-ring circle { fill: none; stroke: var(--signal); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100;
-  filter: drop-shadow(0 0 6px var(--signal)); transform: rotate(-90deg); transform-origin: 50% 50%; }
-.lockin.on .li-ring circle { animation: li-charge .6s cubic-bezier(.5,0,.3,1) forwards; }
-.li-slice { transform: translateZ(calc(var(--i) * -2.8px)); }
-/* No flat halo rings around the disc in 3D: they sat in front of its edge. Just the glow, breathing. */
-.lockin.li-3d .lockin-btn { box-shadow: 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); animation: li-breathe3d 2.8s ease-in-out infinite; }
-.lockin.li-3d.on .lockin-btn { animation: none; box-shadow: 0 0 90px var(--signal); }
-@keyframes li-breathe3d { 50% { box-shadow: 0 0 70px color-mix(in srgb, var(--signal) 40%, transparent), inset 0 2px 14px rgb(0 0 0 / .5); } }
-html[data-pace-mode="light"] .lockin.li-3d .lockin-btn { box-shadow: 0 0 40px color-mix(in srgb, var(--signal) 22%, transparent), inset 0 -3px 10px rgb(0 0 0 / .08); }
+@media (prefers-reduced-motion: reduce) { .lockin, .lockin > .lockin-btn { transition: none; } }
