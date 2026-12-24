@@ -62,7 +62,18 @@ SPEAKPACE lessons: learn, recognize, arrange, produce, sprint. ARRANGE uses the 
 as a step of its own and at the start of every DRILL in LEARN;
 every pattern needs at least 3 sentences there (`verify.js` checks it).
 
-SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (11 MB, voice 曉臻) and play offline.
+SPEAKPACE word map (VOCAB → MY MAP): `labs/speakpace/js/content-map.js` seats every word in a district and says what each shared
+character means; `js/map.js` draws the lines. A new word needs a seat there (`verify.js` checks it).
+
+SPEAKPACE conversations: places on the word map with someone to talk to. The lines are in `labs/speakpace/js/content-talk.js` (format at
+the top), the screen and the picture of each place are in `js/talk.js`. Places: MRT STATION, BREAKFAST SHOP. Replies are arranged from tiles first, then said without them. The lab says an arranged reply out loud before the
+other person reacts, in a second voice (雲哲; `YOU` in `make-audio.py`). `verify.js` checks every reply.
+
+SPEAKPACE vocabulary, ALOUD: next to CHOOSE and TYPE. A voice asks for the word and you say the answer: 中文 → EN asks in Chinese and
+listens for English, EN → 中文 asks in English and listens for Chinese. Same words and progress as the other two. Without a
+microphone you check yourself.
+
+SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (20 MB; the voices are named in `make-audio.py`) and play offline.
 After adding a sentence or word, run `pip install edge-tts` once, then `python labs/speakpace/tools/make-audio.py`; it only
 makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.
 

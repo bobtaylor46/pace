@@ -5,7 +5,9 @@
  * mastered, the check offers words until one is new, and that one joins. Mastered words keep coming up.
  * Each level has its own active words, and EN → 中文 and 中文 → EN keep separate levels, words and progress
  * (state.vocab.dirs). A text from texts.js can take the place of a level: then every word of it that isn't known or
- * mastered is asked first, and the unknown ones join 3 at a time, then one by one. Answer by choosing (1–4) or typing (characters or pinyin, tones optional; or the English meaning).
+ * mastered is asked first, and the unknown ones join 3 at a time, then one by one. Answer by choosing (1–4) or typing (characters or pinyin, tones optional; or the English meaning),
+ * or ALOUD: a voice asks (中文 → EN: "捷運是什麼意思？", EN → 中文: "How do you say this in Chinese? MRT"), the word stays hidden,
+ * and you say the answer. The microphone checks it; without one you reveal the answer and mark yourself.
  */
 (function () {
   'use strict';
@@ -14,7 +16,7 @@
   const WORDS = window.SP_WORDS.map(([tier, zh, py, en, also, alt]) => ({ tier, zh, py, en, also: also ? also.split('|') : [], alt: alt ? alt.split('|') : [] }));
   const BY = new Map(WORDS.map((w) => [w.zh, w]));
   const DIRS = { 'en-zh': 'EN → 中文', 'zh-en': '中文 → EN' };
-  const STYLES = { choose: 'CHOOSE', type: 'TYPE' };
+  const STYLES = { choose: 'CHOOSE', type: 'TYPE', aloud: 'ALOUD' };
   const LEVELS = { 1: 'EVERYDAY', 2: 'OUT & ABOUT', 3: 'WORK & OPINIONS', 4: 'HARDER' };
 
   let cur = null;     // the question on screen: { dir, w, state: 'level' | 'check' | 'intro' | 'ask' | 'result' | 'empty', opts, ok, before }
@@ -23,6 +25,7 @@
   let keepGoing = false; // all words of the text are mastered, but the learner wants more practice
   let logged = null;  // this visit's log entry
   let advance = null; // auto-next timer
+  let micChoice = null; // ALOUD, this visit: true = microphone, false = check yourself, null = as the ANSWER MODE of the index says
   const K = () => window.SP_KIT;
 
   /* ───────────── Model ───────────── */
@@ -112,15 +115,15 @@
   }
 
   /* ───────────── Grading typed answers ───────────── */
-  const enNorm = (s) => s.toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim().replace(/^(to|a|an|the) /, '').replace(/^be /, '');
+  const enNorm = G.enNorm;
   const meanings = (w) => [w.en].concat(w.also).map(enNorm).filter(Boolean);
   const pyNorm = (s) => s.toLowerCase().replace(/ü|v/g, 'u').normalize('NFD').replace(/[^a-z]/g, '');
+  // in a text two words can share a meaning: either one answers the cue
+  const sameCue = (dir, w) => [w].concat(textOf(dir) ? inLevel(dir).filter((x) => x !== w && x.en === w.en) : []);
   function typedOk(dir, w, text) {
     if (dir === 'en-zh') {
       const t = G.norm(text);
-      // in a text two words can share a meaning: either one answers the cue
-      const same = [w].concat(textOf(dir) ? inLevel(dir).filter((x) => x !== w && x.en === w.en) : []);
-      return same.some((x) => [x.zh].concat(x.alt).some((z) => G.norm(z) === t) || (/[a-z]/i.test(text) && pyNorm(text) === pyNorm(x.py)));
+      return sameCue(dir, w).some((x) => [x.zh].concat(x.alt).some((z) => G.norm(z) === t) || (/[a-z]/i.test(text) && pyNorm(text) === pyNorm(x.py)));
     }
     const good = [w.en].concat(w.also).map(enNorm);
     const said = [text].concat(text.split(/[\/,;]/)).map(enNorm).filter(Boolean);
@@ -131,12 +134,13 @@
   function apply(ok) {
     const { dir, w } = cur;
     const s = stats(dir, w);
-    const was = s.streak >= NEED;
+    const was = s.streak >= NEED, before = window.SPVocab.state(w);
     s.n++; s.t = Date.now();
     if (ok) { s.ok++; s.streak++; } else s.streak = 0;
     S.rep(ok);
     cur.ok = ok;
     cur.news = ok && !was && s.streak >= NEED ? 'MASTERED' : !ok && was ? 'No longer mastered: get it right 3 times again' : '';
+    cur.map = cur.news === 'MASTERED' ? window.SPMap.news(w, before) : '';
     cur.all = ok && active(dir).every((x) => isMastered(dir, x));
     logVisit(ok ? 1 : 0, 1);
     S.save();
@@ -150,7 +154,9 @@
 
   function answer(k, text) {
     if (!cur || cur.state !== 'ask') return;
-    const ok = text != null ? typedOk(cur.dir, cur.w, text) : cur.opts[k] === cur.w;
+    settle(text != null ? typedOk(cur.dir, cur.w, text) : cur.opts[k] === cur.w, k, text);
+  }
+  function settle(ok, k, text) {
     cur.state = 'result';
     cur.chosen = k;
     cur.said = text;
@@ -158,9 +164,68 @@
     apply(ok);
     last = cur.w;
     draw();
-    if (!ok) V.speak(cur.w.zh);
-    if (ok) { const c = cur; advance = setTimeout(() => { if (cur === c) next(); }, cur.all || cur.news ? 1900 : 1100); }
+    if (!ok) V.speak(cur.aloud && cur.dir === 'zh-en' ? G.spoken(cur.w.en) : cur.w.zh);
+    if (ok) { const c = cur; advance = setTimeout(() => { if (cur === c) next(); }, cur.map ? 3500 : cur.all || cur.news ? 1900 : 1100); }
   }
+
+  /* ───────────── ALOUD ─────────────
+   * cur.phase: 'asking' (the voice) → 'listening' (the microphone) → a result, or 'quiet' (nothing heard);
+   * without a microphone 'self' (say it) → 'reveal' (mark yourself). 'blocked': the browser wants a click before it plays sound. */
+  const useMic = () => V.canListen && (micChoice == null ? S.state.answerMode !== 'self' : micChoice);
+  function phase(p) { cur.phase = p; draw(); }
+  // cur.go counts the moves, so that a voice or microphone that finishes late can't touch a later one.
+  function askAloud() {
+    const c = cur, go = (c.go = (c.go || 0) + 1);
+    const still = () => cur === c && c.go === go && c.state === 'ask';
+    V.stop();
+    c.tries = 0;
+    phase('asking');
+    V.speakAll(c.dir === 'zh-en' ? G.askZh(c.w.zh) : G.askEn(c.w.en), (how) => {
+      if (!still()) return;
+      if (how === 'blocked') { phase('blocked'); return; }
+      if (how === 'silent') c.shown = true; // no voice for this word: read it instead
+      if (useMic()) hear(); else phase('self');
+    });
+  }
+  function hear() {
+    const c = cur, go = ++c.go;
+    const still = () => cur === c && c.go === go && c.state === 'ask';
+    V.hush();
+    c.heard = '';
+    phase('listening');
+    V.listen({
+      lang: c.dir === 'zh-en' ? 'en-US' : 'zh-TW',
+      guesses: 8, // one short word is easily misheard
+      onInterim: (t) => { if (!still()) return; c.heard = t; const b = K().$('#vocab-heard'); if (b) b.textContent = t; },
+      onDone: ({ texts, error }) => {
+        if (!still()) return;
+        if (texts.length) { said(texts); return; }
+        if (error === 'no-speech' || error === 'aborted') { if (++c.tries < 2) hear(); else phase('quiet'); return; }
+        micChoice = false;
+        K().toast(/not-allowed|audio-capture/.test(error) ? 'No microphone // Check yourself instead' : 'Speech service unavailable // Check yourself instead', true);
+        phase('self');
+      }
+    });
+  }
+  function said(texts) {
+    const { dir, w } = cur;
+    const right = (t) => (dir === 'zh-en' ? G.heardEn(t, [w.en].concat(w.also)) : sameCue(dir, w).some((x) => G.heardZh(t, [x.zh].concat(x.alt))));
+    const hit = texts.find(right);
+    settle(!!hit, -1, hit || (G.giveUp(texts[0]) ? null : texts[0]));
+  }
+  // The buttons of the ALOUD card, also on the keyboard (key()).
+  const MOVES = {
+    again: askAloud,
+    speak: () => hear(),
+    show: () => { cur.shown = true; draw(); },
+    dunno: () => { cur.go++; V.hush(); V.stop(); settle(false, -1, null); },
+    reveal: () => phase('reveal'),
+    yes: () => settle(true, -1, null),
+    no: () => settle(false, -1, null),
+    mic: () => { micChoice = true; askAloud(); },
+    self: () => { micChoice = false; cur.go++; V.hush(); V.stop(); phase('self'); }
+  };
+  function quietDown() { if (cur && cur.aloud) { V.hush(); V.stop(); } }
 
   // Typed something this list doesn't know but that is right: take the miss back.
   function override() {
@@ -177,6 +242,7 @@
 
   function next() {
     clearTimeout(advance);
+    quietDown();
     const dir = root().dir, d = data(dir);
     if (!d.level) { cur = { dir, state: 'level' }; draw(); return; }
     if (needsCheck(dir)) { cur = { dir, state: 'check', w: K().shuffle(unchecked(dir))[0] }; draw(); return; }
@@ -190,8 +256,9 @@
     const fresh = active(dir).filter((w) => !stats(dir, w).seen);
     if (fresh.length) { cur = { dir, state: 'intro', fresh }; draw(); return; }
     const w = pick(dir);
-    cur = { dir, w, state: 'ask', opts: root().style === 'choose' ? options(dir, w) : null };
-    draw();
+    const style = root().style;
+    cur = { dir, w, state: 'ask', opts: style === 'choose' ? options(dir, w) : null, aloud: style === 'aloud' };
+    if (cur.aloud) askAloud(); else draw();
   }
 
   /* ───────────── Level and word check ───────────── */
@@ -278,13 +345,15 @@
   }
 
   function render() {
+    if (window.SPTalk.on()) { window.SPTalk.render(); return; }
+    if (window.SPMap.on()) { window.SPMap.render(); return; }
     const { $, $$ } = K();
     const r = root(), dir = r.dir;
     $('#main').innerHTML = `
       <div class="level-head">
         <button class="btn btn-ghost btn-sm" data-go="index">← INDEX [ESC]</button>
         <div><div class="eyebrow">Words from the lab's own sentences</div><h2>VOCABULARY BUILDER</h2></div>
-        <div class="phase-tabs" role="group" aria-label="Direction">${Object.entries(DIRS).map(([id, label]) => `<button class="phase-tab ${dir === id ? 'active' : ''}" aria-pressed="${dir === id}" data-dir="${id}">${label}</button>`).join('')}</div>
+        <div class="phase-tabs" role="group" aria-label="Direction">${Object.entries(DIRS).map(([id, label]) => `<button class="phase-tab ${dir === id ? 'active' : ''}" aria-pressed="${dir === id}" data-dir="${id}">${label}</button>`).join('')}<button class="phase-tab" id="to-map">MY MAP →</button></div>
       </div>
       <div id="vocab-levels"></div>
       <div id="vocab-stats"></div>
@@ -293,6 +362,7 @@
       <div id="bench"></div>
       <details class="vocab-list"><summary>MY ACTIVE WORDS (<span id="active-n"></span>)</summary><div id="vocab-words"></div></details>
       <details class="vocab-list"><summary>WORDS I KNOW (<span id="known-n"></span>)</summary><div id="vocab-known"></div></details>`;
+    $('#to-map').onclick = () => window.SPMap.open();
     $$('[data-dir]').forEach((b) => { b.onclick = (e) => {
       if (b.dataset.dir === root().dir) return;
       const text = textOf(root().dir);
@@ -327,6 +397,7 @@
     }
     if (cur.state === 'intro') { $('#intro-go').onclick = introDone; $('#intro-go').focus({ preventScroll: true }); return; }
     if ($('#drop')) $('#drop').onclick = dropWord;
+    $$('[data-move]').forEach((b) => { b.onclick = () => MOVES[b.dataset.move](); });
     $$('[data-style]').forEach((b) => { b.onclick = () => { root().style = b.dataset.style; S.save(); last = null; next(); }; });
     $$('[data-opt]').forEach((b) => { b.onclick = () => answer(+b.dataset.opt); });
     if ($('#next')) { $('#next').onclick = next; $('#next').focus({ preventScroll: true }); }
@@ -412,29 +483,50 @@
     </section>`;
   }
 
+  function aloudHTML() {
+    const { esc, py } = K(), { dir, w, phase: p, shown } = cur, en = dir === 'zh-en';
+    const btn = (move, label, cls) => `<button class="btn ${cls || 'btn-ghost'}" data-move="${move}">${label}</button>`;
+    const word = p === 'reveal' ? '' : shown ? (en ? `<div class="cue-zh"><div><div>${esc(w.zh)}</div>${py(w.py)}</div></div>` : `<div class="cue-en">${esc(w.en)}</div>`) : '<div class="cue-zh hidden-text">LISTEN: THE WORD IS ONLY SPOKEN</div>';
+    const line = {
+      asking: '<span>▶ ASKING…</span>',
+      listening: `<span class="mic-dot"></span><span id="vocab-heard">${esc(cur.heard || '') || `LISTENING… SAY IT IN ${en ? 'ENGLISH' : 'CHINESE'}`}</span>`,
+      quiet: '<span>NOTHING HEARD. THIS DOESN’T COUNT AS A MISS.</span>',
+      blocked: '<span>READY WHEN YOU ARE</span>',
+      self: `<span>SAY IT IN ${en ? 'ENGLISH' : 'CHINESE'}, THEN CHECK YOURSELF</span>`
+    }[p];
+    const main = { quiet: btn('speak', 'SPEAK [SPACE]', 'btn-primary'), blocked: btn('again', 'ASK ME [SPACE]', 'btn-primary'), self: btn('reveal', 'I SAID IT [SPACE]', 'btn-primary') }[p] || '';
+    if (p === 'reveal') return `<div class="answer"><span></span><div><div class="zh">${esc(w.zh)}</div><div class="py">${esc(w.py)}</div><div class="en">${esc(w.en)}</div></div></div>
+      <div class="q-label">Did you say it?</div><div class="action-row">${btn('yes', '✓ YES [1]', 'btn-ok')}${btn('no', '✕ NO [2]', 'btn-secondary')}</div>`;
+    return `<div class="q-label">${en ? 'What does it mean? Answer in English' : 'How do you say it? Answer in Chinese'}</div>${word}
+      <div class="mic-state">${line}</div>
+      <div class="action-row">${main}${p === 'blocked' ? '' : btn('again', 'ASK AGAIN [R]')}${shown ? '' : btn('show', 'SHOW THE WORD [W]')}${btn('dunno', 'I DON’T KNOW [D]')}</div>
+      ${V.canListen ? `<div class="action-row">${useMic() ? btn('self', 'NO MICROPHONE: CHECK MYSELF', 'btn-ghost btn-sm') : btn('mic', 'USE THE MICROPHONE', 'btn-ghost btn-sm')}</div>` : ''}`;
+  }
+
   function askHTML() {
     const { esc, sayBtn, py } = K();
-    const { dir, w, state, opts } = cur;
-    const toZh = dir === 'en-zh', done = state === 'result', s = stats(dir, w), style = opts ? 'choose' : 'type';
+    const { dir, w, state, opts, aloud } = cur;
+    const toZh = dir === 'en-zh', done = state === 'result', s = stats(dir, w), style = opts ? 'choose' : aloud ? 'aloud' : 'type';
     const label = (o) => (toZh ? `${esc(o.zh)}${S.state.pinyin || done ? `<small class="opt-py">${esc(o.py)}</small>` : ''}` : `<span class="opt-en">${esc(o.en)}</span>${done ? `<small>${esc(o.zh)}</small>` : ''}`);
     const body = opts
       ? `<div class="q-label">${toZh ? 'Which word is it?' : 'What does it mean?'}</div>
         <div class="opt-grid">${opts.map((o, i) => `<button class="opt-btn ${done && o === w ? 'right' : done && i === cur.chosen ? 'wrong' : ''}" data-opt="${i}" ${done ? 'disabled' : ''}><span class="kbd">${i + 1}</span><span class="opt-main">${label(o)}</span></button>`).join('')}</div>`
-      : done ? (cur.said != null ? `<div class="said"><span class="dim">YOU WROTE</span> ${esc(cur.said)}</div>` : '')
-        : `<div class="type-row"><input class="type-input" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${toZh ? 'zh-Hant' : 'en'}" aria-label="Your answer" placeholder="${toZh ? '中文 or pinyin (tones optional)' : 'English meaning'}">
+      : done ? (cur.said != null ? `<div class="said"><span class="dim">${aloud ? 'YOU SAID' : 'YOU WROTE'}</span> ${esc(cur.said)}</div>` : '')
+        : aloud ? aloudHTML() : `<div class="type-row"><input class="type-input" id="typed" autocomplete="off" autocapitalize="off" spellcheck="false" lang="${toZh ? 'zh-Hant' : 'en'}" aria-label="Your answer" placeholder="${toZh ? '中文 or pinyin (tones optional)' : 'English meaning'}">
           <button class="btn btn-primary" id="submit">CHECK</button></div>`;
-    const verdict = !done ? '' : `<div class="verdict ${cur.ok ? 'ok' : 'bad'}">${cur.ok ? (cur.yourCall ? '✓ COUNTED AS CORRECT (YOUR CALL)' : '✓ CORRECT') : '✕ NOT THAT ONE'}${cur.news ? ` · ${cur.news}` : cur.ok ? ` · ${Math.min(s.streak, NEED)}/${NEED} IN A ROW` : ''}</div>
+    const verdict = !done ? '' : `<div class="verdict ${cur.ok ? 'ok' : 'bad'}">${cur.ok ? (cur.yourCall ? '✓ COUNTED AS CORRECT (YOUR CALL)' : '✓ CORRECT') : aloud && cur.said == null ? '✕ NOT YET' : '✕ NOT THAT ONE'}${cur.news ? ` · ${cur.news}` : cur.ok ? ` · ${Math.min(s.streak, NEED)}/${NEED} IN A ROW` : ''}</div>
       <div class="answer">${sayBtn(w.zh) || '<span></span>'}<div><div class="zh">${esc(w.zh)}</div><div class="py">${esc(w.py)}</div><div class="en">${esc(w.en)}</div></div></div>
+      ${cur.map ? `<p class="wm-news">${esc(cur.map)}</p>` : ''}
       ${cur.all ? `<div class="unlock-banner"><span>ALL ${active(dir).length} WORDS MASTERED // ${unchecked(dir).length || (textOf(dir) && textOf(dir).prog(dir).todo.length) ? 'TIME FOR A NEW WORD' : `NO NEW WORDS LEFT IN THIS ${textOf(dir) ? 'TEXT' : 'LEVEL'}`}</span></div>` : ''}
       <div class="action-row"><button class="btn btn-primary" id="next">NEXT [ENTER]</button>
-        ${!cur.ok && cur.said != null ? '<button class="btn btn-ghost" id="override" title="Your answer means the same but is not in the list">MY ANSWER IS RIGHT TOO</button>' : ''}</div>`;
+        ${!cur.ok && cur.said != null ? '<button class="btn btn-ghost" id="override" title="Misheard, or it means the same but is not in the list">' + (aloud ? 'I SAID IT RIGHT' : 'MY ANSWER IS RIGHT TOO') + '</button>' : ''}</div>`;
     return `<section class="panel drill-card">
       <div class="drill-top tabular"><span>THIS WORD ${pips(s.streak)}</span>
         <span class="style-tabs" role="group" aria-label="Answer by">${done ? '' : Object.entries(STYLES).map(([id, l]) => `<button class="chip ${style === id ? 'active' : ''}" aria-pressed="${style === id}" data-style="${id}">${l}</button>`).join('')}</span></div>
-      ${toZh ? `<div class="cue-en">${esc(w.en)}</div>` : `<div class="cue-zh vocab-cue">${sayBtn(w.zh)}<div><div>${esc(w.zh)}</div>${py(w.py)}</div></div>`}
+      ${aloud && !done ? '' : toZh ? `<div class="cue-en">${esc(w.en)}</div>` : `<div class="cue-zh vocab-cue">${sayBtn(w.zh)}<div><div>${esc(w.zh)}</div>${py(w.py)}</div></div>`}
       ${body}
       <div role="status">${verdict}</div>
-      ${done ? '' : `<div class="action-row"><button class="btn btn-ghost btn-sm" id="drop">I ALREADY KNOW THIS: TAKE IT OUT${opts ? ' [K]' : ''}</button></div>`}
+      ${done ? '' : `<div class="action-row"><button class="btn btn-ghost btn-sm" id="drop">I ALREADY KNOW THIS: TAKE IT OUT${opts || aloud ? ' [K]' : ''}</button></div>`}
     </section>`;
   }
 
@@ -448,14 +540,17 @@
       <h3>VOCABULARY BUILDER</h3>
       <p>${Object.keys(LEVELS).length} levels. Skip what you know, start with ${START} words, master them and one more joins.</p>
       <div class="phase-strip two">${Object.entries(DIRS).map(bar).join('')}</div>
-      <button class="btn btn-secondary btn-full" data-go="vocab">OPEN VOCABULARY</button>
+      <div class="action-row wm-card"><button class="btn btn-secondary" data-go="vocab">OPEN VOCABULARY</button><button class="btn btn-secondary" data-aloud-open>ASK ME ALOUD</button><button class="btn btn-ghost" data-map-open>MY WORD MAP</button></div>
     </article>`;
   }
 
-  function stop() { clearTimeout(advance); cur = null; last = null; prev = null; logged = null; keepGoing = false; }
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-aloud-open]')) { root().style = 'aloud'; K().go('vocab'); } });
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-map-open]')) window.SPMap.open(); });
+  function stop() { window.SPTalk.stop(); quietDown(); clearTimeout(advance); cur = null; last = null; prev = null; logged = null; keepGoing = false; }
 
   function key(e) {
-    if (!cur || e.repeat || e.target.id === 'typed') return;
+    if (window.SPTalk.on()) { window.SPTalk.key(e); return; }
+    if (!cur || e.repeat || e.target.id === 'typed' || window.SPMap.on()) return;
     if (e.key === 'Enter') {
       if (e.target.closest && e.target.closest('button, a, summary')) return; // a focused control handles its own Enter
       e.preventDefault();
@@ -464,12 +559,20 @@
     else if (cur.state === 'check' && (e.key === '1' || e.key === '2')) checkAnswer(e.key === '1');
     else if (cur.state === 'check' && (e.key === 'z' || e.key === 'Z')) undoCheck();
     else if (cur.state === 'ask' && cur.opts && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
+    else if (cur.state === 'ask' && cur.aloud) {
+      const onButton = e.target.closest && e.target.closest('button, a, summary'), k = e.key.toLowerCase(), p = cur.phase;
+      const move = p === 'reveal' ? { 1: 'yes', 2: 'no' }[k]
+        : k === ' ' ? { quiet: 'speak', blocked: 'again', self: 'reveal' }[p] : { r: 'again', w: cur.shown ? null : 'show', d: 'dunno' }[k];
+      if (k === ' ' && onButton) return; // a focused button handles its own space
+      if (k === ' ') e.preventDefault(); // no scrolling
+      if (move) MOVES[move](); else if (k === 'k' && p !== 'reveal') dropWord();
+    }
     else if (cur.state === 'ask' && cur.opts && (e.key === 'k' || e.key === 'K')) dropWord();
     else if ((e.key === 'r' || e.key === 'R') && cur.w && (cur.state === 'result' || cur.dir === 'zh-en')) V.speak(cur.w.zh);
   }
 
   // The voice list arrives late: add the play buttons, unless that would wipe something being typed.
-  function voices() { if (cur && cur.state !== 'result' && !K().$('#typed')) draw(); }
+  function voices() { if (window.SPTalk.on()) { window.SPTalk.voices(); return; } if (window.SPMap.on()) return; if (cur && cur.state !== 'result' && !K().$('#typed')) draw(); }
 
   // For texts.js: how far a word of a text is (for reading, so 中文 → EN), and opening the builder on a text.
   window.SPVocab = {
@@ -493,6 +596,36 @@
       window.SPTexts.all().forEach((t) => Object.keys(DIRS).forEach((dir) => { const p = t.prog(dir); p.active.concat(p.todo).forEach((z) => out.add(z)); }));
       have.forEach((z) => out.delete(z));
       return out;
+    },
+    // For map.js. How far a word is: 'say' (EN → 中文 known or mastered), 'read' (中文 → EN), 'learn' or 'none'.
+    words: () => WORDS,
+    state(w) {
+      if (registered('en-zh', w)) return 'say';
+      if (registered('zh-en', w)) return 'read';
+      return Object.keys(DIRS).some((dir) => data(dir).active.includes(w.zh) || window.SPTexts.all().some((t) => { const p = t.prog(dir); return p.active.includes(w.zh) || p.todo.includes(w.zh); })) ? 'learn' : 'none';
+    },
+    // Words of your texts that aren't on the lab's list, once you know them or are learning them.
+    fromTexts() {
+      const out = new Map();
+      window.SPTexts.all().forEach((t) => t.words.forEach((w) => { if (!BY.has(w.zh) && !out.has(w.zh) && this.state(w) !== 'none') out.set(w.zh, w); }));
+      return Array.from(out.values());
+    },
+    // Could be the next one to learn in the direction practised now.
+    open: (w) => !registered(root().dir, w) && !data(root().dir).active.includes(w.zh),
+    // What the map's button does with a word: learn it, first in the direction practised now.
+    way(w) { const d = root().dir, o = d === 'en-zh' ? 'zh-en' : 'en-zh'; return !registered(d, w) ? d : !registered(o, w) ? o : null; },
+    action(w) {
+      if (!BY.has(w.zh)) return '';
+      const dir = this.way(w);
+      return !dir ? '' : data(dir).active.includes(w.zh) ? 'PRACTISE IT' : dir === 'en-zh' && this.state(w) === 'read' ? 'LEARN TO SAY IT' : 'LEARN IT NOW';
+    },
+    learn(w) {
+      const dir = this.way(w);
+      root().dir = dir;
+      data(dir).level = w.tier;
+      if (!data(dir).active.includes(w.zh)) setLearning(dir, w);
+      S.save();
+      K().go('vocab');
     },
     useText(id) { root().dir = 'zh-en'; data('zh-en').level = id; S.save(); }
   };

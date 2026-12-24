@@ -434,5 +434,8 @@ ${words.map((w) => w.zh).join('、')}`;
     else if ((e.key === 'r' || e.key === 'R') && (round.state === 'right' || round.state === 'shown')) V.speak(round.items[round.i].zh);
   }
 
-  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { arrange: { label: 'ARRANGE', card, render, stop, key, voices() {}, startLesson, progress, solved: (zh) => !!(root().items[bare(zh)] || {}).last, busy: () => !!round } });
+  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { arrange: { label: 'ARRANGE', card, render, stop, key, voices() {}, startLesson, progress,
+    // A conversation (talk.js) can use one of these sentences: said right the first time, it counts as solved.
+    credit(zh) { const id = bare(zh); if (!BUILT.some((q) => q.id === id)) return; const x = (root().items[id] = root().items[id] || { n: 0, ok: 0 }); x.n++; x.ok++; x.last = true; x.t = Date.now(); },
+    solved: (zh) => !!(root().items[bare(zh)] || {}).last, busy: () => !!round } });
 })();

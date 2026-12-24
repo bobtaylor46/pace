@@ -7,12 +7,13 @@
  *     box/due = spaced review: right → next box (3, 7, 14, 30, 60 days), wrong → box 0 (back tomorrow).
  *     Items saved before review existed have no due date and count as due now.
  *   voice: { pick: 'recorded' or a speechSynthesis voice name (none = recorded), rate: 0.65–1 },
- *   vocab: { style: 'choose' | 'type', dir, dirs: { 'en-zh' | 'zh-en': { level: 1–4 or a text id, active: [zh],
+ *   vocab: { style: 'choose' | 'type' | 'aloud', dir, dirs: { 'en-zh' | 'zh-en': { level: 1–4 or a text id, active: [zh],
  *     words: { zh: { streak, n, ok, t, seen, known: already knew it, checked: said they don't } } } } },
  *   texts: { pinyin: 'off' | 'new' | 'all', list: [{ id, t, title, body, words: [[zh, py, en, [meanings]]], grammar, prog: { dir: { active, todo, go } } }] },
  *   arrange: { from: 'mine' | 'all', size, runs, best, made: [sentences pasted from an AI: { en, zh, tiles, pins, pid, alts }],
  *     items: { 'sentence without punctuation': { n, ok, last, t } } },
  *     (vocab, texts and arrange were added later: saves from before them simply start these empty)
+ *   talk: { 'place:conversation': { n: times finished, best: share right the first time, said: the same without tiles } },
  *   log: [{ t, kind, level, label }], activity: { 'YYYY-MM-DD': { reps, ok } }
  * }
  */
