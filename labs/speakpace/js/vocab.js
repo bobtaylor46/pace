@@ -51,8 +51,9 @@
   const active = (dir) => { const t = textOf(dir); return t ? t.prog(dir).active.map((z) => t.by.get(z)).filter((w) => w && !isKnown(dir, w)) : everyActive(dir).filter((w) => w.tier === data(dir).level); };
   const isKnown = (dir, w) => !!(data(dir).words[w.zh] || {}).known;
   const isMastered = (dir, w) => ((data(dir).words[w.zh] || {}).streak || 0) >= NEED;
-  // Known or mastered anywhere in the builder. Who can say the Chinese for a word can also read it, so that counts for 中文 → EN.
-  const registered = (dir, w) => isKnown(dir, w) || isMastered(dir, w) || (dir === 'zh-en' && (isKnown('en-zh', w) || isMastered('en-zh', w)));
+  // Known or mastered anywhere in the builder. Who can say the Chinese for a word can also read it, so that counts for 中文 → EN,
+  // unless the word was missed when reading aloud (again).
+  const registered = (dir, w) => isKnown(dir, w) || isMastered(dir, w) || (dir === 'zh-en' && !(data(dir).words[w.zh] || {}).again && (isKnown('en-zh', w) || isMastered('en-zh', w)));
   const masteredIn = (dir) => active(dir).filter((w) => isMastered(dir, w)).length;
 
   // Words the check can still ask about: active ones never asked (from before the check existed) first, then new ones.
@@ -626,6 +627,17 @@
       if (!data(dir).active.includes(w.zh)) setLearning(dir, w);
       S.save();
       K().go('vocab');
+    },
+    // Words missed when reading a text aloud: they are practised first, from the start; the other words being learned join after them.
+    again(t, zhs) {
+      this.useText(t.id);
+      const p = t.prog('zh-en'), list = zhs.filter((z) => t.by.has(z));
+      list.forEach((z) => Object.assign(stats('zh-en', t.by.get(z)), { known: false, checked: true, streak: 0, seen: false, again: true }));
+      const rest = p.active.filter((z) => !list.includes(z)), done = rest.filter((z) => t.by.has(z) && isMastered('zh-en', t.by.get(z)));
+      p.todo = Array.from(new Set(rest.filter((z) => !done.includes(z)).concat(p.todo))).filter((z) => !list.includes(z));
+      p.active = list.concat(done);
+      p.go = true;
+      S.save();
     },
     useText(id) { root().dir = 'zh-en'; data('zh-en').level = id; S.save(); }
   };

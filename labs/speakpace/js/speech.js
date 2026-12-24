@@ -209,6 +209,29 @@
     return stopListening;
   }
 
+  /* follow(): keeps listening while a text is read aloud. onHear(guesses) for each finished stretch, onInterim(text) while one
+   * goes on, onEnd(error) once: the browser ends it by itself after a silence or about a minute. → stop() */
+  function follow(cb) {
+    if (!SR) { cb.onEnd('unsupported'); return () => {}; }
+    stopListening();
+    const me = (rec = new SR());
+    Object.assign(rec, { lang: 'zh-TW', interimResults: true, maxAlternatives: 5, continuous: true });
+    let err = null, open = '', done = 0;
+    rec.onresult = (e) => {
+      open = '';
+      for (let i = 0; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (!r.isFinal) open += r[0].transcript;
+        else if (i >= done) { done = i + 1; cb.onHear(Array.from(r).map((a) => a.transcript)); }
+      }
+      cb.onInterim(open);
+    };
+    rec.onerror = (e) => { err = e.error; };
+    rec.onend = () => { if (rec === me) rec = null; if (open) cb.onHear([open]); cb.onEnd(err); };
+    try { rec.start(); } catch (e) { rec = null; cb.onEnd('start-failed'); }
+    return stopListening;
+  }
+
   function stopListening() { if (rec) { try { rec.stop(); } catch (e) { /* already stopped */ } } }
 
   root.SPSpeech = {
@@ -227,6 +250,7 @@
     speakMine,
     hush,
     listen,
+    follow,
     stop: stopListening
   };
 })(typeof window !== 'undefined' ? window : globalThis);

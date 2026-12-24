@@ -73,6 +73,9 @@ SPEAKPACE vocabulary, ALOUD: next to CHOOSE and TYPE. A voice asks for the word 
 listens for English, EN → 中文 asks in English and listens for Chinese. Same words and progress as the other two. Without a
 microphone you check yourself.
 
+SPEAKPACE reading aloud: a text opens with the microphone on (Chrome and Edge, zh-TW). `js/reading.js` places what was heard on the text
+and finds the words missed; sounds are compared with `js/content-sounds.js`, so a wrong character for the right sound is fine.
+
 SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (20 MB; the voices are named in `make-audio.py`) and play offline.
 After adding a sentence or word, run `pip install edge-tts` once, then `python labs/speakpace/tools/make-audio.py`; it only
 makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.

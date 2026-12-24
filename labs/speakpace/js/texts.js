@@ -1,7 +1,8 @@
 /* SPEAKPACE // TEXTS: learn the words of a text first, then read it.
  * 1. Paste a Chinese text; COPY PROMPT gives a prompt for any AI. 2. Paste the AI's answer back (format below).
  * 3. The vocabulary builder checks every word of the text that isn't known or mastered yet, then drills the unknown ones.
- * 4. Read the text here; a click on a word shows its pinyin and meaning.
+ * 4. Read the text here, aloud: the microphone follows (reading.js), and the words you miss, look up or get stuck on are
+ *    listed at the end, ready to be practised. A click on a word shows its pinyin and meaning.
  * Grammar: structures the lab already teaches are linked; new ones become the extra level "TX" (learn, recognize,
  * produce, sprint), rebuilt from all saved texts by sync().
  *
@@ -19,6 +20,9 @@
   const DRAFT = { text: '', answer: '' };
   let mode = null;   // null: list, 'add', or a text id
   let picked = null; // word open in the reader
+  let begin = false; // the text was just opened to be read: start listening
+  // Reading aloud: { t, f: the follower, on: 'listen' | 'pause' | 'tap' (no microphone) | 'closing' | 'result', quiet, moved, … }
+  let run = null;
   const K = () => window.SP_KIT;
   const HAN = /[\u3400-\u9fff]/;
   const han = (s) => (s.match(/[\u3400-\u9fff]/g) || []).join('');
@@ -183,8 +187,9 @@ ${text.trim() || '(paste the text here)'}`;
     const { $, $$ } = K();
     if (mode && mode !== 'add' && !get(mode)) mode = null;
     $('#main').innerHTML = mode === 'add' ? addHTML() : mode ? readHTML(get(mode)) : listHTML();
-    $$('[data-mode]').forEach((b) => { b.onclick = () => { mode = b.dataset.mode || null; picked = null; render(); window.scrollTo(0, 0); }; });
+    $$('[data-mode]').forEach((b) => { b.onclick = () => { endRun(); mode = b.dataset.mode || null; begin = !!mode && mode !== 'add'; picked = null; render(); window.scrollTo(0, 0); }; });
     $$('[data-learn]').forEach((b) => { b.onclick = () => learn(b.dataset.learn); });
+    $$('[data-again]').forEach((b) => { b.onclick = () => practise(get(b.dataset.again)); });
     $$('[data-delete]').forEach((b) => { b.onclick = () => remove(b.dataset.delete); });
     if (mode === 'add') bindAdd(); else if (mode) bindRead(get(mode));
   }
@@ -207,7 +212,7 @@ ${text.trim() || '(paste the text here)'}`;
         return `<article class="module-card"><div class="module-top"><span class="module-tag">${t.words.length} WORDS · ${t.raw.grammar.length} STRUCTURES</span><span class="module-best tabular">${r}% READY</span></div>
           <h3>${esc(t.title)}</h3><p class="zh text-peek">${esc(t.raw.body.replace(/\s+/g, ' ').slice(0, 48))}…</p>
           <div class="phase-strip"><div class="phase-cell"><span>KNOWN</span><strong class="tabular">${c.known}</strong></div><div class="phase-cell"><span>LEARNING</span><strong class="tabular">${c.learn}</strong></div><div class="phase-cell"><span>NOT CHECKED</span><strong class="tabular">${c.new}</strong></div></div>
-          <div class="action-row"><button class="btn btn-primary" data-learn="${t.id}">LEARN WORDS</button><button class="btn btn-secondary" data-mode="${t.id}">READ</button></div></article>`;
+          <div class="action-row"><button class="btn btn-primary" data-learn="${t.id}">LEARN WORDS</button><button class="btn btn-secondary" data-mode="${t.id}">READ ALOUD</button></div>${owed(t).length ? `<button class="btn btn-ghost btn-full" data-again="${t.id}">PRACTISE THE ${owed(t).length} MISSED</button>` : ''}</article>`;
       }).join('')}</div>`
         : `<section class="panel drill-card"><p class="prose">Pick something you want to read: a page of a book, a news item, a message. Any AI turns it into a word list, you learn the words you don't know, then you read it.</p>
           <div class="action-row"><button class="btn btn-primary btn-lg" data-mode="add">ADD YOUR FIRST TEXT</button></div></section>`}`;
@@ -273,11 +278,13 @@ ${text.trim() || '(paste the text here)'}`;
   function readHTML(t) {
     const { esc, sayBtn } = K();
     const r = Math.round(readiness(t) * 100), c = counts(t), show = root().pinyin || 'off';
-    const paras = t.raw.body.split(/\n+/).filter((p) => p.trim()).map((p) => `<div class="text-par">${sayBtn(p) || '<span></span>'}<p lang="zh-Hant">${tokens(p, t.by).map((k) => {
+    let n = 0; // number of the word in the whole text, as in flat()
+    const paras = parts(t).map((p) => `<div class="text-par">${sayBtn(p.text) || '<span></span>'}<p lang="zh-Hant">${p.ts.map((k) => {
+      const at = n++;
       if (!k.w) return esc(k.text);
       const s = window.SPVocab.status(t, k.w), rt = show === 'all' || (show === 'new' && s !== 'known');
-      return `<span role="button" tabindex="0" class="tok ${s}" data-tok="${esc(k.w.zh)}">${rt ? `<ruby>${esc(k.text)}<rt>${esc(k.w.py)}</rt></ruby>` : esc(k.text)}</span>`;
-    }).join('')}</p></div>`).join('');
+      return `<span role="button" tabindex="0" class="tok ${s}" data-tok="${esc(k.w.zh)}" data-at="${at}">${rt ? `<ruby>${esc(k.text)}<rt>${esc(k.w.py)}</rt></ruby>` : esc(k.text)}</span>`;
+    }).join('')}</p></div>${n++, ''}`).join('');
     const gram = t.raw.grammar.map((g) => {
       const x = patternOf(g);
       if (!x) return '';
@@ -287,7 +294,8 @@ ${text.trim() || '(paste the text here)'}`;
         <button class="btn btn-secondary btn-full" data-gram="${x.li}:${esc(x.p.id)}" ${open ? '' : 'disabled'}>${open ? 'PRACTISE' : `${x.lv.id} IS LOCKED`}</button></article>`;
     }).join('');
     return `${shell(`${r}% READY · ${c.known} KNOWN · ${c.learn} LEARNING · ${c.new} NOT CHECKED`, esc(t.title), `<button class="btn btn-primary" data-learn="${t.id}">LEARN WORDS</button>`)}
-      <section class="panel text-read">
+      <section class="panel text-read" id="reader">
+        <div class="read-bar" id="read-bar" role="status"></div>
         <div class="drill-top"><span class="text-key"><span class="tok learn">字</span> LEARNING <span class="tok new">字</span> Not checked · Click a word for its meaning</span>
           <span class="style-tabs" role="group" aria-label="Pinyin"><span class="loop-hint">PINYIN</span>${[['off', 'OFF'], ['new', 'NEW WORDS'], ['all', 'ALL']].map(([id, l]) => `<button class="chip ${show === id ? 'active' : ''}" aria-pressed="${show === id}" data-pin="${id}">${l}</button>`).join('')}</span></div>
         ${paras}
@@ -296,6 +304,144 @@ ${text.trim() || '(paste the text here)'}`;
       ${gram ? `<div class="section-head"><h2>GRAMMAR IN THIS TEXT</h2></div><div class="modules-grid pattern-grid">${gram}</div>` : ''}
       <div class="action-row"><button class="btn btn-ghost btn-sm text-danger" data-delete="${t.id}">DELETE THIS TEXT</button></div>`;
   }
+  /* ───────────── Reading aloud ───────────── */
+  // The paragraphs cut into words, and the same as one list with a line break after each paragraph.
+  const parts = (t) => t.raw.body.split(/\n+/).filter((p) => p.trim()).map((text) => ({ text, ts: tokens(text, t.by) }));
+  const flat = (t) => parts(t).flatMap((p) => p.ts.concat({ text: '\n', w: null }));
+  const owed = (t) => ((t.raw.read && t.raw.read.words) || []).filter((z) => t.by.has(z));
+  function practise(t) {
+    const list = owed(t);
+    endRun();
+    window.SPVocab.again(t, list);
+    t.raw.read.words = [];
+    S.save();
+    K().go('vocab');
+  }
+  const WAIT = 4000, WAIT_STOP = 6500; // ms of silence before the next word is shown; longer at the end of a sentence
+
+  function startRun(t) {
+    endRun();
+    root().aloud = true;
+    S.save();
+    const ts = flat(t);
+    run = { t, ts, f: window.SPReading.follow(ts), on: V.canListen ? 'listen' : 'tap', quiet: 0, moved: 0, open: '', peek: 0, gloss: startRun.gloss };
+    picked = null; run.gloss();
+    if (run.on === 'tap') { paint(); return; }
+    listen();
+    run.clock = setInterval(watch, 400);
+  }
+  function endRun() { if (!run) return; const r = run; run = null; clearInterval(r.clock); clearTimeout(r.end); V.stop(); }
+
+  function listen() {
+    const r = run, go = (r.go = (r.go || 0) + 1), still = () => run === r && r.go === go && r.on !== 'result';
+    let any = false;
+    V.hush();
+    Object.assign(r, { on: 'listen', open: '', moved: Date.now() });
+    V.follow({
+      onHear: (guesses) => { if (!still()) return; any = true; r.quiet = 0; r.moved = Date.now(); r.said = guesses[0]; r.f.hear(guesses); r.peek = r.f.front; paint(); },
+      onInterim: (text) => { if (!still()) return; const same = text === r.open; r.open = text; if (text && !same) { any = true; r.moved = Date.now(); r.peek = r.f.peek(text); } paint(); },
+      onEnd: (error) => {
+        if (!still()) return;
+        r.open = '';
+        if (r.on === 'closing') { finish(); return; }
+        if (error && !/no-speech|aborted/.test(error)) { // no microphone or no service: mark the words by hand
+          r.on = 'tap';
+          K().toast(/not-allowed|audio-capture/.test(error) ? 'No microphone // Tap the words you miss' : 'Speech service unavailable // Tap the words you miss', true);
+          paint();
+          return;
+        }
+        if (!any) r.quiet++;
+        // A page opened as a file is asked for permission each time, so there it waits for you instead of asking again by itself.
+        if (location.protocol === 'file:' || r.quiet > 2) { r.on = 'pause'; paint(); } else listen();
+      }
+    });
+    paint();
+  }
+  // Read to the end, or stuck on a word?
+  function watch() {
+    const r = run;
+    if (!r || r.on !== 'listen') return;
+    const quiet = Date.now() - r.moved;
+    // The browser can leave a stretch open long after it was said: once it stops changing, take it as it stands.
+    if (r.open && r.open !== r.taken && quiet > 1500) { r.taken = r.open; r.f.hear([r.open]); r.peek = r.f.front; paint(); }
+    const k = r.f.at(r.f.front);
+    if (k < 0) { if (quiet > 900) close(); return; }
+    if (!r.f.front || r.f.helped(k) || !r.ts[k].w) return;
+    const fresh = k && !r.ts[k - 1].w && /[。！？!?\n]/.test(r.ts[k - 1].text);
+    if (quiet > (fresh ? WAIT_STOP : WAIT)) help(k);
+  }
+  function help(k) { run.f.help(k); picked = run.ts[k].w.zh; run.gloss(); paint(); }
+  function close() { // the last words may still be on their way from the microphone
+    if (run.on !== 'listen') { finish(); return; }
+    run.on = 'closing';
+    paint();
+    V.stop();
+    const r = run;
+    r.end = setTimeout(() => { if (run === r && r.on === 'closing') finish(); }, 2500);
+  }
+  function finish() {
+    const r = run, x = r.f.result();
+    r.go++; clearInterval(r.clock); clearTimeout(r.end);
+    if (r.f.front || x.missed.length) {
+      // tapped by hand, nothing was heard: everything not tapped counts as read
+      const all = r.f.front ? x.judged : r.ts.filter((k) => k.w).length, ok = r.f.front ? x.read : all - x.missed.length;
+      r.result = { score: all ? ok / all : 0, list: x.missed };
+      r.t.raw.read = { t: Date.now(), score: r.result.score, words: Array.from(new Set(x.missed.map((m) => m.w.zh).concat(owed(r.t)))) };
+      S.rep(r.result.score >= 0.8);
+      S.log('TEXT', 'READ', `${r.t.title} · ${Math.round(r.result.score * 100)}% · ${x.missed.length} missed`);
+      S.save();
+    } else r.result = { none: true };
+    r.on = 'result';
+    picked = null; r.gloss(); paint();
+    if (K().$('#read-result')) K().$('#read-result').scrollIntoView({ block: 'nearest' });
+  }
+  function keep(zh) { // "I know this one": off the list
+    run.result.list = run.result.list.filter((m) => m.w.zh !== zh);
+    run.t.raw.read.words = run.t.raw.read.words.filter((z) => z !== zh);
+    S.save(); paint();
+  }
+
+  // Puts the state of the reading on the page without redrawing the text.
+  function paint() {
+    const { $, $$, esc, sayBtn, bindSay } = K(), bar = $('#read-bar'), t = get(mode);
+    if (!bar || !t) return;
+    const on = run && run.on, live = on && on !== 'result';
+    $('#reader').classList.toggle('aloud', !!live);
+    const far = run && run.f.away(), next = live && on !== 'tap' ? run.f.at(Math.max(run.f.front, run.peek)) : -1;
+    const upTo = run && run.peek >= run.f.size ? Infinity : next;
+    $$('[data-at]').forEach((b) => {
+      const k = +b.dataset.at, s = run ? run.f.state(k, far) : '';
+      b.classList.toggle('was-read', s === 'read' || (!!live && !!s && s !== 'miss' && run.peek > run.f.front && k < upTo));
+      b.classList.toggle('missed', s === 'miss');
+      b.classList.toggle('here', k === next);
+    });
+    const here = live && next !== run.seen && $('.tok.here'); // keep the next word in sight
+    if (here) {
+      const y = here.getBoundingClientRect().top;
+      if (run.f.front && (y < innerHeight * 0.25 || y > innerHeight * 0.65)) window.scrollBy({ top: y - innerHeight * 0.45, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      run.seen = next;
+    }
+    const btn = (id, label, cls) => `<button class="btn ${cls}" data-read="${id}">${label}</button>`, n = run && live ? run.f.result().missed.length : 0;
+    const last = t.raw.read, due = owed(t).length;
+    bar.innerHTML = !on ? `<div><strong>READ IT ALOUD</strong><p>${V.canListen ? 'The microphone follows you and collects the words you miss.' : 'This browser can’t listen (Chrome and Edge can). Tap the words you don’t know as you read.'}${last ? ` Last time: ${Math.round(last.score * 100)}%.` : ''}</p></div><div class="action-row">${btn('start', 'START READING', 'btn-primary')}${due ? btn('practise', `PRACTISE THE ${due} MISSED`, 'btn-secondary') : ''}</div>`
+      : on === 'result' ? resultHTML()
+        : `<div>${on === 'listen' ? `<div class="read-live"><span class="mic-dot"></span><span class="zh" lang="zh-Hant">${esc((run.open || run.said || '').slice(-22)) || (run.f.front ? 'LISTENING…' : 'LISTENING… START READING, FROM ANY SENTENCE')}</span></div>` : `<strong>${{ pause: 'PAUSED: THE MICROPHONE CLOSED', tap: 'TAP EVERY WORD YOU CAN’T READ', closing: 'CHECKING…' }[on]}</strong>`}
+          <p>${n ? `${n} word${n > 1 ? 's' : ''} to practise so far` : on === 'tap' ? 'They go on your list.' : 'Stuck? Wait, and the next word shows itself.'}</p></div>
+          <div class="action-row">${on === 'pause' ? btn('on', 'GO ON [SPACE]', 'btn-primary') : ''}${on === 'closing' ? '' : btn('done', 'DONE', on === 'pause' ? 'btn-secondary' : 'btn-primary') + btn('quiet', 'READ SILENTLY', 'btn-ghost')}</div>`;
+    $$('[data-read]').forEach((b) => { b.onclick = () => ({ start: () => startRun(t), again: () => startRun(t), on: listen, done: close, practise: () => practise(t), quiet: () => { endRun(); root().aloud = false; S.save(); paint(); } })[b.dataset.read](); });
+    $$('[data-keep]').forEach((b) => { b.onclick = () => keep(b.dataset.keep); });
+    if (on === 'result') bindSay();
+
+    function resultHTML() {
+      const r = run.result;
+      if (r.none) return `<div><strong>NOTHING HEARD</strong><p>No word of this text came through the microphone, so nothing was changed.</p></div><div class="action-row">${btn('again', 'TRY AGAIN', 'btn-primary')}</div>`;
+      return `<div id="read-result" class="read-result"><div class="big-score tabular">${Math.round(r.score * 100)}%</div>
+        <p>${r.list.length ? `${r.list.length} word${r.list.length > 1 ? 's' : ''} to practise again. Take out any the microphone got wrong.` : 'You read every word of what you read aloud.'}</p>
+        ${r.list.map((m) => `<div class="vocab-row">${sayBtn(m.w.zh) || '<span></span>'}<span class="zh">${esc(m.w.zh)}</span><span class="py">${esc(m.w.py)}</span><span class="en">${esc(m.w.en)}<small>${m.helped ? 'shown or looked up' : m.heard ? `heard: ${esc(m.heard)}` : 'not heard'}</small></span><button class="btn btn-ghost btn-sm" data-keep="${esc(m.w.zh)}">I KNOW IT</button></div>`).join('')}
+        <div class="action-row">${due ? btn('practise', `PRACTISE ${due === 1 ? 'THIS WORD' : `THESE ${due} WORDS`}`, 'btn-primary') : ''}${btn('again', 'READ AGAIN', due ? 'btn-secondary' : 'btn-primary')}</div></div>`;
+    }
+  }
+
   function bindRead(t) {
     const { $, $$, esc, sayBtn, bindSay, go } = K();
     const gloss = () => {
@@ -304,13 +450,22 @@ ${text.trim() || '(paste the text here)'}`;
       $('#gloss').innerHTML = w ? `<div class="answer">${sayBtn(w.zh) || '<span></span>'}<div><span class="zh">${esc(w.zh)}</span> <span class="py">${esc(w.py)}</span><div class="vocab-en">${esc(w.also.length ? w.also.join('; ') : w.en)}</div></div></div>` : '<span class="loop-hint">Click any word</span>';
       bindSay();
     };
+    if (run && run.t !== t) endRun();
+    startRun.gloss = gloss; // the word box of the page now on screen
+    if (run) run.gloss = gloss;
     $$('[data-tok]').forEach((b) => { // spans, not buttons: after a button box, punctuation could wrap onto the next line
-      b.onclick = () => { picked = picked === b.dataset.tok ? null : b.dataset.tok; gloss(); };
+      b.onclick = () => {
+        picked = picked === b.dataset.tok ? null : b.dataset.tok; gloss();
+        if (run && picked && run.on !== 'result' && run.on !== 'closing') { run.f.help(+b.dataset.at); run.moved = Date.now(); paint(); } // looked up while reading
+      };
       b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); b.click(); } };
     });
     $$('[data-pin]').forEach((b) => { b.onclick = () => { root().pinyin = b.dataset.pin; S.save(); render(); $(`[data-pin="${b.dataset.pin}"]`).focus({ preventScroll: true }); }; });
     $$('[data-gram]').forEach((b) => { const [li, id] = b.dataset.gram.split(':'); b.onclick = () => go('level', { level: +li, phase: 'produce', pattern: id }); });
     gloss();
+    const go1 = begin && root().aloud !== false;
+    begin = false;
+    if (go1) startRun(t); else paint();
   }
 
   function card() {
@@ -327,6 +482,6 @@ ${text.trim() || '(paste the text here)'}`;
     </article>`;
   }
 
-  window.SPTexts = { get, all, sync, parse, prompt, tokens, copy, open(id) { mode = id; picked = null; K().go('texts'); } };
-  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { texts: { label: 'TEXTS', card, render, stop() { picked = null; }, key() {}, voices() { if (mode !== 'add') render(); } } });
+  window.SPTexts = { get, all, sync, parse, prompt, tokens, copy, open(id) { endRun(); mode = id; begin = true; picked = null; K().go('texts'); } };
+  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { texts: { label: 'TEXTS', card, render, stop() { endRun(); picked = null; }, key(e) { if (e.key === ' ' && run && run.on === 'pause' && !(e.target.closest && e.target.closest('button, a, [role=button]'))) { e.preventDefault(); listen(); } }, voices() { if (mode !== 'add') render(); } } });
 })();

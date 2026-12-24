@@ -9,7 +9,8 @@
  *   voice: { pick: 'recorded' or a speechSynthesis voice name (none = recorded), rate: 0.65–1 },
  *   vocab: { style: 'choose' | 'type' | 'aloud', dir, dirs: { 'en-zh' | 'zh-en': { level: 1–4 or a text id, active: [zh],
  *     words: { zh: { streak, n, ok, t, seen, known: already knew it, checked: said they don't } } } } },
- *   texts: { pinyin: 'off' | 'new' | 'all', list: [{ id, t, title, body, words: [[zh, py, en, [meanings]]], grammar, prog: { dir: { active, todo, go } } }] },
+ *   texts: { pinyin: 'off' | 'new' | 'all', list: [{ id, t, title, body, words: [[zh, py, en, [meanings]]], grammar, prog: { dir: { active, todo, go } },
+ *     read: last reading aloud { t, score, words: [missed, not yet sent to practice] } }], aloud: false = open texts without the microphone },
  *   arrange: { from: 'mine' | 'all', size, runs, best, made: [sentences pasted from an AI: { en, zh, tiles, pins, pid, alts }],
  *     items: { 'sentence without punctuation': { n, ok, last, t } } },
  *     (vocab, texts and arrange were added later: saves from before them simply start these empty)

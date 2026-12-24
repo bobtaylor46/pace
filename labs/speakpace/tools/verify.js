@@ -118,6 +118,18 @@ for (const place of window.SP_TALK) for (const talk of place.talks) for (const [
   talkLines++;
 }
 console.log(`${talkLines} conversation turns`);
+// Reading aloud: what the microphone writes → the words missed.
+new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-sounds.js'), 'utf8'))(global.window);
+global.SP_SOUNDS = window.SP_SOUNDS; global.SPGrade = G;
+const Reading = require('../js/reading.js');
+{
+  const ws = '今天 jīntiān|我 wǒ|坐 zuò|捷運 jiéyùn|去 qù|學校 xuéxiào|車上 chēshàng|有 yǒu|很多 hěnduō|人 rén|她 tā|把 bǎ|位子 wèizi|讓給 rànggěi|小明 Xiǎomíng'.split('|').map((x) => { const [zh, py] = x.split(' '); return { zh, py, en: zh === '小明' ? 'Xiaoming (name)' : zh }; });
+  const text = '今天我坐捷運去學校。車上有很多人。她把位子讓給小明。', toks = [];
+  for (let i = 0; i < text.length;) { const w = ws.filter((x) => text.startsWith(x.zh, i)).sort((a, b) => b.zh.length - a.zh.length)[0]; toks.push({ text: w ? w.zh : text[i], w: w || null }); i += w ? w.zh.length : 1; }
+  [['all right', ['今天我坐捷運去學校', '車上有很多人', '她把位子讓給小明'], ''], ['same sound', ['今天我做捷運去學校車上有很多人他把位子讓給曉鳴'], ''], ['skipped', ['今天我坐去學校', '車上有很多人'], '捷運'],
+    ['wrong word', ['今天我坐捷運去學校車上有很多人她把椅子讓給小明'], '位子'], ['corrected', ['今天我坐去學校', '坐捷運去學校'], ''], ['second sentence only', ['車上有很多人'], ''], ['noise', ['謝謝大家'], '']
+  ].forEach(([name, heard, want]) => { const f = Reading.follow(toks); heard.forEach((h) => f.hear([h])); const got = f.result().missed.map((m) => m.w.zh).join(); check(got === want, `reading aloud, ${name}: missed "${got}", not "${want}"`); });
+}
 console.log(`${window.SP_WORDS.length} words, ${window.SP_ORDER.length} sentences to arrange`);
 console.log(`${checks - bad}/${checks} checks ok`);
 process.exitCode = bad ? 1 : 0;
