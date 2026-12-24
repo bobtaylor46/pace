@@ -101,7 +101,7 @@
     const items = [['subjects', 'SUBJECTS'], ['home', pack ? pack.short || pack.name : 'OVERVIEW'], ['learn', 'LEARN'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']];
     $('#topbar-nav').innerHTML = items.map(([id, label]) => `<button class="nav-pill${view === id ? ' active' : ''}" data-nav="${id}">${label}</button>`).join('');
   }
-  function go(v) { stopAllAnims(); view = v; nav(); render(); window.scrollTo(0, 0); }
+  function go(v) { stopAllAnims(); stopDemos(); view = v; nav(); render(); window.scrollTo(0, 0); }
   function render() {
     if (view === 'subjects' || !pack) return renderSubjects();
     if (view === 'drill') return renderDrill();
@@ -252,7 +252,7 @@
     if (act === 'play') {
       if (st.timer) stopAnim(id);
       else {
-        stopAllAnims();
+        stopAllAnims(); stopDemos();
         if (st.i >= n - 1) st.i = 0;
         st.timer = setInterval(() => {
           if (view !== 'learn' || !document.getElementById('la-' + id)) return stopAnim(id);
@@ -265,6 +265,84 @@
       st.i = act === 'go' ? k : Math.max(0, Math.min(n - 1, st.i + (act === 'next' ? 1 : -1)));
     }
     redrawAnim(id);
+  }
+  /* Pattern demos: a pack may carry solved problems (pack.demos) in families (pack.demoGroups) that each follow fixed phases.
+     Pick one, step through it, change its numbers, or let SPOT IT deal one with the name hidden. Nothing here is graded. */
+  const demoSt = {};
+  const demosOf = (u) => (pack.demos || []).filter((d) => d.unit === u.id);
+  const demoState = (u) => { const k = pack.id + '/' + u.id; return demoSt[k] || (demoSt[k] = { id: demosOf(u)[0].id, set: 0, i: 0, timer: null, quiz: null, right: 0, asked: 0 }); };
+  const demoRun = (u, st) => {
+    const d = demosOf(u).find((x) => x.id === st.id), key = d.id + ':' + st.set;
+    if (st.key !== key) { st.key = key; st.run = d.make(d.sets[st.set]); }
+    return { d, run: st.run };
+  };
+  function demoHtml(u) {
+    const list = demosOf(u); if (!list.length) return '';
+    const st = demoState(u), { d, run } = demoRun(u, st), fr = run.frames, f = fr[st.i], last = st.i === fr.length - 1;
+    const sub = pack.demoSub || ((x) => x), sx = (x) => sub(esc(x));
+    const hidden = st.quiz && st.quiz.pick == null, phases = d.phases || pack.demoGroups.find((g) => g.id === d.group).phases, at = phases.indexOf(f.phase);
+    const groups = pack.demoGroups.filter((g) => list.some((x) => x.group === g.id)).map((g) => `<div class="el-dgroup"><strong>${sx(g.name)}</strong><p>${sx(g.tell)}</p>${list.filter((x) => x.group === g.id).map((x) => `<button data-demo="${x.id}" class="${!hidden && x.id === d.id ? 'on' : ''}"${!hidden && x.id === d.id ? ' aria-current="true"' : ''}>${sx(x.name)}</button>`).join('')}</div>`).join('');
+    const work = f.work.map((w, k) => `<li class="${k >= f.work.length - f.fresh ? 'new' : ''}">${sx(w)}</li>`).join('');
+    const quiz = hidden
+      ? `<div class="el-dquiz"><div class="el-dnote">${sx(run.ask)}</div><p>${sx((pack.demoQuiz || {})[u.id] || 'Which pattern is this?')}</p>${st.quiz.opts.map((o, k) => `<button class="btn btn-sm btn-ghost" data-demopick="${k}">${sx(o)}</button>`).join('')}</div>`
+      : st.quiz && st.i <= 1 ? `<p class="el-dverdict ${st.quiz.ok ? 'ok' : 'bad'}"><b>${st.quiz.ok === 'also' ? 'ALSO WORKS' : st.quiz.ok ? 'RIGHT' : 'NOT QUITE'}</b> ${st.quiz.ok === 'also' ? 'The slides use: ' : ''}${sx(d.pat)}</p>` : '';
+    return `<section class="panel el-demo" id="el-demo">
+      <div class="el-exhead"><span class="hud-label">PATTERN DEMOS · ${list.length} SOLVED PROBLEMS</span><button class="btn btn-sm btn-ghost" data-demoact="quiz">SPOT IT · HIDE THE NAME</button></div>
+      <p class="hero-desc">Each family below is always solved with the same steps in the same order. Learn its giveaway, then use SPOT IT to be dealt one without its name.</p>
+      <div class="el-dgroups">${groups}</div>
+      <div class="el-dplay">
+        <div class="el-exhead el-dtitle"><div><strong>${hidden ? 'Name this circuit' : sx(d.name)}</strong><span>${hidden ? '' : `${esc(d.src)} · ${st.set ? `NEW NUMBERS ${st.set} / ${d.sets.length - 1}` : 'FIRST EXAMPLE'}`}${st.asked ? `${hidden ? '' : ' · '}SPOTTED ${st.right} / ${st.asked}` : ''}</span></div>
+          <div class="el-anim-ctl">
+            <button class="btn btn-sm btn-ghost" data-demoact="set" ${hidden ? 'disabled' : ''}>NEW NUMBERS</button>
+            <button class="btn btn-sm btn-ghost" data-demoact="prev" ${st.i && !hidden ? '' : 'disabled'} aria-label="Previous step">◀</button>
+            <button class="btn btn-sm btn-ghost" data-demoact="play" ${hidden ? 'disabled' : ''}>${st.timer ? '❚❚ PAUSE' : last ? '↺ REPLAY' : '▶ PLAY'}</button>
+            <button class="btn btn-sm btn-primary" data-demoact="next" ${last || hidden ? 'disabled' : ''}>NEXT STEP ▶</button>
+          </div></div>
+        <ol class="el-dphases" style="--n:${hidden ? 7 : phases.length}">${(hidden ? phases.slice(0, 1) : phases).map((p, k) => { const first = fr.findIndex((x) => x.phase === p); return `<li><button class="${k === at ? 'cur' : k < at ? 'done' : ''}" data-demogo="${first}" ${first < 0 || hidden ? 'disabled' : ''}${k === at ? ' aria-current="step"' : ''}>${sx(p)}</button></li>`; }).join('')}</ol>
+        <div class="el-dstage">
+          <div class="el-fig">${f.fig}</div>
+          <div class="el-dside">
+            <div class="hud-label">STEP ${st.i + 1} / ${fr.length}</div>
+            ${quiz}${hidden ? '' : `<p class="el-dnote" aria-live="polite">${sub(f.note)}</p>`}
+            ${work ? `<div class="hud-label">WORKING</div><ol class="el-dwork">${work}</ol>` : ''}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+  const stopDemos = () => Object.values(demoSt).forEach((st) => { if (st.timer) { clearInterval(st.timer); st.timer = null; } });
+  function redrawDemo() {
+    const el = $('#el-demo'); if (!el) return;
+    const a = document.activeElement, key = a && el.contains(a) && ['demoact', 'demo', 'demogo'].find((k) => a.dataset[k] != null), val = key && a.dataset[key];
+    el.outerHTML = demoHtml(learnUnit());
+    if (key) { const b = $(`#el-demo [data-${key}="${val}"]`); if (b) b.focus({ preventScroll: true }); }
+  }
+  function demoAct(act, v) {
+    const u = learnUnit(), list = demosOf(u); if (!list.length) return;
+    const st = demoState(u), n = demoRun(u, st).run.frames.length, wasPlaying = !!st.timer;
+    const hidden = st.quiz && st.quiz.pick == null;
+    stopDemos();
+    if (act === 'pick') Object.assign(st, { id: v, set: 0, i: 0, quiz: null });
+    else if (act === 'quiz') {
+      const d = EK.pick(list.filter((x) => x.id !== st.id)), others = [...new Set(list.map((x) => x.pat))].filter((x) => x !== d.pat);
+      Object.assign(st, { id: d.id, set: EK.int(0, d.sets.length - 1), i: 0, quiz: { opts: EK.shuffle([d.pat].concat(EK.sample(others, 3))), pick: null } });
+    } else if (act === 'answer') {
+      if (!hidden) return;
+      st.quiz.pick = v; const d = demoRun(u, st).d, said = st.quiz.opts[v]; st.quiz.ok = said === d.pat || ((d.also || []).includes(said) && 'also'); st.asked++; if (st.quiz.ok) st.right++; st.i = 1;
+    } else if (hidden) return;
+    else if (act === 'set') { st.set = (st.set + 1) % demoRun(u, st).d.sets.length; st.i = 0; st.quiz = null; }
+    else if (act === 'go') st.i = Math.max(0, Math.min(n - 1, v));
+    else if (act === 'next' || act === 'prev') st.i = Math.max(0, Math.min(n - 1, st.i + (act === 'next' ? 1 : -1)));
+    else if (act === 'play' && !wasPlaying) {
+      stopAllAnims();
+      if (st.i >= n - 1) st.i = 0;
+      st.timer = setInterval(() => {
+        if (view !== 'learn' || !$('#el-demo')) return stopDemos();
+        st.i++; if (st.i >= n - 1) { st.i = n - 1; stopDemos(); }
+        redrawDemo();
+      }, 6000);
+    }
+    redrawDemo();
   }
   function renderLearn() {
     const u = learnUnit(), tt = pack.topics.filter((t) => t.unit === u.id), i = pack.units.indexOf(u);
@@ -280,6 +358,7 @@
           <p class="hero-desc">Just what the drills need: the idea, the steps, the trap, and one example in the exam's style. Pick an answer to check yourself; nothing here changes your level.</p>
           <div class="el-actions"><button class="btn btn-primary" data-drillunit="${u.id}">DRILL THIS UNIT</button>${i < pack.units.length - 1 ? `<button class="btn btn-ghost" data-learn="${pack.units[i + 1].id}">NEXT UNIT →</button>` : ''}</div>
         </div>
+        ${demoHtml(u)}
         ${tt.map(learnCard).join('')}
       </div>
     </section>`;
@@ -429,6 +508,10 @@
       return ds.drillpack ? startDrill() : go(ds.learnpack ? 'learn' : 'home');
     }
     if (ds.learn) { data.ui.learn = data.ui.learn || {}; data.ui.learn[pack.id] = ds.learn; save(); return go('learn'); }
+    if (ds.demo) return demoAct('pick', ds.demo);
+    if (ds.demoact) return demoAct(ds.demoact);
+    if (ds.demogo != null) return demoAct('go', +ds.demogo);
+    if (ds.demopick != null) return demoAct('answer', +ds.demopick);
     if (ds.animAct) return animAct(ds.aid, ds.animAct);
     if (ds.animGo != null) return animAct(ds.aid, 'go', +ds.animGo);
     if (ds.reex) return redrawCard((exampleFor(topicById(ds.reex), true), ds.reex));
@@ -476,6 +559,7 @@
     if (ev.target.closest('input, textarea, select') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.target.closest('.ew')) return; // a workspace has its own keys
     const k = ev.key.toLowerCase();
+    if (view === 'learn' && $('#el-demo') && (k === 'arrowright' || k === 'arrowleft')) { demoAct(k === 'arrowright' ? 'next' : 'prev'); ev.preventDefault(); return; }
     const cur = view === 'drill' && drill ? drill.q : view === 'mock' && mock && !mock.done ? mock.qs[mock.at] : null;
     const idx = cur && cur.work ? -1 : '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
     if (view === 'drill' && drill) {

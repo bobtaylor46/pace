@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 globalThis.window = globalThis;
-for (const f of ['../js/kit.js', '../packs/eec-kit.js', '../packs/eec.js', '../packs/eec-anim.js']) {
+for (const f of ['../js/kit.js', '../packs/eec-kit.js', '../packs/eec.js', '../packs/eec-anim.js', '../packs/eec-demo.js', '../packs/eec-demo5.js']) {
   const p = path.join(here, f);
   if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: p });
 }
@@ -89,6 +89,33 @@ for (const t of pack.topics) {
   if (ends[t.id] && !fr[fr.length - 1].note.includes(ends[t.id])) { fails++; console.log(`FAIL anim ${t.id} ends with: ${fr[fr.length - 1].note}\n   want: ${ends[t.id]}`); continue; }
   passes++;
 }
+// ── LEARN pattern demos: every number set, hand-worked answer against the circuit solver ──
+const CLASS = { load: 8.4, ammeter: 9, phono: 999, invsat: -10 };
+// Ch5: the answers printed on the slides, by the labels in run.chk
+const CLASS5 = {
+  homv: { V_out: 2 }, homi: { 'Iₒ': 3 }, supvi: { 'V′': 4, 'V″': 2, 'Vₒ': 6 }, sup3: { 1: -1.5, 2: -1.5, 'Iₒ': -3 }, supt: { 'V′': 18 / 7 }, trn1: { 'circuit 0': 8 },
+  thone: { V_OC: 6, R_TH: 5, 'Vₒ': 1 }, thtwo: { V_OC: 16, R_TH: 8, 'Vₒ': 8 }, thtall: { V_OC: 32 / 3, R_TH: 10 / 3 }, thneg: { V_OC: -6, R_TH: 2, 'Vₒ': -3 },
+  norton: { I_SC: 2, R_TH: 3, 'Vₒ': 4 / 3 }, thfloat: { R_TH: 1.5 }, thtwist: { V_OC: (-8 / (8 + 8 / 6)) * (6 + 24 / 6), R_TH: 8 / 7 }, dep3: { V_OC: 0, R_TH: 10 / 7 }, dep2: { V_OC: 0, R_TH: 14 / 15 }, dep4: { R_TH: 2 },
+  mix50: { V_OC: -6, I_SC: -18, R_TH: 1 / 3 }, mix51: { V_OC: 3 / 8, I_SC: 0.5, R_TH: 3 / 4 }, mix52: { V_OC: 11, I_SC: 5.5, 'Vₒ': 8.25 }, mix54: { V_OC: 12, I_SC: 12 / 7, R_TH: 7 },
+  max59: { V_OC: 10, R_TH: 6, P: 25 / 6 }, max60: { V_OC: 8, I_SC: 4, 'R at R_L': 6, P: 8 / 3 }
+};
+for (const d of pack.demos || []) {
+  d.sets.forEach((set, k) => {
+    const name = `demo ${d.id} set ${k}`;
+    let run;
+    try { run = d.make(set); } catch (e) { fails++; console.log(`FAIL ${name} threw: ${e.stack}`); return; }
+    const pairs = run.chk || [['answer', run.ans, E.solve(run.net).v[run.out]]];
+    for (const [what, a, v] of pairs) { if (!(Math.abs(v - a) <= 1e-5 * Math.max(1, Math.abs(a)))) { fails++; console.log(`FAIL ${name} ${what}: worked ${a}, solver ${v}`); } else passes++; }
+    if (k === 0 && CLASS[d.id] != null) near(`${name} class answer`, run.final, CLASS[d.id]);
+    if (k === 0) for (const [what, v] of Object.entries(CLASS5[d.id] || {})) near(`${name} slide ${what}`, (run.chk.find((c) => c[0] === what) || [0, NaN])[1], v);
+    const phases = d.phases || pack.demoGroups.find((g) => g.id === d.group).phases, seen = run.frames.map((f) => phases.indexOf(f.phase));
+    if (seen.some((x, i) => x < 0 || (i && x < seen[i - 1])) || new Set(seen).size !== phases.length) { fails++; console.log(`FAIL ${name}: phases ${run.frames.map((f) => f.phase)}`); } else passes++;
+    const badF = run.frames.findIndex((f) => !f.note || /undefined|NaN|\[object|Infinity/.test(f.fig + f.note + f.work.join(' ')));
+    if (badF >= 0) { fails++; console.log(`FAIL ${name} frame ${badF}: bad text`); } else passes++;
+  });
+}
+near('demo realinv = slide 12 gain', +pack.demos.find((d) => d.id === 'realinv').make(pack.demos.find((d) => d.id === 'realinv').sets[0]).ans.toFixed(7), -4.9996994);
+console.log(`${pack.demos.length} pattern demos, ${pack.demos.reduce((s, d) => s + d.sets.length, 0)} number sets`);
 console.log(`${pack.topics.length} topics, ${animated} animated`);
 console.log(`${passes} checks passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
