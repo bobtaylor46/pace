@@ -66,8 +66,12 @@ SPEAKPACE word map (VOCAB → MY MAP): `labs/speakpace/js/content-map.js` seats 
 character means; `js/map.js` draws the lines. A new word needs a seat there (`verify.js` checks it).
 
 SPEAKPACE conversations: places on the word map with someone to talk to. The lines are in `labs/speakpace/js/content-talk.js` (format at
-the top), the screen and the picture of each place are in `js/talk.js`. Places: MRT STATION and BREAKFAST SHOP (three talks each), CLASSROOM, NIGHT MARKET, OFFICE, GYM, SEASIDE, REPAIR SHOP and HOUSE PARTY (one each). Replies are arranged from tiles first, then said without them. The lab says an arranged reply out loud before the
+the top), the screen and the picture of each place are in `js/talk.js`. Places: MRT STATION and BREAKFAST SHOP (three talks each), CLASSROOM, NIGHT MARKET, OFFICE, GYM, SEASIDE, REPAIR SHOP and HOUSE PARTY (one each). On the Book 3 map: DORM ROOM, ROOM TO RENT, STUDY ROOM, TEA SHOP, CAMPUS VOTE, BALL GAME and AIRPORT. On the Book 4 map: BACKSTAGE, CINEMA, ART MUSEUM, CAFÉ, ROADSIDE, GRANDMA’S and PICNIC. Replies are arranged from tiles first, then said without them. The lab says an arranged reply out loud before the
 other person reacts, in a second voice (雲哲; `YOU` in `make-audio.py`). `verify.js` checks every reply.
+
+SPEAKPACE BOOKS 3 and 4: `js/content-book3.js` and `js/content-book4.js` hold words and grammar structures of 實用視聽華語 3 and 4, two lessons a level
+(B3-1 to B3-7, B4-1 to B4-7); `js/content-book.js` adds them to the lab. Each book has its own word map. All their levels are open and do not count in the
+speaking index. The sentences and conversations are the lab's own, not the books': the books are copyrighted, so do not copy their text here.
 
 SPEAKPACE vocabulary, ALOUD: next to CHOOSE and TYPE. A voice asks for the word and you say the answer: 中文 → EN asks in Chinese and
 listens for English, EN → 中文 asks in English and listens for Chinese. Same words and progress as the other two. Without a
@@ -76,7 +80,7 @@ microphone you check yourself.
 SPEAKPACE reading aloud: a text opens with the microphone on (Chrome and Edge, zh-TW). `js/reading.js` places what was heard on the text
 and finds the words missed; sounds are compared with `js/content-sounds.js`, so a wrong character for the right sound is fine.
 
-SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (20 MB; the voices are named in `make-audio.py`) and play offline.
+SPEAKPACE audio: the built-in sentences and words are recorded in `labs/speakpace/audio` (54 MB; the voices are named in `make-audio.py`) and play offline.
 After adding a sentence or word, run `pip install edge-tts` once, then `python labs/speakpace/tools/make-audio.py`; it only
 makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.
 

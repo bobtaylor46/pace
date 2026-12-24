@@ -333,3 +333,10 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
   .read-result .vocab-row { grid-template-columns: auto auto 1fr auto; }
   .read-result .vocab-row .en { grid-row: 2; grid-column: 2 / -1; }
 }
+
+/* BOOK 3 */
+.book-head { margin-top: 26px; scroll-margin-top: 84px; }
+.opt-btn .kbd.none { visibility: hidden; }
+.level-grid .opt-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.wm-books { margin-bottom: 10px; }
+@media (max-width: 900px) { .book-head { scroll-margin-top: 216px; } }

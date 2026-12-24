@@ -46,8 +46,10 @@
     p.drills.forEach((_, k) => { const it = st().items[key(lv, p, k)]; if (it) { n += it.last.length; ok += it.last.filter(Boolean).length; } });
     return n ? ok / n : null;
   }
-  const BASE = L.slice();                    // the lab's own levels; the TX level (grammar from your texts) comes after them
-  const nextLevel = (lv) => BASE[BASE.indexOf(lv) + 1] || null;
+  const BASE = L.filter((lv) => !lv.book);   // the lab's own levels; a textbook's come after them, then the TX level (grammar from your texts)
+  const BOOKS = window.SP_BOOKS || {};       // number → { name }. Its levels are a track of their own: all open, not part of the SPEAKING INDEX
+  const track = (lv) => (lv.book ? L.filter((x) => x.book === lv.book) : BASE);
+  const nextLevel = (lv) => track(lv)[track(lv).indexOf(lv) + 1] || null;
   const allItems = () => L.flatMap((lv, i) => lv.patterns.flatMap((p) => p.drills.map((d, k) => ({ lv, li: i, p, d, k, key: key(lv, p, k) }))));
   const accOf = (it) => { const x = st().items[it.key]; return x && x.last.length ? x.last.filter(Boolean).length / x.last.length : 0; };
   const dueOf = (it) => st().items[it.key].due || '';
@@ -59,7 +61,7 @@
   const attempts = (lv, p) => p.drills.reduce((a, _, k) => a + ((st().items[key(lv, p, k)] || {}).n || 0), 0);
   const mastered = (lv) => lv.patterns.filter((p) => (mastery(lv, p) || 0) >= 0.8).length;
   const cleared = (lv) => S.level(lv.id).sprint.cleared;
-  const unlocked = (i) => i === 0 || L[i].custom || st().freeRoam || cleared(L[i - 1]);
+  const unlocked = (i) => i === 0 || L[i].custom || L[i].book || st().freeRoam || cleared(L[i - 1]);
   function levelIndex() {
     let all = 0, n = 0;
     // Arranging a pattern's sentences is worth a quarter of it, saying them the rest. Saying them well proves both.
@@ -123,7 +125,8 @@
     const ui = st().ui;
     $('#topbar-nav').innerHTML = `<button class="nav-pill ${ui.view !== 'level' && !VIEWS[ui.view] ? 'active' : ''}" data-go="index">00 INDEX</button>` +
       Object.entries(VIEWS).map(([id, v]) => `<button class="nav-pill ${ui.view === id ? 'active' : ''}" data-go="${id}">${v.label}</button>`).join('') +
-      L.map((lv, i) => `<button class="nav-pill ${ui.view === 'level' && ui.level === i ? 'active' : ''} ${unlocked(i) ? '' : 'locked'} ${cleared(lv) ? 'cleared' : ''}" data-level="${i}">${lv.id} ${lv.band}</button>`).join('');
+      Object.entries(BOOKS).map(([n, b]) => `<button class="nav-pill ${ui.view === 'level' && L[ui.level] && L[ui.level].book === +n ? 'active' : ''}" data-to-book="${n}">${b.name}</button>`).join('') +
+      L.map((lv, i) => (lv.book ? '' : `<button class="nav-pill ${ui.view === 'level' && ui.level === i ? 'active' : ''} ${unlocked(i) ? '' : 'locked'} ${cleared(lv) ? 'cleared' : ''}" data-level="${i}">${lv.id} ${lv.band}</button>`)).join('');
   }
 
   function render() {
@@ -143,7 +146,8 @@
     L.forEach((lv, i) => lv.patterns.forEach((p) => { const m = mastery(lv, p); if (m != null && m < 0.6 && attempts(lv, p) >= 3) weak.push([lv, i, p, m]); }));
     weak.sort((a, b) => a[3] - b[3]);
 
-    const cards = L.map((lv, i) => {
+    const cardsOf = (book) => L.map((lv, i) => {
+      if ((lv.book || 0) !== book) return '';
       const s = S.level(lv.id), ar = VIEWS.arrange.progress(lv);
       const cell = (label, val, frac, done) => `<div class="phase-cell ${done ? 'done' : ''}"><span>${label}</span><strong class="tabular">${val}</strong>
         <div class="bar-track"><div class="bar-fill" style="width:${(frac || 0) * 100}%"></div></div></div>`;
@@ -200,7 +204,10 @@
       <div class="modules-grid practice-grid">${Object.values(VIEWS).map((v) => v.card()).join('')}</div>
 
       <div class="section-head"><h2>LEVELS // 01–${pad2(BASE.length)}</h2><span class="section-hint tabular">Sprint ≥ ${PASS * 100}% clears a level · Enter: next · Space: reveal · R: replay · Esc: index</span></div>
-      <div class="modules-grid">${cards}</div>
+      <div class="modules-grid">${cardsOf(0)}</div>
+${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book === +n); return `
+      <div class="section-head book-head" id="book-${n}"><h2>${b.name} // 實用視聽華語 ${n}</h2><span class="section-hint tabular">${ls.filter(cleared).length}/${ls.length} cleared · Two lessons a level · All open: start where your class is</span></div>
+      <div class="modules-grid">${cardsOf(+n)}</div>`; }).join('')}
 
       <div class="telemetry-grid">
         <section class="panel">
@@ -646,7 +653,7 @@
       const first = score >= PASS && !lv.custom && !ls.sprint.cleared;
       if (first) ls.sprint.cleared = true;
       S.log('SPRINT', lv.id, `${Math.round(score * 100)}%${first ? ' · LEVEL CLEARED' : ''}`);
-      if (first) toast(nextLevel(lv) ? `${lv.id} CLEARED // ${nextLevel(lv).id} UNLOCKED` : 'ALL LEVELS CLEARED');
+      if (first) toast(nextLevel(lv) ? `${lv.id} CLEARED // ${nextLevel(lv).id} ${lv.book ? 'IS NEXT' : 'UNLOCKED'}` : lv.book ? `${BOOKS[lv.book].name} CLEARED` : 'ALL LEVELS CLEARED');
     } else {
       S.log('PRODUCE', lv.id, `${s.results.filter(Boolean).length}/${s.items.length}${st().ui.pattern ? ' · ' + lv.patterns.find((p) => p.id === st().ui.pattern).frame : ''}`);
     }
@@ -667,7 +674,7 @@
         <div class="big-score tabular ${score >= PASS ? 'status-ok' : ''}">${Math.round(score * 100)}%</div>
         <p class="prose tabular">${s.results.filter(Boolean).length}/${s.results.length} CORRECT${avg != null ? ` · AVG START ${avg.toFixed(1)}S` : ''}
           ${kind === 'sprint' && !lv.custom ? (passed ? ` · ${lv.id} CLEARED` : ` · NEED ${PASS * 100}% TO CLEAR`) : ''}</p>
-        ${passed ? `<div class="unlock-banner"><span>${lv.id} CLEARED${nextLv ? ` // ${nextLv.id} UNLOCKED` : ' // ALL LEVELS DONE'}</span>${nextLv ? `<button class="btn btn-ok btn-sm" id="to-next">ENTER ${nextLv.id} →</button>` : ''}</div>` : ''}
+        ${passed ? `<div class="unlock-banner"><span>${lv.id} CLEARED${nextLv ? ` // ${nextLv.id} ${lv.book ? 'IS NEXT' : 'UNLOCKED'}` : lv.book ? ` // ${BOOKS[lv.book].name} DONE` : ' // ALL LEVELS DONE'}</span>${nextLv ? `<button class="btn btn-ok btn-sm" id="to-next">ENTER ${nextLv.id} →</button>` : ''}</div>` : ''}
         ${missed.length ? `<div class="q-label">Review what you missed (play and shadow each one)</div><div class="missed">${missed.map((it) => `
           <div class="answer">${sayBtn(it.d[1])}<div><div class="en">${esc(it.d[0])}</div><div class="zh">${esc(it.d[1])}</div>${py(it.d[2])}</div></div>`).join('')}</div>` : ''}
         <div class="action-row">
@@ -690,6 +697,8 @@
   document.addEventListener('click', (e) => {
     const g = e.target.closest('[data-go]');
     if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    const bk = e.target.closest('[data-to-book]');
+    if (bk) { go('index'); $(`#book-${bk.dataset.toBook}`).scrollIntoView(); return; }
     const lvb = e.target.closest('#topbar-nav [data-level]');
     if (lvb) go('level', { level: +lvb.dataset.level });
     const say = e.target.closest('[data-say]');

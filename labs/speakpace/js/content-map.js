@@ -98,5 +98,5 @@ window.SP_MAP = {
   戶: ['door, household'], 通: ['to get through'], 力: ['strength'], 善: ['good, kind'], 答: ['to answer'], 息: ['news'], 意: ['wish, idea']
  },
  // Longer words that only look like they contain a listed one
- inside: ['奶茶', '錢包', '大家', '小孩', '高興', '高中', '高雄', '快要']
+ inside: ['奶茶', '錢包', '大家', '小孩', '高興', '高中', '高雄', '快要', '大人', '小時', '小聲', '小心', '快樂', '難道', '圖書館']
 };

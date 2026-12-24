@@ -664,5 +664,796 @@ window.SP_TALK = [
         ]
       }
     ]
+  },
+  {
+    id: 'dorm', name: 'DORM ROOM', district: 'DORM & DINNER', who: ['小玲', 'Xiǎolíng', 'your new roommate', 'she'], voice: 'zh-TW-HsiaoYuNeural +10Hz +4%',
+    confused: [
+      ['咦？我沒聽懂。', 'Yí? Wǒ méi tīngdǒng.', 'Huh? I didn’t get that.'],
+      ['你說什麼？再說一次。', 'Nǐ shuō shénme? Zài shuō yí cì.', 'What did you say? Say it again.'],
+      ['等一下，什麼意思？', 'Děng yíxià, shénme yìsi?', 'Wait, what do you mean?']
+    ],
+    talks: [
+      {
+        id: 'dinner', title: 'FIRST EVENING', about: 'You moved in today. Your roommate is hungry and wants to know you better.',
+        turns: [
+          {
+            say: ['我餓了！樓下那家餐廳怎麼樣？', 'Wǒ è le! Lóuxià nà jiā cāntīng zěnmeyàng?', 'I’m hungry! What about the restaurant downstairs?'],
+            goal: 'Say how it looks: quite good, or very expensive.',
+            tiles: '那家餐廳/看起來/很/不錯/貴', pins: 'nà jiā cāntīng/kàn qǐlái/hěn/búcuò/guì',
+            ways: [
+              { zh: '那家餐廳看起來很不錯。', py: 'Nà jiā cāntīng kàn qǐlái hěn búcuò.', p: 'qilai', alts: ['看起來很不錯', '那家餐廳看起來不錯', '看起來不錯'], reply: ['對啊，而且每天都很多人。', 'Duì a, érqiě měi tiān dōu hěn duō rén.', 'Yes, and it’s full every day.'] },
+              { zh: '那家餐廳看起來很貴。', py: 'Nà jiā cāntīng kàn qǐlái hěn guì.', p: 'qilai', alts: ['看起來很貴'], reply: ['沒關係，今天我請客！', 'Méi guānxi, jīntiān wǒ qǐngkè!', 'Never mind, it’s my treat today!'] }
+            ],
+            near: { '不錯': [0, 'Clear. 看起來 says it is only how it looks.'], '很不錯': [0, 'Clear. 看起來 says it is only how it looks.'], '那家餐廳很不錯': [0, 'Clear. 看起來 says it is only how it looks.'], '那家餐廳不錯': [0, 'Clear. 看起來 says it is only how it looks.'], '貴': [1, 'Clear. 看起來 says it is only how it looks.'], '很貴': [1, 'Clear. 看起來 says it is only how it looks.'], '那家餐廳很貴': [1, 'Clear. 看起來 says it is only how it looks.'], '那家餐廳貴': [1, 'Clear. 看起來 says it is only how it looks.'], '看起來貴': [1, 'She gets it, but it needs 很: 看起來很貴.'], '那家餐廳看起來貴': [1, 'She gets it, but it needs 很: 看起來很貴.'] },
+            slips: {}
+          },
+          {
+            say: ['太好了！你想吃什麼？', 'Tài hǎo le! Nǐ xiǎng chī shénme?', 'Great! What would you like to eat?'],
+            goal: 'Let her choose: you’ll eat whatever she wants to eat.',
+            tiles: '你/我/想吃什麼/就吃什麼/想去哪裡/就去哪裡', pins: 'nǐ/wǒ/xiǎng chī shénme/jiù chī shénme/xiǎng qù nǎlǐ/jiù qù nǎlǐ',
+            ways: [
+              { zh: '你想吃什麼，我就吃什麼。', py: 'Nǐ xiǎng chī shénme, wǒ jiù chī shénme.', p: 'qw-jiu', alts: ['你想吃什麼就吃什麼', '想吃什麼就吃什麼'], reply: ['真的嗎？那我們吃水餃吧！', 'Zhēnde ma? Nà wǒmen chī shuǐjiǎo ba!', 'Really? Then let’s have dumplings!'] }
+            ],
+            near: {},
+            slips: { '我想吃什麼就吃什麼': ['那我呢？我也想選啊！', 'Nà wǒ ne? Wǒ yě xiǎng xuǎn a!', 'And me? I want to choose too!'], '我想吃什麼你就吃什麼': ['那我呢？我也想選啊！', 'Nà wǒ ne? Wǒ yě xiǎng xuǎn a!', 'And me? I want to choose too!'], '你想吃什麼': ['是我先問你的！', 'Shì wǒ xiān wèn nǐ de!', 'I asked you first!'], '想吃什麼': ['是我先問你的！', 'Shì wǒ xiān wèn nǐ de!', 'I asked you first!'], '你想去哪裡就去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '想去哪裡就去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '你想去哪裡我就去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '我想去哪裡就去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '我想去哪裡你就去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '你想去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'], '想去哪裡': ['去哪裡？我是問你想吃什麼。', 'Qù nǎlǐ? Wǒ shì wèn nǐ xiǎng chī shénme.', 'Go where? I asked what you’d like to eat.'] }
+          },
+          {
+            say: ['糟糕，外面下雨了！怎麼辦？', 'Zāogāo, wàimiàn xiàyǔ le! Zěnme bàn?', 'Oh no, it’s raining outside! What do we do?'],
+            goal: 'Settle it: better eat at home, or go out after all.',
+            tiles: '我們/還是/在家/出去/吃/吧', pins: 'wǒmen/háishì/zài jiā/chūqù/chī/ba',
+            ways: [
+              { zh: '我們還是在家吃吧。', py: 'Wǒmen háishì zài jiā chī ba.', p: 'haishi-ba', alts: ['還是在家吃吧', '我們還是在家吧', '還是在家吧', '還是我們在家吃吧'], reply: ['好，我來煮湯。', 'Hǎo, wǒ lái zhǔ tāng.', 'OK, I’ll make some soup.'] },
+              { zh: '我們還是出去吃吧。', py: 'Wǒmen háishì chūqù chī ba.', p: 'haishi-ba', alts: ['還是出去吃吧', '我們還是出去吧', '還是出去吧', '還是我們出去吃吧'], reply: ['好吧，我去拿雨傘。', 'Hǎo ba, wǒ qù ná yǔsǎn.', 'All right, I’ll get an umbrella.'] }
+            ],
+            near: { '在家吃吧': [0, 'Clear. 還是 shows you thought it over first.'], '我們在家吃吧': [0, 'Clear. 還是 shows you thought it over first.'], '我們在家吧': [0, 'Clear. 還是 shows you thought it over first.'], '在家吧': [0, 'Clear. 還是 shows you thought it over first.'], '在家吃': [0, 'Clear. 還是 shows you thought it over first.'], '我們在家吃': [0, 'Clear. 還是 shows you thought it over first.'], '出去吃吧': [1, 'Clear. 還是 shows you thought it over first.'], '我們出去吃吧': [1, 'Clear. 還是 shows you thought it over first.'], '我們出去吧': [1, 'Clear. 還是 shows you thought it over first.'], '出去吧': [1, 'Clear. 還是 shows you thought it over first.'], '出去吃': [1, 'Clear. 還是 shows you thought it over first.'], '我們出去吃': [1, 'Clear. 還是 shows you thought it over first.'], '我們還是在家吃': [0, 'Clear. 吧 makes it a suggestion.'], '還是在家吃': [0, 'Clear. 吧 makes it a suggestion.'], '我們還是在家': [0, 'Clear. 吧 makes it a suggestion.'], '還是在家': [0, 'Clear. 吧 makes it a suggestion.'], '還是我們在家吃': [0, 'Clear. 吧 makes it a suggestion.'], '我們還是出去吃': [1, 'Clear. 吧 makes it a suggestion.'], '還是出去吃': [1, 'Clear. 吧 makes it a suggestion.'], '我們還是出去': [1, 'Clear. 吧 makes it a suggestion.'], '還是出去': [1, 'Clear. 吧 makes it a suggestion.'], '還是我們出去吃': [1, 'Clear. 吧 makes it a suggestion.'] },
+            slips: {}
+          },
+          {
+            say: ['對了，你以前的室友怎麼樣？', 'Duì le, nǐ yǐqián de shìyǒu zěnmeyàng?', 'By the way, what was your last roommate like?'],
+            goal: 'Complain a little: he always went to sleep very late.',
+            tiles: '他/總是/很晚/睡覺/起床', pins: 'tā/zǒngshì/hěn wǎn/shuìjiào/qǐchuáng',
+            ways: [
+              { zh: '他總是很晚睡覺。', py: 'Tā zǒngshì hěn wǎn shuìjiào.', p: 'zongshi', alts: ['總是很晚睡覺', '他睡覺總是很晚', '睡覺總是很晚'], reply: ['別擔心，我十點就睡覺了！', 'Bié dānxīn, wǒ shí diǎn jiù shuìjiào le!', 'Don’t worry, I’m asleep by ten!'] }
+            ],
+            near: { '他很晚睡覺': [0, 'Clear. 總是 says it was like that every time.'], '很晚睡覺': [0, 'Clear. 總是 says it was like that every time.'], '他很晚總是睡覺': [0, 'She gets it. The order is 總是 + 很晚 + 睡覺.'], '他總是睡覺很晚': [0, 'She gets it. The order is 總是 + 很晚 + 睡覺.'], '總是睡覺很晚': [0, 'She gets it. The order is 總是 + 很晚 + 睡覺.'] },
+            slips: { '他總是很晚起床': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '總是很晚起床': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '他很晚起床': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '很晚起床': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '他起床總是很晚': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '起床總是很晚': ['很晚起床？那早上很安靜啊！', 'Hěn wǎn qǐchuáng? Nà zǎoshàng hěn ānjìng a!', 'Got up late? Then the mornings were quiet!'], '他總是睡覺': ['每天都在睡覺？真的嗎？', 'Měi tiān dōu zài shuìjiào? Zhēnde ma?', 'He slept all the time? Really?'], '總是睡覺': ['每天都在睡覺？真的嗎？', 'Měi tiān dōu zài shuìjiào? Zhēnde ma?', 'He slept all the time? Really?'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'flat', name: 'ROOM TO RENT', district: 'ROOM & ROAD', who: ['王太太', 'Wáng tàitai', 'a landlady', 'she'], voice: 'zh-TW-HsiaoChenNeural -14Hz -4%',
+    confused: [
+      ['不好意思，我沒聽懂。', 'Bù hǎoyìsi, wǒ méi tīngdǒng.', 'Sorry, I didn’t catch that.'],
+      ['嗯？你再說一次。', 'Ń? Nǐ zài shuō yí cì.', 'Hm? Say that again.'],
+      ['年輕人，慢慢說。', 'Niánqīngrén, mànmàn shuō.', 'Take your time, young friend.']
+    ],
+    talks: [
+      {
+        id: 'viewing', title: 'THE VIEWING', about: 'You’re looking at a room near the school. The landlady shows you around.',
+        turns: [
+          {
+            say: ['房租一個月八千塊，你覺得怎麼樣？', 'Fángzū yí ge yuè bāqiān kuài, nǐ juéde zěnmeyàng?', 'The rent is 8,000 a month. What do you think?'],
+            goal: 'Compare it with the dorm: a bit expensive, or cheaper.',
+            tiles: '跟/宿舍/比起來/有點/比較/貴/便宜', pins: 'gēn/sùshè/bǐ qǐlái/yǒudiǎn/bǐjiào/guì/piányi',
+            ways: [
+              { zh: '跟宿舍比起來，有點貴。', py: 'Gēn sùshè bǐ qǐlái, yǒudiǎn guì.', p: 'bi-qilai', alts: ['跟宿舍比起來比較貴', '跟宿舍比起來貴'], reply: ['可是這裡很安靜，環境也很好。', 'Kěshì zhèlǐ hěn ānjìng, huánjìng yě hěn hǎo.', 'But it’s quiet here, and the surroundings are nice.'] },
+              { zh: '跟宿舍比起來，比較便宜。', py: 'Gēn sùshè bǐ qǐlái, bǐjiào piányi.', p: 'bi-qilai', alts: ['跟宿舍比起來便宜'], reply: ['對啊，而且還有冷氣！', 'Duì a, érqiě hái yǒu lěngqì!', 'Yes, and there’s even air conditioning!'] }
+            ],
+            near: { '有點貴': [0, 'Clear. 跟宿舍比起來 says what you compare it with.'], '比較貴': [0, 'Clear. 跟宿舍比起來 says what you compare it with.'], '貴': [0, 'Clear. 跟宿舍比起來 says what you compare it with.'], '比較便宜': [1, 'Clear. 跟宿舍比起來 says what you compare it with.'], '便宜': [1, 'Clear. 跟宿舍比起來 says what you compare it with.'], '跟宿舍比起來有點便宜': [1, 'She gets it. 有點 goes with things you don’t like: say 比較便宜.'], '有點便宜': [1, 'She gets it. 有點 goes with things you don’t like: say 比較便宜.'], '宿舍比起來有點貴': [0, 'She gets it. The frame starts with 跟.'], '宿舍比起來比較貴': [0, 'She gets it. The frame starts with 跟.'], '宿舍比起來貴': [0, 'She gets it. The frame starts with 跟.'], '宿舍比起來比較便宜': [1, 'She gets it. The frame starts with 跟.'], '宿舍比起來便宜': [1, 'She gets it. The frame starts with 跟.'], '宿舍比起來有點便宜': [1, 'She gets it. The frame starts with 跟.'] },
+            slips: { '宿舍比較貴': ['宿舍貴？那你要租這裡囉！', 'Sùshè guì? Nà nǐ yào zū zhèlǐ luo!', 'The dorm is expensive? So you’ll take this one!'], '宿舍貴': ['宿舍貴？那你要租這裡囉！', 'Sùshè guì? Nà nǐ yào zū zhèlǐ luo!', 'The dorm is expensive? So you’ll take this one!'], '宿舍有點貴': ['宿舍貴？那你要租這裡囉！', 'Sùshè guì? Nà nǐ yào zū zhèlǐ luo!', 'The dorm is expensive? So you’ll take this one!'], '宿舍比較便宜': ['宿舍便宜，可是沒有廚房啊！', 'Sùshè piányi, kěshì méiyǒu chúfáng a!', 'The dorm is cheap, but it has no kitchen!'], '宿舍便宜': ['宿舍便宜，可是沒有廚房啊！', 'Sùshè piányi, kěshì méiyǒu chúfáng a!', 'The dorm is cheap, but it has no kitchen!'], '宿舍有點便宜': ['宿舍便宜，可是沒有廚房啊！', 'Sùshè piányi, kěshì méiyǒu chúfáng a!', 'The dorm is cheap, but it has no kitchen!'] }
+          },
+          {
+            say: ['你打算住多久？', 'Nǐ dǎsuàn zhù duō jiǔ?', 'How long are you planning to stay?'],
+            goal: 'It depends on when you graduate.',
+            tiles: '要看/我/什麼時候/畢業/搬家', pins: 'yào kàn/wǒ/shénme shíhou/bìyè/bānjiā',
+            ways: [
+              { zh: '要看我什麼時候畢業。', py: 'Yào kàn wǒ shénme shíhou bìyè.', p: 'yaokan', alts: ['要看什麼時候畢業'], reply: ['沒關係，住半年也可以。', 'Méi guānxi, zhù bàn nián yě kěyǐ.', 'No problem, half a year is fine too.'] }
+            ],
+            near: { '要看我畢業': [0, 'She gets it. A question follows 要看: 什麼時候畢業.'], '我要看什麼時候畢業': [0, 'Clear. 要看 usually opens the sentence.'] },
+            slips: { '我什麼時候畢業': ['你問我？我怎麼知道！', 'Nǐ wèn wǒ? Wǒ zěnme zhīdào!', 'You’re asking me? How would I know!'], '什麼時候畢業': ['你問我？我怎麼知道！', 'Nǐ wèn wǒ? Wǒ zěnme zhīdào!', 'You’re asking me? How would I know!'], '要看我什麼時候搬家': ['你還沒住進來，就想搬家了？', 'Nǐ hái méi zhù jìnlái, jiù xiǎng bānjiā le?', 'You haven’t moved in, and you’re already thinking of moving out?'], '要看什麼時候搬家': ['你還沒住進來，就想搬家了？', 'Nǐ hái méi zhù jìnlái, jiù xiǎng bānjiā le?', 'You haven’t moved in, and you’re already thinking of moving out?'], '要看我搬家': ['你還沒住進來，就想搬家了？', 'Nǐ hái méi zhù jìnlái, jiù xiǎng bānjiā le?', 'You haven’t moved in, and you’re already thinking of moving out?'], '我什麼時候搬家': ['你還沒住進來，就想搬家了？', 'Nǐ hái méi zhù jìnlái, jiù xiǎng bānjiā le?', 'You haven’t moved in, and you’re already thinking of moving out?'], '什麼時候搬家': ['你還沒住進來，就想搬家了？', 'Nǐ hái méi zhù jìnlái, jiù xiǎng bānjiā le?', 'You haven’t moved in, and you’re already thinking of moving out?'] }
+          },
+          {
+            say: ['還有別的問題嗎？', 'Hái yǒu bié de wèntí ma?', 'Any other questions?'],
+            goal: 'Ask: what if the air conditioner, or the elevator, breaks?',
+            tiles: '冷氣/電梯/壞了/的話/怎麼辦', pins: 'lěngqì/diàntī/huài le/dehuà/zěnme bàn',
+            ways: [
+              { zh: '冷氣壞了的話，怎麼辦？', py: 'Lěngqì huài le dehuà, zěnme bàn?', p: 'dehua', alts: [], reply: ['打電話給我，我請人來修。', 'Dǎ diànhuà gěi wǒ, wǒ qǐng rén lái xiū.', 'Call me, and I’ll have someone fix it.'] },
+              { zh: '電梯壞了的話，怎麼辦？', py: 'Diàntī huài le dehuà, zěnme bàn?', p: 'dehua', alts: [], reply: ['走樓梯啊，才三樓而已！', 'Zǒu lóutī a, cái sān lóu éryǐ!', 'Take the stairs, it’s only the third floor!'] }
+            ],
+            near: { '冷氣壞了怎麼辦': [0, 'Natural too. 的話 makes the “if” clear.'], '電梯壞了怎麼辦': [1, 'Natural too. 的話 makes the “if” clear.'], '冷氣壞了的話': [0, 'She can guess. Finish it with 怎麼辦.'], '冷氣怎麼辦': [0, 'She can guess. Say what happens first: 壞了的話.'], '電梯怎麼辦': [1, 'She can guess. Say what happens first: 壞了的話.'], '電梯壞了的話': [1, 'She can guess. Finish it with 怎麼辦.'] },
+            slips: { '冷氣壞了': ['壞了？我剛剛才開的！', 'Huài le? Wǒ gānggāng cái kāi de!', 'Broken? I only just turned it on!'], '電梯壞了': ['壞了？我們剛剛才坐上來的！', 'Huài le? Wǒmen gānggāng cái zuò shànglái de!', 'Broken? We only just came up in it!'] }
+          },
+          {
+            say: ['那你什麼時候可以決定？', 'Nà nǐ shénme shíhou kěyǐ juédìng?', 'So when can you decide?'],
+            goal: 'You’ll tell her once you’ve asked your parents.',
+            tiles: '等/我/問過/爸媽/再/才/告訴/你', pins: 'děng/wǒ/wèn guo/bàmā/zài/cái/gàosu/nǐ',
+            ways: [
+              { zh: '等我問過爸媽，再告訴你。', py: 'Děng wǒ wèn guo bàmā, zài gàosu nǐ.', p: 'deng-zai', alts: ['等問過爸媽再告訴你', '我等問過爸媽再告訴你', '等問過爸媽我再告訴你'], reply: ['好，不過要快一點，很多人想租！', 'Hǎo, búguò yào kuài yìdiǎn, hěn duō rén xiǎng zū!', 'All right, but be quick, a lot of people want it!'] }
+            ],
+            near: { '我問過爸媽再告訴你': [0, 'Natural too. 等 says you wait for that first.'], '問過爸媽再告訴你': [0, 'Natural too. 等 says you wait for that first.'], '問過爸媽我再告訴你': [0, 'Natural too. 等 says you wait for that first.'], '等我問過爸媽': [0, 'Clear. Add what comes after: 再告訴你.'], '等問過爸媽': [0, 'Clear. Add what comes after: 再告訴你.'], '我再告訴你': [0, 'Clear. 等我問過爸媽 tells her when.'], '再告訴你': [0, 'Clear. 等我問過爸媽 tells her when.'], '等我問過爸媽才告訴你': [0, 'She gets it. For a plan use 再; 才 sounds like “not before”.'], '等問過爸媽才告訴你': [0, 'She gets it. For a plan use 再; 才 sounds like “not before”.'], '我問過爸媽才告訴你': [0, 'She gets it. For a plan use 再; 才 sounds like “not before”.'], '問過爸媽才告訴你': [0, 'She gets it. For a plan use 再; 才 sounds like “not before”.'], '等問過爸媽我才告訴你': [0, 'She gets it. For a plan use 再; 才 sounds like “not before”.'] },
+            slips: { '等你問過爸媽再告訴我': ['我爸媽？他們不住這裡啊！', 'Wǒ bàmā? Tāmen bú zhù zhèlǐ a!', 'My parents? They don’t live here!'], '你問過爸媽再告訴我': ['我爸媽？他們不住這裡啊！', 'Wǒ bàmā? Tāmen bú zhù zhèlǐ a!', 'My parents? They don’t live here!'], '等你問過爸媽我再告訴': ['我爸媽？他們不住這裡啊！', 'Wǒ bàmā? Tāmen bú zhù zhèlǐ a!', 'My parents? They don’t live here!'], '我問過爸媽': ['問過了？他們怎麼說？', 'Wèn guo le? Tāmen zěnme shuō?', 'You’ve asked them? What did they say?'], '問過爸媽': ['問過了？他們怎麼說？', 'Wèn guo le? Tāmen zěnme shuō?', 'You’ve asked them? What did they say?'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'studyroom', name: 'STUDY ROOM', district: 'SKY & SCORES', who: ['心怡', 'Xīnyí', 'a classmate', 'she'], voice: 'zh-TW-HsiaoChenNeural +14Hz +2%',
+    confused: [
+      ['什麼？小聲一點，再說一次。', 'Shénme? Xiǎoshēng yìdiǎn, zài shuō yí cì.', 'What? A bit quieter, say it again.'],
+      ['我沒聽懂，你想說什麼？', 'Wǒ méi tīngdǒng, nǐ xiǎng shuō shénme?', 'I didn’t get it. What do you want to say?'],
+      ['嗯……什麼意思？', 'Ń… shénme yìsi?', 'Um … meaning what?']
+    ],
+    talks: [
+      {
+        id: 'exam', title: 'THE NIGHT BEFORE', about: 'The exam is tomorrow. You run into a classmate in the study room.',
+        turns: [
+          {
+            say: ['明天就要考試了，你複習了嗎？', 'Míngtiān jiùyào kǎoshì le, nǐ fùxí le ma?', 'The exam is tomorrow. Have you reviewed?'],
+            goal: 'Say that tonight you absolutely must review.',
+            tiles: '我/今天晚上/非/複習/不可/沒', pins: 'wǒ/jīntiān wǎnshàng/fēi/fùxí/bùkě/méi',
+            ways: [
+              { zh: '我今天晚上非複習不可。', py: 'Wǒ jīntiān wǎnshàng fēi fùxí bùkě.', p: 'feibuke', alts: ['今天晚上非複習不可', '今天晚上我非複習不可', '我非複習不可', '非複習不可', '我非今天晚上複習不可', '非今天晚上複習不可'], reply: ['我也是！我們一起看書吧。', 'Wǒ yě shì! Wǒmen yìqǐ kàn shū ba.', 'Me too! Let’s study together.'] }
+            ],
+            near: { '我今天晚上複習': [0, 'Clear. 非…不可 says there is no way around it.'], '今天晚上複習': [0, 'Clear. 非…不可 says there is no way around it.'], '今天晚上我複習': [0, 'Clear. 非…不可 says there is no way around it.'], '我今天晚上非複習': [0, 'She can guess. 非 needs 不可 at the end.'], '今天晚上非複習': [0, 'She can guess. 非 needs 不可 at the end.'], '我非複習': [0, 'She can guess. 非 needs 不可 at the end.'] },
+            slips: { '我沒複習': ['還沒？明天就要考了！', 'Hái méi? Míngtiān jiùyào kǎo le!', 'Not yet? It’s tomorrow!'], '沒複習': ['還沒？明天就要考了！', 'Hái méi? Míngtiān jiùyào kǎo le!', 'Not yet? It’s tomorrow!'], '我今天晚上沒複習': ['不複習？你不怕考不好嗎？', 'Bú fùxí? Nǐ bú pà kǎo bu hǎo ma?', 'No review? Aren’t you afraid of doing badly?'], '今天晚上沒複習': ['不複習？你不怕考不好嗎？', 'Bú fùxí? Nǐ bú pà kǎo bu hǎo ma?', 'No review? Aren’t you afraid of doing badly?'], '今天晚上我沒複習': ['不複習？你不怕考不好嗎？', 'Bú fùxí? Nǐ bú pà kǎo bu hǎo ma?', 'No review? Aren’t you afraid of doing badly?'], '我今天晚上不可複習': ['不複習？你不怕考不好嗎？', 'Bú fùxí? Nǐ bú pà kǎo bu hǎo ma?', 'No review? Aren’t you afraid of doing badly?'], '今天晚上不可複習': ['不複習？你不怕考不好嗎？', 'Bú fùxí? Nǐ bú pà kǎo bu hǎo ma?', 'No review? Aren’t you afraid of doing badly?'] }
+          },
+          {
+            say: ['聽說這次考試很難，怎麼辦？', 'Tīngshuō zhè cì kǎoshì hěn nán, zěnme bàn?', 'I hear this exam is hard. What shall we do?'],
+            goal: 'Calm her: it isn’t hard, whatever people say.',
+            tiles: '這次/考試/並/不/難/很', pins: 'zhè cì/kǎoshì/bìng/bù/nán/hěn',
+            ways: [
+              { zh: '這次考試並不難。', py: 'Zhè cì kǎoshì bìng bù nán.', p: 'bingbu', alts: ['考試並不難', '並不難', '這次並不難'], reply: ['真的嗎？那我放心了。', 'Zhēnde ma? Nà wǒ fàngxīn le.', 'Really? That’s a relief.'] }
+            ],
+            near: { '這次考試不難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '考試不難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '不難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '這次不難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '這次考試不很難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '考試不很難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '不很難': [0, 'Clear. 並不 answers what she heard: it’s not so.'], '這次考試並不很難': [0, 'Clear: not very hard. 並不難 is stronger.'], '考試並不很難': [0, 'Clear: not very hard. 並不難 is stronger.'], '並不很難': [0, 'Clear: not very hard. 並不難 is stronger.'] },
+            slips: { '這次考試很難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '考試很難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '很難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '這次很難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '考試難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'], '這次考試難': ['真的很難？我更緊張了！', 'Zhēnde hěn nán? Wǒ gèng jǐnzhāng le!', 'It really is? Now I’m even more nervous!'] }
+          },
+          {
+            say: ['好累喔！要不要去看電影？', 'Hǎo lèi o! Yào bu yào qù kàn diànyǐng?', 'So tired! Shall we go and see a movie?'],
+            goal: 'You’d rather stay up late than fail the exam.',
+            tiles: '我/寧可/熬夜/也/不要/不及格/看電影', pins: 'wǒ/níngkě/áoyè/yě/búyào/bù jígé/kàn diànyǐng',
+            ways: [
+              { zh: '我寧可熬夜，也不要不及格。', py: 'Wǒ níngkě áoyè, yě búyào bù jígé.', p: 'ningke', alts: ['寧可熬夜也不要不及格', '寧可熬夜我也不要不及格'], reply: ['你好努力！好，我們繼續吧。', 'Nǐ hǎo nǔlì! Hǎo, wǒmen jìxù ba.', 'You work so hard! OK, let’s go on.'] }
+            ],
+            near: { '我寧可熬夜不要不及格': [0, 'Clear. 寧可 usually has 也 in the second half.'], '寧可熬夜不要不及格': [0, 'Clear. 寧可 usually has 也 in the second half.'], '我寧可熬夜也不要看電影': [0, 'Clear: no movie. 也不要不及格 gives the reason.'], '寧可熬夜也不要看電影': [0, 'Clear: no movie. 也不要不及格 gives the reason.'], '寧可熬夜我也不要看電影': [0, 'Clear: no movie. 也不要不及格 gives the reason.'], '我寧可熬夜不要看電影': [0, 'Clear: no movie. 也不要不及格 gives the reason.'], '寧可熬夜不要看電影': [0, 'Clear: no movie. 也不要不及格 gives the reason.'], '我不要不及格': [0, 'Clear. 寧可熬夜 says what you would accept instead.'], '不要不及格': [0, 'Clear. 寧可熬夜 says what you would accept instead.'], '我也不要不及格': [0, 'Clear. 寧可熬夜 says what you would accept instead.'], '也不要不及格': [0, 'Clear. 寧可熬夜 says what you would accept instead.'], '我寧可熬夜': [0, 'Clear. Add what you want to avoid: 也不要不及格.'], '寧可熬夜': [0, 'Clear. Add what you want to avoid: 也不要不及格.'], '我不要看電影': [0, 'Clear. 寧可…也不要… tells her why.'], '不要看電影': [0, 'Clear. 寧可…也不要… tells her why.'] },
+            slips: { '我寧可看電影也不要熬夜': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '寧可看電影也不要熬夜': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '我寧可看電影': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '寧可看電影': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '看電影': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '我看電影': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '我寧可看電影也不要不及格': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '寧可看電影也不要不及格': ['看電影？那明天的考試呢？', 'Kàn diànyǐng? Nà míngtiān de kǎoshì ne?', 'A movie? And tomorrow’s exam?'], '我寧可不及格也不要熬夜': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '寧可不及格也不要熬夜': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '我寧可不及格': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '寧可不及格': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '我不要熬夜': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '不要熬夜': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '我寧可不及格也不要看電影': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'], '寧可不及格也不要看電影': ['不及格也沒關係？你別開玩笑！', 'Bù jígé yě méi guānxi? Nǐ bié kāi wánxiào!', 'You don’t mind failing? Don’t joke!'] }
+          },
+          {
+            say: ['你怎麼穿那麼少？不冷嗎？', 'Nǐ zěnme chuān nàme shǎo? Bù lěng ma?', 'Why are you wearing so little? Aren’t you cold?'],
+            goal: 'You thought it was warm today, but then it got windy.',
+            tiles: '我/以為/覺得/今天很暖和/沒想到/颳風了', pins: 'wǒ/yǐwéi/juéde/jīntiān hěn nuǎnhuo/méi xiǎngdào/guāfēng le',
+            ways: [
+              { zh: '我以為今天很暖和，沒想到颳風了。', py: 'Wǒ yǐwéi jīntiān hěn nuǎnhuo, méi xiǎngdào guāfēng le.', p: 'yiwei', alts: ['以為今天很暖和沒想到颳風了'], reply: ['快喝一點熱水，別感冒了。', 'Kuài hē yìdiǎn rè shuǐ, bié gǎnmào le.', 'Quick, drink some hot water. Don’t catch a cold.'] }
+            ],
+            near: { '我覺得今天很暖和沒想到颳風了': [0, 'She gets it. 以為 says you thought so and were wrong.'], '覺得今天很暖和沒想到颳風了': [0, 'She gets it. 以為 says you thought so and were wrong.'], '今天很暖和沒想到颳風了': [0, 'She gets it. 以為 says you thought so and were wrong.'], '沒想到颳風了': [0, 'Clear. 我以為今天很暖和 says what you expected.'], '我沒想到颳風了': [0, 'Clear. 我以為今天很暖和 says what you expected.'], '我以為今天很暖和': [0, 'Clear: 以為 already says you were wrong.'], '以為今天很暖和': [0, 'Clear: 以為 already says you were wrong.'] },
+            slips: { '今天很暖和': ['暖和？你的手好冰！', 'Nuǎnhuo? Nǐ de shǒu hǎo bīng!', 'Warm? Your hands are freezing!'], '我覺得今天很暖和': ['暖和？你的手好冰！', 'Nuǎnhuo? Nǐ de shǒu hǎo bīng!', 'Warm? Your hands are freezing!'], '覺得今天很暖和': ['暖和？你的手好冰！', 'Nuǎnhuo? Nǐ de shǒu hǎo bīng!', 'Warm? Your hands are freezing!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'teashop', name: 'TEA SHOP', district: 'STUDY & SALARY', who: ['陳店長', 'Chén diànzhǎng', 'the shop’s manager', 'she'], voice: 'zh-TW-HsiaoYuNeural -18Hz -2%',
+    confused: [
+      ['抱歉，我不懂你的意思。', 'Bàoqiàn, wǒ bù dǒng nǐ de yìsi.', 'Sorry, I don’t understand what you mean.'],
+      ['別緊張，再說一次。', 'Bié jǐnzhāng, zài shuō yí cì.', 'Don’t be nervous, say it again.'],
+      ['嗯，可以說清楚一點嗎？', 'Ń, kěyǐ shuō qīngchu yìdiǎn ma?', 'Hm, can you say that a bit more clearly?']
+    ],
+    talks: [
+      {
+        id: 'interview', title: 'THE INTERVIEW', about: 'You want a part-time job in a tea shop. The manager has a few questions.',
+        turns: [
+          {
+            say: ['你來得真早！路上塞車嗎？', 'Nǐ lái de zhēn zǎo! Lùshàng sāichē ma?', 'You’re early! Was there traffic on the way?'],
+            goal: 'Luckily you took the MRT, or you’d have been late.',
+            tiles: '幸虧/我/坐捷運/坐公車/要不然/就/遲到了', pins: 'xìngkuī/wǒ/zuò jiéyùn/zuò gōngchē/yàobùrán/jiù/chídào le',
+            ways: [
+              { zh: '幸虧我坐捷運，要不然就遲到了。', py: 'Xìngkuī wǒ zuò jiéyùn, yàobùrán jiù chídào le.', p: 'xingkui', alts: ['我幸虧坐捷運要不然就遲到了', '幸虧坐捷運要不然就遲到了', '幸虧坐捷運要不然我就遲到了', '幸虧我坐捷運要不然遲到了', '我幸虧坐捷運要不然遲到了', '幸虧坐捷運要不然我遲到了', '幸虧坐捷運要不然遲到了'], reply: ['你很聰明！請坐。', 'Nǐ hěn cōngming! Qǐng zuò.', 'Smart! Please sit down.'] }
+            ],
+            near: { '我坐捷運': [0, 'Clear. 幸虧…要不然… says what you avoided.'], '坐捷運': [0, 'Clear. 幸虧…要不然… says what you avoided.'], '幸虧我坐捷運': [0, 'Clear. 要不然 adds what would have happened.'], '幸虧坐捷運': [0, 'Clear. 要不然 adds what would have happened.'], '我幸虧坐捷運': [0, 'Clear. 要不然 adds what would have happened.'], '我坐捷運要不然就遲到了': [0, 'Clear. 幸虧 says it was lucky.'], '坐捷運要不然就遲到了': [0, 'Clear. 幸虧 says it was lucky.'], '坐捷運要不然我就遲到了': [0, 'Clear. 幸虧 says it was lucky.'], '我坐捷運要不然遲到了': [0, 'Clear. 幸虧 says it was lucky.'], '坐捷運要不然遲到了': [0, 'Clear. 幸虧 says it was lucky.'] },
+            slips: { '我遲到了': ['沒有啊，你早到了十分鐘！', 'Méiyǒu a, nǐ zǎodào le shí fēnzhōng!', 'No, you’re ten minutes early!'], '遲到了': ['沒有啊，你早到了十分鐘！', 'Méiyǒu a, nǐ zǎodào le shí fēnzhōng!', 'No, you’re ten minutes early!'], '我就遲到了': ['沒有啊，你早到了十分鐘！', 'Méiyǒu a, nǐ zǎodào le shí fēnzhōng!', 'No, you’re ten minutes early!'], '幸虧我坐公車要不然就遲到了': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '我幸虧坐公車要不然就遲到了': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '幸虧坐公車要不然就遲到了': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '幸虧坐公車要不然我就遲到了': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '幸虧我坐公車要不然遲到了': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '我坐公車': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '坐公車': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '幸虧我坐公車': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'], '幸虧坐公車': ['公車？今天公車最慢了！', 'Gōngchē? Jīntiān gōngchē zuì màn le!', 'The bus? Buses are the slowest today!'] }
+          },
+          {
+            say: ['你為什麼想來這裡打工？', 'Nǐ wèishénme xiǎng lái zhèlǐ dǎgōng?', 'Why do you want to work here?'],
+            goal: 'Tuition is too expensive, so you have no choice but to work.',
+            tiles: '學費/太貴/我/只好/才/打工', pins: 'xuéfèi/tài guì/wǒ/zhǐhǎo/cái/dǎgōng',
+            ways: [
+              { zh: '學費太貴，我只好打工。', py: 'Xuéfèi tài guì, wǒ zhǐhǎo dǎgōng.', p: 'zhihao', alts: ['學費太貴只好打工', '我學費太貴只好打工'], reply: ['我懂，我以前也是這樣。', 'Wǒ dǒng, wǒ yǐqián yě shì zhèyàng.', 'I understand, it was the same for me.'] }
+            ],
+            near: { '學費太貴': [0, 'She can guess. 只好打工 says what you have to do.'], '我只好打工': [0, 'Clear. 學費太貴 gives the reason.'], '只好打工': [0, 'Clear. 學費太貴 gives the reason.'], '學費太貴我打工': [0, 'She gets it. 只好 says there is no better way.'], '學費太貴打工': [0, 'She gets it. 只好 says there is no better way.'], '學費太貴我才打工': [0, 'Good too: that is the only reason. 只好 says you have no choice.'], '學費太貴才打工': [0, 'Good too: that is the only reason. 只好 says you have no choice.'] },
+            slips: { '打工太貴': ['打工太貴？是我給你錢啊！', 'Dǎgōng tài guì? Shì wǒ gěi nǐ qián a!', 'Working is too expensive? I’m the one paying you!'], '我打工太貴': ['打工太貴？是我給你錢啊！', 'Dǎgōng tài guì? Shì wǒ gěi nǐ qián a!', 'Working is too expensive? I’m the one paying you!'] }
+          },
+          {
+            say: ['你週末都在做什麼？', 'Nǐ zhōumò dōu zài zuò shénme?', 'What do you do on weekends?'],
+            goal: 'You’re always either studying or sleeping.',
+            tiles: '我/不是/念書/就是/睡覺/不', pins: 'wǒ/bú shì/niànshū/jiùshì/shuìjiào/bù',
+            ways: [
+              { zh: '我不是念書，就是睡覺。', py: 'Wǒ bú shì niànshū, jiùshì shuìjiào.', p: 'bushi-jiushi', alts: ['不是念書就是睡覺', '我不是睡覺就是念書', '不是睡覺就是念書'], reply: ['那週末可以來上班吧？', 'Nà zhōumò kěyǐ lái shàngbān ba?', 'So you could work on weekends?'] }
+            ],
+            near: { '念書': [0, 'She gets it. 不是…就是… says it is always one of the two.'], '我念書': [0, 'She gets it. 不是…就是… says it is always one of the two.'], '睡覺念書': [0, 'She gets it. 不是…就是… says it is always one of the two.'], '念書睡覺': [0, 'She gets it. 不是…就是… says it is always one of the two.'], '我念書睡覺': [0, 'She gets it. 不是…就是… says it is always one of the two.'], '我睡覺念書': [0, 'She gets it. 不是…就是… says it is always one of the two.'] },
+            slips: { '睡覺': ['一直睡覺？那你一定有空！', 'Yìzhí shuìjiào? Nà nǐ yídìng yǒu kòng!', 'Sleeping all the time? Then you must be free!'], '我睡覺': ['一直睡覺？那你一定有空！', 'Yìzhí shuìjiào? Nà nǐ yídìng yǒu kòng!', 'Sleeping all the time? Then you must be free!'], '我就是睡覺': ['一直睡覺？那你一定有空！', 'Yìzhí shuìjiào? Nà nǐ yídìng yǒu kòng!', 'Sleeping all the time? Then you must be free!'], '就是睡覺': ['一直睡覺？那你一定有空！', 'Yìzhí shuìjiào? Nà nǐ yídìng yǒu kòng!', 'Sleeping all the time? Then you must be free!'], '我不睡覺': ['不睡覺？這樣身體會不好！', 'Bú shuìjiào? Zhèyàng shēntǐ huì bù hǎo!', 'You don’t sleep? That’s bad for you!'], '不睡覺': ['不睡覺？這樣身體會不好！', 'Bú shuìjiào? Zhèyàng shēntǐ huì bù hǎo!', 'You don’t sleep? That’s bad for you!'], '我不是睡覺': ['不睡覺？這樣身體會不好！', 'Bú shuìjiào? Zhèyàng shēntǐ huì bù hǎo!', 'You don’t sleep? That’s bad for you!'], '不是睡覺': ['不睡覺？這樣身體會不好！', 'Bú shuìjiào? Zhèyàng shēntǐ huì bù hǎo!', 'You don’t sleep? That’s bad for you!'], '我不念書': ['不念書？你不是學生嗎？', 'Bú niànshū? Nǐ bú shì xuéshēng ma?', 'You don’t study? Aren’t you a student?'], '不念書': ['不念書？你不是學生嗎？', 'Bú niànshū? Nǐ bú shì xuéshēng ma?', 'You don’t study? Aren’t you a student?'], '我不是念書': ['不念書？你不是學生嗎？', 'Bú niànshū? Nǐ bú shì xuéshēng ma?', 'You don’t study? Aren’t you a student?'], '不是念書': ['不念書？你不是學生嗎？', 'Bú niànshū? Nǐ bú shì xuéshēng ma?', 'You don’t study? Aren’t you a student?'] }
+          },
+          {
+            say: ['這裡客人很多，你可以嗎？', 'Zhèlǐ kèrén hěn duō, nǐ kěyǐ ma?', 'We get a lot of customers here. Can you manage?'],
+            goal: 'Promise her: you’ll work hard, or you won’t be nervous.',
+            tiles: '我/會/不會/努力/緊張/的', pins: 'wǒ/huì/bú huì/nǔlì/jǐnzhāng/de',
+            ways: [
+              { zh: '我會努力的。', py: 'Wǒ huì nǔlì de.', p: 'hui-de', alts: ['會努力的'], reply: ['很好！明天開始上班吧。', 'Hěn hǎo! Míngtiān kāishǐ shàngbān ba.', 'Very good! Start tomorrow.'] },
+              { zh: '我不會緊張的。', py: 'Wǒ bú huì jǐnzhāng de.', p: 'hui-de', alts: ['不會緊張的'], reply: ['太好了，那明天見！', 'Tài hǎo le, nà míngtiān jiàn!', 'Great, see you tomorrow then!'] }
+            ],
+            near: { '我會努力': [0, 'Clear. 的 at the end turns it into a promise.'], '會努力': [0, 'Clear. 的 at the end turns it into a promise.'], '我努力': [0, 'Clear. 的 at the end turns it into a promise.'], '努力': [0, 'Clear. 的 at the end turns it into a promise.'], '我不會緊張': [1, 'Clear. 的 at the end turns it into a promise.'], '不會緊張': [1, 'Clear. 的 at the end turns it into a promise.'], '我會': [0, 'Short and natural. 會努力的 is the promise.'], '會': [0, 'Short and natural. 會努力的 is the promise.'] },
+            slips: { '我會緊張': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '會緊張': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '我會緊張的': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '會緊張的': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '我緊張': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '緊張': ['別緊張，我會教你的！', 'Bié jǐnzhāng, wǒ huì jiāo nǐ de!', 'Don’t be nervous, I’ll teach you!'], '我不會努力': ['不努力？那我請別人囉！', 'Bù nǔlì? Nà wǒ qǐng biérén luo!', 'You won’t? Then I’ll hire someone else!'], '不會努力': ['不努力？那我請別人囉！', 'Bù nǔlì? Nà wǒ qǐng biérén luo!', 'You won’t? Then I’ll hire someone else!'], '我不會努力的': ['不努力？那我請別人囉！', 'Bù nǔlì? Nà wǒ qǐng biérén luo!', 'You won’t? Then I’ll hire someone else!'], '不會努力的': ['不努力？那我請別人囉！', 'Bù nǔlì? Nà wǒ qǐng biérén luo!', 'You won’t? Then I’ll hire someone else!'], '我不會': ['不會沒關係，可以學。', 'Bú huì méi guānxi, kěyǐ xué.', 'It’s fine if you can’t, you can learn.'], '不會': ['不會沒關係，可以學。', 'Bú huì méi guānxi, kěyǐ xué.', 'It’s fine if you can’t, you can learn.'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'campaign', name: 'CAMPUS VOTE', district: 'LOOKS & VOTES', who: ['雅婷', 'Yǎtíng', 'a candidate for the student council', 'she'], voice: 'zh-TW-HsiaoChenNeural +6Hz +8%',
+    confused: [
+      ['什麼？我沒聽清楚！', 'Shénme? Wǒ méi tīng qīngchu!', 'What? I didn’t hear clearly!'],
+      ['嗯？你的意思是……？', 'Ń? Nǐ de yìsi shì…?', 'Hm? You mean …?'],
+      ['再說一次，好嗎？', 'Zài shuō yí cì, hǎo ma?', 'Say it once more, OK?']
+    ],
+    talks: [
+      {
+        id: 'election', title: 'ONE DAY TO GO', about: 'Your friend is running for the student council. The vote is tomorrow.',
+        turns: [
+          {
+            say: ['明天就要選舉了！你會支持我嗎？', 'Míngtiān jiùyào xuǎnjǔ le! Nǐ huì zhīchí wǒ ma?', 'The election is tomorrow! Will you support me?'],
+            goal: 'Of course: since she’s your friend, you’ll support her.',
+            tiles: '既然/你是/我的朋友/我/就/支持你/不', pins: 'jìrán/nǐ shì/wǒ de péngyou/wǒ/jiù/zhīchí nǐ/bù',
+            ways: [
+              { zh: '既然你是我的朋友，我就支持你。', py: 'Jìrán nǐ shì wǒ de péngyou, wǒ jiù zhīchí nǐ.', p: 'jiran', alts: [], reply: ['太好了！謝謝你！', 'Tài hǎo le! Xièxie nǐ!', 'Wonderful! Thank you!'] }
+            ],
+            near: { '我支持你': [0, 'Clear. 既然…就… gives your reason as well.'], '支持你': [0, 'Clear. 既然…就… gives your reason as well.'], '我就支持你': [0, 'Clear. 既然…就… gives your reason as well.'], '你是我的朋友我就支持你': [0, 'Clear. 既然 says you both know it already.'], '你是我的朋友我支持你': [0, 'Clear. 既然 says you both know it already.'], '既然你是我的朋友就支持你': [0, 'She gets it. Say who supports her: 我就支持你.'], '你是我的朋友就支持你': [0, 'She gets it. Say who supports her: 我就支持你.'], '既然你是我的朋友我支持你': [0, 'Clear. 既然 usually has 就 in the second half.'] },
+            slips: { '我不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '我就不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '既然你是我的朋友我就不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '既然你是我的朋友我不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '你是我的朋友我不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '你是我的朋友我就不支持你': ['不支持我？我們不是朋友嗎？', 'Bù zhīchí wǒ? Wǒmen bú shì péngyou ma?', 'You don’t? Aren’t we friends?'], '你是我的朋友': ['對啊，所以你會投給我吧？', 'Duì a, suǒyǐ nǐ huì tóu gěi wǒ ba?', 'Right, so you’ll vote for me?'] }
+          },
+          {
+            say: ['我們發傳單發了一整天！你累不累？', 'Wǒmen fā chuándān fā le yì zhěng tiān! Nǐ lèi bu lèi?', 'We’ve handed out leaflets all day! Are you tired?'],
+            goal: 'Exaggerate: you’re dead tired, or starving.',
+            tiles: '我/很/累/餓/死了', pins: 'wǒ/hěn/lèi/è/sǐ le',
+            ways: [
+              { zh: '我累死了。', py: 'Wǒ lèi sǐ le.', p: 'sile', alts: ['累死了'], reply: ['休息一下吧，我去買咖啡。', 'Xiūxí yíxià ba, wǒ qù mǎi kāfēi.', 'Take a break, I’ll get coffee.'] },
+              { zh: '我餓死了。', py: 'Wǒ è sǐ le.', p: 'sile', alts: ['餓死了'], reply: ['我也是！等一下一起去吃飯。', 'Wǒ yě shì! Děng yíxià yìqǐ qù chīfàn.', 'Me too! Let’s go and eat in a bit.'] }
+            ],
+            near: { '我很累': [0, 'Clear. 累死了 is the strong, casual way.'], '很累': [0, 'Clear. 累死了 is the strong, casual way.'], '累': [0, 'Clear. 累死了 is the strong, casual way.'], '我累': [0, 'Clear. 累死了 is the strong, casual way.'], '我很餓': [1, 'Clear. 餓死了 is the strong, casual way.'], '很餓': [1, 'Clear. 餓死了 is the strong, casual way.'], '餓': [1, 'Clear. 餓死了 is the strong, casual way.'], '我餓': [1, 'Clear. 餓死了 is the strong, casual way.'], '我很累死了': [0, 'She gets it. 死了 is already strong: leave 很 out.'], '很累死了': [0, 'She gets it. 死了 is already strong: leave 很 out.'], '我很餓死了': [1, 'She gets it. 死了 is already strong: leave 很 out.'], '很餓死了': [1, 'She gets it. 死了 is already strong: leave 很 out.'] },
+            slips: { '我死了': ['死了？可是你還在說話啊！', 'Sǐ le? Kěshì nǐ hái zài shuōhuà a!', 'Dead? But you’re still talking!'], '死了': ['死了？可是你還在說話啊！', 'Sǐ le? Kěshì nǐ hái zài shuōhuà a!', 'Dead? But you’re still talking!'] }
+          },
+          {
+            say: ['我們還要一張海報，誰來做？', 'Wǒmen hái yào yì zhāng hǎibào, shéi lái zuò?', 'We still need a poster. Who’ll make it?'],
+            goal: 'Say whose job it is: yours, or hers.',
+            tiles: '由/我/你/來/做/吧', pins: 'yóu/wǒ/nǐ/lái/zuò/ba',
+            ways: [
+              { zh: '由我來做。', py: 'Yóu wǒ lái zuò.', p: 'you-lai', alts: ['由我來做吧', '由我來', '由我來吧'], reply: ['謝謝！你做的一定很好看。', 'Xièxie! Nǐ zuò de yídìng hěn hǎokàn.', 'Thanks! Yours will surely look great.'] },
+              { zh: '由你來做。', py: 'Yóu nǐ lái zuò.', p: 'you-lai', alts: ['由你來做吧', '由你來', '由你來吧'], reply: ['我？可是我畫得很醜！', 'Wǒ? Kěshì wǒ huà de hěn chǒu!', 'Me? But my drawing is ugly!'] }
+            ],
+            near: { '我來做': [0, 'Natural. 由 makes it sound like a decision.'], '我來': [0, 'Natural. 由 makes it sound like a decision.'], '我做': [0, 'Natural. 由 makes it sound like a decision.'], '我來做吧': [0, 'Natural. 由 makes it sound like a decision.'], '我來吧': [0, 'Natural. 由 makes it sound like a decision.'], '我做吧': [0, 'Natural. 由 makes it sound like a decision.'], '我': [0, 'Natural. 由 makes it sound like a decision.'], '你來做': [1, 'Natural. 由 makes it sound like a decision.'], '你來': [1, 'Natural. 由 makes it sound like a decision.'], '你做': [1, 'Natural. 由 makes it sound like a decision.'], '你來做吧': [1, 'Natural. 由 makes it sound like a decision.'], '你來吧': [1, 'Natural. 由 makes it sound like a decision.'], '你做吧': [1, 'Natural. 由 makes it sound like a decision.'], '你': [1, 'Natural. 由 makes it sound like a decision.'], '由我': [0, 'Short and clear. 由我來做 says it in full.'], '由我吧': [0, 'Short and clear. 由我來做 says it in full.'], '由你': [1, 'Short and clear. 由你來做 says it in full.'], '由你吧': [1, 'Short and clear. 由你來做 says it in full.'], '由我做': [0, 'Clear. 由…來… is the usual pair.'], '由我做吧': [0, 'Clear. 由…來… is the usual pair.'], '由你做': [1, 'Clear. 由…來… is the usual pair.'], '由你做吧': [1, 'Clear. 由…來… is the usual pair.'] },
+            slips: {}
+          },
+          {
+            say: ['糟糕，下雨了！你有帶傘嗎？', 'Zāogāo, xiàyǔ le! Nǐ yǒu dài sǎn ma?', 'Oh no, it’s raining! Did you bring an umbrella?'],
+            goal: 'If only you’d known it would rain, you’d have brought one.',
+            tiles: '早知道/會/不會/下雨/我/就/帶傘了', pins: 'zǎo zhīdào/huì/bú huì/xiàyǔ/wǒ/jiù/dài sǎn le',
+            ways: [
+              { zh: '早知道會下雨，我就帶傘了。', py: 'Zǎo zhīdào huì xiàyǔ, wǒ jiù dài sǎn le.', p: 'zaozhidao', alts: ['早知道會下雨就帶傘了', '我早知道會下雨就帶傘了', '早知道下雨我就帶傘了', '早知道下雨就帶傘了', '早知道我就帶傘了', '早知道就帶傘了', '我早知道就帶傘了', '早知道下雨我就會帶傘了', '早知道下雨就會帶傘了', '早知道我就會帶傘了', '早知道就會帶傘了'], reply: ['沒關係，我們用跑的吧！', 'Méi guānxi, wǒmen yòng pǎo de ba!', 'Never mind, let’s run for it!'] }
+            ],
+            near: { '早知道會下雨我帶傘了': [0, 'She gets it. 早知道 needs 就 in the second half.'], '早知道會下雨帶傘了': [0, 'She gets it. 早知道 needs 就 in the second half.'], '早知道下雨我帶傘了': [0, 'She gets it. 早知道 needs 就 in the second half.'], '早知道下雨帶傘了': [0, 'She gets it. 早知道 needs 就 in the second half.'] },
+            slips: { '我帶傘了': ['太好了！傘在哪裡？', 'Tài hǎo le! Sǎn zài nǎlǐ?', 'Great! Where is it?'], '帶傘了': ['太好了！傘在哪裡？', 'Tài hǎo le! Sǎn zài nǎlǐ?', 'Great! Where is it?'], '我就帶傘了': ['太好了！傘在哪裡？', 'Tài hǎo le! Sǎn zài nǎlǐ?', 'Great! Where is it?'], '早知道不會下雨我就帶傘了': ['不會下雨？你看外面！', 'Bú huì xiàyǔ? Nǐ kàn wàimiàn!', 'It won’t rain? Look outside!'], '早知道不會下雨就帶傘了': ['不會下雨？你看外面！', 'Bú huì xiàyǔ? Nǐ kàn wàimiàn!', 'It won’t rain? Look outside!'], '我早知道不會下雨就帶傘了': ['不會下雨？你看外面！', 'Bú huì xiàyǔ? Nǐ kàn wàimiàn!', 'It won’t rain? Look outside!'], '我早知道會下雨': ['早就知道了？怎麼不告訴我！', 'Zǎo jiù zhīdào le? Zěnme bú gàosu wǒ!', 'You knew? Why didn’t you tell me!'], '早知道會下雨': ['早就知道了？怎麼不告訴我！', 'Zǎo jiù zhīdào le? Zěnme bú gàosu wǒ!', 'You knew? Why didn’t you tell me!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'stadium', name: 'BALL GAME', district: 'NATIONS & GAMES', who: ['佳佳', 'Jiājiā', 'a friend and a big fan', 'she'], voice: 'zh-TW-HsiaoYuNeural +22Hz +8%',
+    confused: [
+      ['什麼？太吵了，聽不到！', 'Shénme? Tài chǎo le, tīng bu dào!', 'What? It’s too loud, I can’t hear!'],
+      ['啊？你說什麼？', 'Á? Nǐ shuō shénme?', 'Huh? What did you say?'],
+      ['大聲一點，再說一次！', 'Dàshēng yìdiǎn, zài shuō yí cì!', 'Louder, say it again!']
+    ],
+    talks: [
+      {
+        id: 'game', title: 'LAST INNING', about: 'Your friend has taken you to a baseball game. Her team is just ahead.',
+        turns: [
+          {
+            say: ['今天的比賽好看吧？', 'Jīntiān de bǐsài hǎokàn ba?', 'Today’s game is good, isn’t it?'],
+            goal: 'Agree: each game is more exciting than the last.',
+            tiles: '比賽/真的/一場比一場/精彩/無聊', pins: 'bǐsài/zhēnde/yì chǎng bǐ yì chǎng/jīngcǎi/wúliáo',
+            ways: [
+              { zh: '比賽一場比一場精彩。', py: 'Bǐsài yì chǎng bǐ yì chǎng jīngcǎi.', p: 'yi-bi-yi', alts: ['一場比一場精彩', '比賽真的一場比一場精彩', '真的一場比一場精彩'], reply: ['對啊！我每個星期都來看。', 'Duì a! Wǒ měi ge xīngqí dōu lái kàn.', 'Yes! I come every week.'] }
+            ],
+            near: { '精彩': [0, 'Clear. 一場比一場 says it keeps getting better.'], '真的精彩': [0, 'Clear. 一場比一場 says it keeps getting better.'], '比賽精彩': [0, 'Clear. 一場比一場 says it keeps getting better.'], '比賽真的精彩': [0, 'Clear. 一場比一場 says it keeps getting better.'], '真的比賽精彩': [0, 'Clear. 一場比一場 says it keeps getting better.'], '比賽一場比一場真的精彩': [0, 'She gets it. 真的 goes before 一場比一場.'], '一場比一場真的精彩': [0, 'She gets it. 真的 goes before 一場比一場.'] },
+            slips: { '無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '真的無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '比賽無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '比賽真的無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '比賽一場比一場無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '一場比一場無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '比賽真的一場比一場無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'], '真的一場比一場無聊': ['無聊？你在看哪裡啊？', 'Wúliáo? Nǐ zài kàn nǎlǐ a?', 'Boring? Where are you looking?'] }
+          },
+          {
+            say: ['啊！那個六號又來了！', 'Á! Nàge liù hào yòu lái le!', 'Ah! That number six again!'],
+            goal: 'Complain: he fouls, or gets angry, at the slightest thing.',
+            tiles: '他/動不動/就/犯規/生氣/了', pins: 'tā/dòng bu dòng/jiù/fànguī/shēngqì/le',
+            ways: [
+              { zh: '他動不動就犯規。', py: 'Tā dòng bu dòng jiù fànguī.', p: 'dongbudong', alts: ['動不動就犯規'], reply: ['對啊，教練應該換人！', 'Duì a, jiàoliàn yīnggāi huàn rén!', 'Right, the coach should replace him!'] },
+              { zh: '他動不動就生氣。', py: 'Tā dòng bu dòng jiù shēngqì.', p: 'dongbudong', alts: ['動不動就生氣'], reply: ['真的！大家都怕他。', 'Zhēnde! Dàjiā dōu pà tā.', 'True! Everyone’s afraid of him.'] }
+            ],
+            near: { '他犯規': [0, 'Clear. 動不動就 says it happens far too easily.'], '他犯規了': [0, 'Clear. 動不動就 says it happens far too easily.'], '犯規': [0, 'Clear. 動不動就 says it happens far too easily.'], '犯規了': [0, 'Clear. 動不動就 says it happens far too easily.'], '他就犯規': [0, 'Clear. 動不動就 says it happens far too easily.'], '他生氣': [1, 'Clear. 動不動就 says it happens far too easily.'], '他生氣了': [1, 'Clear. 動不動就 says it happens far too easily.'], '生氣': [1, 'Clear. 動不動就 says it happens far too easily.'], '生氣了': [1, 'Clear. 動不動就 says it happens far too easily.'], '他就生氣': [1, 'Clear. 動不動就 says it happens far too easily.'], '動不動他就犯規': [0, 'She gets it. The order is 他 + 動不動就 + 犯規.'], '他就動不動犯規': [0, 'She gets it. The order is 他 + 動不動就 + 犯規.'], '動不動他就生氣': [1, 'She gets it. The order is 他 + 動不動就 + 生氣.'], '他就動不動生氣': [1, 'She gets it. The order is 他 + 動不動就 + 生氣.'], '他動不動犯規': [0, 'She gets it. 動不動 needs 就.'], '動不動犯規': [0, 'She gets it. 動不動 needs 就.'], '他動不動生氣': [1, 'She gets it. 動不動 needs 就.'], '動不動生氣': [1, 'She gets it. 動不動 needs 就.'], '他動不動就犯規了': [0, 'She gets it. It’s a habit, so leave 了 out.'], '動不動就犯規了': [0, 'She gets it. It’s a habit, so leave 了 out.'], '他動不動就生氣了': [1, 'She gets it. It’s a habit, so leave 了 out.'], '動不動就生氣了': [1, 'She gets it. It’s a habit, so leave 了 out.'] },
+            slips: {}
+          },
+          {
+            say: ['贏了！七號最後那一球太棒了！', 'Yíng le! Qī hào zuìhòu nà yì qiú tài bàng le!', 'We won! Number seven’s last hit was amazing!'],
+            goal: 'If it weren’t for number seven, you’d have lost.',
+            tiles: '要不是/七號/我們/就/輸了/贏了', pins: 'yàobúshì/qī hào/wǒmen/jiù/shū le/yíng le',
+            ways: [
+              { zh: '要不是七號，我們就輸了。', py: 'Yàobúshì qī hào, wǒmen jiù shū le.', p: 'yaobushi', alts: ['要不是七號就輸了', '我們要不是七號就輸了'], reply: ['沒錯！七號是我最喜歡的球員！', 'Méi cuò! Qī hào shì wǒ zuì xǐhuan de qiúyuán!', 'Exactly! Seven is my favourite player!'] }
+            ],
+            near: { '我們贏了': [0, 'True! 要不是七號 says who made the difference.'], '贏了': [0, 'True! 要不是七號 says who made the difference.'], '我們就贏了': [0, 'True! 要不是七號 says who made the difference.'], '要不是七號我們輸了': [0, 'She gets it. 要不是 needs 就 in the second half.'] },
+            slips: { '我們輸了': ['沒有，我們贏了！', 'Méiyǒu, wǒmen yíng le!', 'No, we won!'], '輸了': ['沒有，我們贏了！', 'Méiyǒu, wǒmen yíng le!', 'No, we won!'], '我們就輸了': ['沒有，我們贏了！', 'Méiyǒu, wǒmen yíng le!', 'No, we won!'], '七號輸了': ['沒有，我們贏了！', 'Méiyǒu, wǒmen yíng le!', 'No, we won!'], '七號我們輸了': ['沒有，我們贏了！', 'Méiyǒu, wǒmen yíng le!', 'No, we won!'], '要不是七號我們就贏了': ['可是我們真的贏了啊！', 'Kěshì wǒmen zhēnde yíng le a!', 'But we did win!'], '要不是七號就贏了': ['可是我們真的贏了啊！', 'Kěshì wǒmen zhēnde yíng le a!', 'But we did win!'], '我們要不是七號就贏了': ['可是我們真的贏了啊！', 'Kěshì wǒmen zhēnde yíng le a!', 'But we did win!'], '要不是七號我們贏了': ['可是我們真的贏了啊！', 'Kěshì wǒmen zhēnde yíng le a!', 'But we did win!'] }
+          },
+          {
+            say: ['我好餓！去吃火鍋，誰付錢？', 'Wǒ hǎo è! Qù chī huǒguō, shéi fù qián?', 'I’m so hungry! Let’s get hot pot. Who’s paying?'],
+            goal: 'Suggest that each of you pays for yourself.',
+            tiles: '我們/各付各的/吧/你/付錢', pins: 'wǒmen/gè fù gè de/ba/nǐ/fù qián',
+            ways: [
+              { zh: '我們各付各的吧。', py: 'Wǒmen gè fù gè de ba.', p: 'ge-ge', alts: ['各付各的吧', '我們各付各的', '各付各的'], reply: ['好，這樣最公平。走吧！', 'Hǎo, zhèyàng zuì gōngpíng. Zǒu ba!', 'OK, that’s the fairest. Let’s go!'] }
+            ],
+            near: {},
+            slips: { '你付錢': ['我？上次也是我付的！', 'Wǒ? Shàng cì yě shì wǒ fù de!', 'Me? I paid last time too!'], '你付錢吧': ['我？上次也是我付的！', 'Wǒ? Shàng cì yě shì wǒ fù de!', 'Me? I paid last time too!'], '你': ['我？上次也是我付的！', 'Wǒ? Shàng cì yě shì wǒ fù de!', 'Me? I paid last time too!'], '我們付錢': ['當然是我們，可是誰先付？', 'Dāngrán shì wǒmen, kěshì shéi xiān fù?', 'Us, of course, but who pays first?'], '我們付錢吧': ['當然是我們，可是誰先付？', 'Dāngrán shì wǒmen, kěshì shéi xiān fù?', 'Us, of course, but who pays first?'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'airport', name: 'AIRPORT', district: 'FEASTS & TRIPS', who: ['小雲', 'Xiǎoyún', 'a friend you travel with', 'she'], voice: 'zh-TW-HsiaoYuNeural +4Hz +2%',
+    confused: [
+      ['你說什麼？我在聽廣播。', 'Nǐ shuō shénme? Wǒ zài tīng guǎngbò.', 'What did you say? I was listening to the announcement.'],
+      ['咦？我不懂。', 'Yí? Wǒ bù dǒng.', 'Huh? I don’t understand.'],
+      ['慢一點，再說一次。', 'Màn yìdiǎn, zài shuō yí cì.', 'Slower, say it again.']
+    ],
+    talks: [
+      {
+        id: 'gate', title: 'OFF TO THE ISLAND', about: 'You’re flying out for the holiday. Your friend is still in the shops.',
+        turns: [
+          {
+            say: ['等等，我還想買一點東西。', 'Děngděng, wǒ hái xiǎng mǎi yìdiǎn dōngxi.', 'Wait, I still want to buy a few things.'],
+            goal: 'Warn her: if you don’t go now, it’ll be too late.',
+            tiles: '我們/再不走/再不買/就/來不及了', pins: 'wǒmen/zài bù zǒu/zài bù mǎi/jiù/lái bu jí le',
+            ways: [
+              { zh: '再不走就來不及了。', py: 'Zài bù zǒu jiù lái bu jí le.', p: 'zaibu', alts: ['我們再不走就來不及了', '再不走我們就來不及了'], reply: ['好啦好啦，走吧！', 'Hǎo la hǎo la, zǒu ba!', 'All right, all right, let’s go!'] }
+            ],
+            near: { '來不及了': [0, 'Clear, but it sounds as if it’s already too late. 再不走就… is a warning.'], '我們來不及了': [0, 'Clear, but it sounds as if it’s already too late. 再不走就… is a warning.'], '就來不及了': [0, 'Clear, but it sounds as if it’s already too late. 再不走就… is a warning.'], '我們就來不及了': [0, 'Clear, but it sounds as if it’s already too late. 再不走就… is a warning.'], '再不走來不及了': [0, 'She gets it. 再不 needs 就 in the second half.'], '我們再不走來不及了': [0, 'She gets it. 再不 needs 就 in the second half.'], '再不走我們來不及了': [0, 'She gets it. 再不 needs 就 in the second half.'] },
+            slips: { '再不買就來不及了': ['對啊，所以我要快點買！', 'Duì a, suǒyǐ wǒ yào kuài diǎn mǎi!', 'Right, so I have to buy quickly!'], '我們再不買就來不及了': ['對啊，所以我要快點買！', 'Duì a, suǒyǐ wǒ yào kuài diǎn mǎi!', 'Right, so I have to buy quickly!'], '再不買我們就來不及了': ['對啊，所以我要快點買！', 'Duì a, suǒyǐ wǒ yào kuài diǎn mǎi!', 'Right, so I have to buy quickly!'], '再不買來不及了': ['對啊，所以我要快點買！', 'Duì a, suǒyǐ wǒ yào kuài diǎn mǎi!', 'Right, so I have to buy quickly!'], '我們再不買來不及了': ['對啊，所以我要快點買！', 'Duì a, suǒyǐ wǒ yào kuài diǎn mǎi!', 'Right, so I have to buy quickly!'] }
+          },
+          {
+            say: ['我的護照在這裡。你的呢？', 'Wǒ de hùzhào zài zhèlǐ. Nǐ de ne?', 'I have my passport here. And yours?'],
+            goal: 'You can’t find it! Could it be at home, or lost?',
+            tiles: '難道/我的/護照/在家裡/丟了/嗎', pins: 'nándào/wǒ de/hùzhào/zài jiālǐ/diū le/ma',
+            ways: [
+              { zh: '難道我的護照在家裡嗎？', py: 'Nándào wǒ de hùzhào zài jiālǐ ma?', p: 'nandao', alts: ['我的護照難道在家裡嗎', '難道護照在家裡嗎', '難道在家裡嗎', '難道我的護照在家裡', '難道在家裡', '難道護照在家裡', '難道我的在家裡嗎', '護照難道在家裡嗎', '我的難道在家裡嗎', '我的護照難道在家裡', '護照難道在家裡', '我的難道在家裡', '難道我的在家裡'], reply: ['別緊張，先看看你的包包。', 'Bié jǐnzhāng, xiān kànkan nǐ de bāobao.', 'Don’t panic, look in your bag first.'] },
+              { zh: '難道我的護照丟了嗎？', py: 'Nándào wǒ de hùzhào diū le ma?', p: 'nandao', alts: ['我的護照難道丟了嗎', '難道護照丟了嗎', '難道丟了嗎', '難道我的護照丟了', '難道丟了', '難道護照丟了', '難道我的丟了嗎', '護照難道丟了嗎', '我的難道丟了嗎', '我的護照難道丟了', '護照難道丟了', '我的難道丟了', '難道我的丟了'], reply: ['沒丟！在你的手上啊！', 'Méi diū! Zài nǐ de shǒu shàng a!', 'It’s not lost! It’s in your hand!'] }
+            ],
+            near: { '我的護照在家裡嗎': [0, 'She gets it. 難道 says you can’t believe it.'], '我的護照在家裡': [0, 'She gets it. 難道 says you can’t believe it.'], '護照在家裡': [0, 'She gets it. 難道 says you can’t believe it.'], '在家裡': [0, 'She gets it. 難道 says you can’t believe it.'], '我的在家裡': [0, 'She gets it. 難道 says you can’t believe it.'], '護照在家裡嗎': [0, 'She gets it. 難道 says you can’t believe it.'], '在家裡嗎': [0, 'She gets it. 難道 says you can’t believe it.'], '我的在家裡嗎': [0, 'She gets it. 難道 says you can’t believe it.'], '我的護照丟了': [1, 'She gets it. 難道 says you can’t believe it.'], '護照丟了': [1, 'She gets it. 難道 says you can’t believe it.'], '丟了': [1, 'She gets it. 難道 says you can’t believe it.'], '我的丟了': [1, 'She gets it. 難道 says you can’t believe it.'], '我的護照丟了嗎': [1, 'She gets it. 難道 says you can’t believe it.'], '護照丟了嗎': [1, 'She gets it. 難道 says you can’t believe it.'], '丟了嗎': [1, 'She gets it. 難道 says you can’t believe it.'], '我的丟了嗎': [1, 'She gets it. 難道 says you can’t believe it.'] },
+            slips: {}
+          },
+          {
+            say: ['到了以後，我們先做什麼？', 'Dào le yǐhòu, wǒmen xiān zuò shénme?', 'What shall we do first when we get there?'],
+            goal: 'While the weather’s good, go to the beach, or take photos.',
+            tiles: '趁/天氣好/我們/先/去海邊/去拍照', pins: 'chèn/tiānqì hǎo/wǒmen/xiān/qù hǎibiān/qù pāizhào',
+            ways: [
+              { zh: '趁天氣好，我們先去海邊。', py: 'Chèn tiānqì hǎo, wǒmen xiān qù hǎibiān.', p: 'chenzhe', alts: ['趁天氣好先去海邊', '趁天氣好去海邊', '趁天氣好我們去海邊', '我們趁天氣好先去海邊', '我們趁天氣好去海邊', '我們先趁天氣好去海邊', '先趁天氣好去海邊', '趁天氣好我們先去海邊去拍照', '趁天氣好先去海邊去拍照', '趁天氣好去海邊去拍照', '趁天氣好我們去海邊去拍照'], reply: ['好主意！我帶了游泳衣。', 'Hǎo zhǔyi! Wǒ dài le yóuyǒngyī.', 'Good idea! I’ve brought my swimsuit.'] },
+              { zh: '趁天氣好，我們先去拍照。', py: 'Chèn tiānqì hǎo, wǒmen xiān qù pāizhào.', p: 'chenzhe', alts: ['趁天氣好先去拍照', '趁天氣好去拍照', '趁天氣好我們去拍照', '我們趁天氣好先去拍照', '我們趁天氣好去拍照', '我們先趁天氣好去拍照', '先趁天氣好去拍照'], reply: ['好啊，你幫我拍，我幫你拍！', 'Hǎo a, nǐ bāng wǒ pāi, wǒ bāng nǐ pāi!', 'Sure, you take mine and I take yours!'] }
+            ],
+            near: { '我們先去海邊': [0, 'Clear. 趁天氣好 says why now.'], '先去海邊': [0, 'Clear. 趁天氣好 says why now.'], '去海邊': [0, 'Clear. 趁天氣好 says why now.'], '我們去海邊': [0, 'Clear. 趁天氣好 says why now.'], '我們先去拍照': [1, 'Clear. 趁天氣好 says why now.'], '先去拍照': [1, 'Clear. 趁天氣好 says why now.'], '去拍照': [1, 'Clear. 趁天氣好 says why now.'], '我們去拍照': [1, 'Clear. 趁天氣好 says why now.'], '天氣好我們先去海邊': [0, 'She gets it. 趁 says: use it before it changes.'], '天氣好先去海邊': [0, 'She gets it. 趁 says: use it before it changes.'], '天氣好我們去海邊': [0, 'She gets it. 趁 says: use it before it changes.'], '天氣好去海邊': [0, 'She gets it. 趁 says: use it before it changes.'], '天氣好我們先去拍照': [1, 'She gets it. 趁 says: use it before it changes.'], '天氣好先去拍照': [1, 'She gets it. 趁 says: use it before it changes.'], '天氣好我們去拍照': [1, 'She gets it. 趁 says: use it before it changes.'], '天氣好去拍照': [1, 'She gets it. 趁 says: use it before it changes.'] },
+            slips: {}
+          },
+          {
+            say: ['我去洗手間，你在這裡等我。', 'Wǒ qù xǐshǒujiān, nǐ zài zhèlǐ děng wǒ.', 'I’m going to the restroom. Wait for me here.'],
+            goal: 'Ask her to buy you some water while she’s at it.',
+            tiles: '你/順便/幫我/買水/換錢/好嗎', pins: 'nǐ/shùnbiàn/bāng wǒ/mǎi shuǐ/huàn qián/hǎo ma',
+            ways: [
+              { zh: '你順便幫我買水，好嗎？', py: 'Nǐ shùnbiàn bāng wǒ mǎi shuǐ, hǎo ma?', p: 'shunbian', alts: ['順便幫我買水好嗎', '順便幫我買水', '你順便幫我買水'], reply: ['沒問題，你要冰的嗎？', 'Méi wèntí, nǐ yào bīng de ma?', 'No problem. Do you want it cold?'] }
+            ],
+            near: { '幫我買水': [0, 'Clear. 順便 says it’s on her way.'], '你幫我買水': [0, 'Clear. 順便 says it’s on her way.'], '幫我買水好嗎': [0, 'Clear. 順便 says it’s on her way.'], '你幫我買水好嗎': [0, 'Clear. 順便 says it’s on her way.'], '幫我順便買水': [0, 'Clear. 順便 usually comes before 幫我.'], '你幫我順便買水': [0, 'Clear. 順便 usually comes before 幫我.'], '幫我順便買水好嗎': [0, 'Clear. 順便 usually comes before 幫我.'], '你幫我順便買水好嗎': [0, 'Clear. 順便 usually comes before 幫我.'] },
+            slips: { '順便幫我換錢': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '你順便幫我換錢': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '順便幫我換錢好嗎': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '你順便幫我換錢好嗎': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '幫我換錢': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '你幫我換錢': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '幫我換錢好嗎': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '你幫我換錢好嗎': ['換錢？銀行在另一邊啊！', 'Huàn qián? Yínháng zài lìng yì biān a!', 'Change money? The bank is on the other side!'], '你順便買水': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '順便買水': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '你買水': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '買水': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '你順便買水好嗎': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '順便買水好嗎': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '你買水好嗎': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'], '買水好嗎': ['我不渴。還是你要喝？', 'Wǒ bù kě. Háishì nǐ yào hē?', 'I’m not thirsty. Or do you want some?'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'backstage', name: 'BACKSTAGE', district: 'STAGE & STROLLS', who: ['麗麗', 'Lìlì', 'she runs the student show', 'she'], voice: 'zh-TW-HsiaoYuNeural +16Hz +6%',
+    confused: [
+      ['什麼？音樂太大聲了！', 'Shénme? Yīnyuè tài dàshēng le!', 'What? The music is too loud!'],
+      ['我沒聽懂，再說一次！', 'Wǒ méi tīngdǒng, zài shuō yí cì!', 'I didn’t get that, say it again!'],
+      ['咦？你是說……？', 'Yí? Nǐ shì shuō…?', 'Huh? You mean …?']
+    ],
+    talks: [
+      {
+        id: 'show', title: 'FIVE MINUTES TO GO', about: 'The New Year show starts in five minutes, and you’re dancing in it.',
+        turns: [
+          {
+            say: ['你怎麼現在才來？', 'Nǐ zěnme xiànzài cái lái?', 'Why are you only here now?'],
+            goal: 'Explain: there was no bus, so you had to take a taxi, or walk.',
+            tiles: '沒有公車/我/不得不/坐計程車/走路/來', pins: 'méiyǒu gōngchē/wǒ/bùdébù/zuò jìchéngchē/zǒulù/lái',
+            ways: [
+              { zh: '沒有公車，我不得不坐計程車來。', py: 'Méiyǒu gōngchē, wǒ bùdébù zuò jìchéngchē lái.', p: 'budebu', alts: ['沒有公車我不得不坐計程車', '我不得不坐計程車來', '我不得不坐計程車', '沒有公車不得不坐計程車來', '沒有公車不得不坐計程車'], reply: ['還好你到了，快去換衣服！', 'Hái hǎo nǐ dào le, kuài qù huàn yīfú!', 'Good thing you’re here. Quick, go and change!'] },
+              { zh: '沒有公車，我不得不走路來。', py: 'Méiyǒu gōngchē, wǒ bùdébù zǒulù lái.', p: 'budebu', alts: ['沒有公車我不得不走路', '我不得不走路來', '我不得不走路', '沒有公車不得不走路來', '沒有公車不得不走路'], reply: ['走路？那你先喝一點水！', 'Zǒulù? Nà nǐ xiān hē yìdiǎn shuǐ!', 'You walked? Drink some water first!'] }
+            ],
+            near: { '沒有公車': [0, 'Clear. 不得不 tells her what you had to do.'], '我坐計程車來': [0, 'Clear. 不得不 says you had no choice.'], '坐計程車來': [0, 'Clear. 不得不 says you had no choice.'], '沒有公車我坐計程車來': [0, 'Clear. 不得不 says you had no choice.'], '沒有公車我坐計程車': [0, 'Clear. 不得不 says you had no choice.'], '我坐計程車': [0, 'Clear. 不得不 says you had no choice.'], '坐計程車': [0, 'Clear. 不得不 says you had no choice.'], '我走路來': [1, 'Clear. 不得不 says you had no choice.'], '走路來': [1, 'Clear. 不得不 says you had no choice.'], '沒有公車我走路來': [1, 'Clear. 不得不 says you had no choice.'], '沒有公車我走路': [1, 'Clear. 不得不 says you had no choice.'], '我走路': [1, 'Clear. 不得不 says you had no choice.'], '走路': [1, 'Clear. 不得不 says you had no choice.'] },
+            slips: {}
+          },
+          {
+            say: ['你化妝化好了嗎？', 'Nǐ huàzhuāng huà hǎo le ma?', 'Have you finished your makeup?'],
+            goal: 'Say with relief that it’s done at last.',
+            tiles: '總算/化/好/了/還沒', pins: 'zǒngsuàn/huà/hǎo/le/hái méi',
+            ways: [
+              { zh: '總算化好了！', py: 'Zǒngsuàn huà hǎo le!', p: 'zongsuan', alts: ['總算好了'], reply: ['真漂亮！鏡子在那裡。', 'Zhēn piàoliang! Jìngzi zài nàlǐ.', 'Beautiful! The mirror is over there.'] }
+            ],
+            near: { '化好了': [0, 'Clear. 總算 adds the relief: at last!'], '好了': [0, 'Clear. 總算 adds the relief: at last!'] },
+            slips: { '還沒': ['還沒？只有五分鐘了！', 'Hái méi? Zhǐ yǒu wǔ fēnzhōng le!', 'Not yet? There are only five minutes left!'], '還沒化': ['還沒？只有五分鐘了！', 'Hái méi? Zhǐ yǒu wǔ fēnzhōng le!', 'Not yet? There are only five minutes left!'], '還沒好': ['還沒？只有五分鐘了！', 'Hái méi? Zhǐ yǒu wǔ fēnzhōng le!', 'Not yet? There are only five minutes left!'], '還沒化好': ['還沒？只有五分鐘了！', 'Hái méi? Zhǐ yǒu wǔ fēnzhōng le!', 'Not yet? There are only five minutes left!'] }
+          },
+          {
+            say: ['觀眾很多，你緊張嗎？', 'Guānzhòng hěn duō, nǐ jǐnzhāng ma?', 'It’s a big audience. Are you nervous?'],
+            goal: 'Admit it: you can’t stop sweating.',
+            tiles: '我/流汗/流/個不停/說/笑', pins: 'wǒ/liúhàn/liú/ge bù tíng/shuō/xiào',
+            ways: [
+              { zh: '我流汗流個不停。', py: 'Wǒ liúhàn liú ge bù tíng.', p: 'ge-buting', alts: ['流汗流個不停'], reply: ['別怕，你跳得很好！', 'Bié pà, nǐ tiào de hěn hǎo!', 'Don’t be afraid, you dance well!'] }
+            ],
+            near: { '我流汗': [0, 'Clear. 流個不停 says it won’t stop.'], '流汗': [0, 'Clear. 流個不停 says it won’t stop.'], '我流個不停': [0, 'She can guess. Say what: 流汗流個不停.'], '流個不停': [0, 'She can guess. Say what: 流汗流個不停.'], '我流汗個不停': [0, 'She gets it. Say the verb again: 流汗流個不停.'], '流汗個不停': [0, 'She gets it. Say the verb again: 流汗流個不停.'] },
+            slips: { '我笑個不停': ['緊張還笑？你真有趣！', 'Jǐnzhāng hái xiào? Nǐ zhēn yǒuqù!', 'Laughing when you’re nervous? You’re funny!'], '笑個不停': ['緊張還笑？你真有趣！', 'Jǐnzhāng hái xiào? Nǐ zhēn yǒuqù!', 'Laughing when you’re nervous? You’re funny!'], '我說個不停': ['那上台別說話，跳舞就好！', 'Nà shàngtái bié shuōhuà, tiàowǔ jiù hǎo!', 'Then don’t talk on stage, just dance!'], '說個不停': ['那上台別說話，跳舞就好！', 'Nà shàngtái bié shuōhuà, tiàowǔ jiù hǎo!', 'Then don’t talk on stage, just dance!'], '我笑': ['笑一笑很好，觀眾喜歡！', 'Xiào yi xiào hěn hǎo, guānzhòng xǐhuan!', 'A smile is good, the audience likes it!'], '笑': ['笑一笑很好，觀眾喜歡！', 'Xiào yi xiào hěn hǎo, guānzhòng xǐhuan!', 'A smile is good, the audience likes it!'] }
+          },
+          {
+            say: ['你看，校長來了！', 'Nǐ kàn, xiàozhǎng lái le!', 'Look, the head of the school is here!'],
+            goal: 'You’re amazed: he actually came, or he can actually dance.',
+            tiles: '他/居然/來了/會/不會/跳舞', pins: 'tā/jūrán/lái le/huì/bú huì/tiàowǔ',
+            ways: [
+              { zh: '他居然來了！', py: 'Tā jūrán lái le!', p: 'juran', alts: ['居然來了'], reply: ['對啊！他說要跟我們一起上台。', 'Duì a! Tā shuō yào gēn wǒmen yìqǐ shàngtái.', 'Yes! He says he’ll go on stage with us.'] },
+              { zh: '他居然會跳舞！', py: 'Tā jūrán huì tiàowǔ!', p: 'juran', alts: ['居然會跳舞', '他居然跳舞', '居然跳舞'], reply: ['他年輕的時候常常跳！', 'Tā niánqīng de shíhou chángcháng tiào!', 'He danced a lot when he was young!'] }
+            ],
+            near: { '他來了': [0, 'True. 居然 shows you didn’t expect it.'], '來了': [0, 'True. 居然 shows you didn’t expect it.'], '他會跳舞': [1, 'True. 居然 shows you didn’t expect it.'], '會跳舞': [1, 'True. 居然 shows you didn’t expect it.'], '他跳舞': [1, 'True. 居然 shows you didn’t expect it.'], '跳舞': [1, 'True. 居然 shows you didn’t expect it.'] },
+            slips: { '他不會跳舞': ['誰說的？你看，他在跳！', 'Shéi shuō de? Nǐ kàn, tā zài tiào!', 'Who says so? Look, he’s dancing!'], '不會跳舞': ['誰說的？你看，他在跳！', 'Shéi shuō de? Nǐ kàn, tā zài tiào!', 'Who says so? Look, he’s dancing!'], '他居然不會跳舞': ['誰說的？你看，他在跳！', 'Shéi shuō de? Nǐ kàn, tā zài tiào!', 'Who says so? Look, he’s dancing!'], '居然不會跳舞': ['誰說的？你看，他在跳！', 'Shéi shuō de? Nǐ kàn, tā zài tiào!', 'Who says so? Look, he’s dancing!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'cinema', name: 'CINEMA', district: 'SCREEN & STORY', who: ['小芳', 'Xiǎofāng', 'a friend who loves films', 'she'], voice: 'zh-TW-HsiaoChenNeural +10Hz +4%',
+    confused: [
+      ['噓，小聲一點。你說什麼？', 'Xū, xiǎoshēng yìdiǎn. Nǐ shuō shénme?', 'Shh, a bit quieter. What did you say?'],
+      ['嗯？我聽不懂。', 'Ń? Wǒ tīng bu dǒng.', 'Hm? I don’t understand.'],
+      ['再說一次，好嗎？', 'Zài shuō yí cì, hǎo ma?', 'Say it once more, OK?']
+    ],
+    talks: [
+      {
+        id: 'film', title: 'FRIDAY NIGHT', about: 'You and a friend are choosing a film. The evening has some surprises.',
+        turns: [
+          {
+            say: ['我們看恐怖片，好不好？', 'Wǒmen kàn kǒngbùpiàn, hǎo bu hǎo?', 'Let’s watch a horror film, OK?'],
+            goal: 'Better a comedy, so you can sleep tonight.',
+            tiles: '看喜劇/看恐怖片/吧/免得/我/睡不著', pins: 'kàn xǐjù/kàn kǒngbùpiàn/ba/miǎnde/wǒ/shuì bu zháo',
+            ways: [
+              { zh: '看喜劇吧，免得我睡不著。', py: 'Kàn xǐjù ba, miǎnde wǒ shuì bu zháo.', p: 'miande', alts: ['看喜劇吧免得睡不著', '看喜劇免得我睡不著', '看喜劇免得睡不著', '我看喜劇吧免得睡不著', '我看喜劇免得睡不著'], reply: ['哈哈，你很怕鬼嗎？好吧！', 'Hāha, nǐ hěn pà guǐ ma? Hǎo ba!', 'Haha, are you afraid of ghosts? All right!'] }
+            ],
+            near: { '看喜劇吧': [0, 'Clear. 免得我睡不著 says why.'], '看喜劇': [0, 'Clear. 免得我睡不著 says why.'], '我看喜劇': [0, 'Clear. 免得我睡不著 says why.'], '我看喜劇吧': [0, 'Clear. 免得我睡不著 says why.'], '我睡不著': [0, 'She can guess. Start with your idea: 看喜劇吧.'], '睡不著': [0, 'She can guess. Start with your idea: 看喜劇吧.'], '免得我睡不著': [0, 'She can guess. First say what to do: 看喜劇吧.'], '免得睡不著': [0, 'She can guess. First say what to do: 看喜劇吧.'] },
+            slips: { '看恐怖片吧免得我睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '看恐怖片吧免得睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '看恐怖片免得我睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '看恐怖片免得睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '我看恐怖片吧免得睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '我看恐怖片免得睡不著': ['看恐怖片可以睡覺？你好奇怪！', 'Kàn kǒngbùpiàn kěyǐ shuìjiào? Nǐ hǎo qíguài!', 'Horror films help you sleep? How strange!'], '看恐怖片吧': ['真的嗎？你上次怕得一直叫！', 'Zhēnde ma? Nǐ shàng cì pà de yìzhí jiào!', 'Really? Last time you kept screaming!'], '看恐怖片': ['真的嗎？你上次怕得一直叫！', 'Zhēnde ma? Nǐ shàng cì pà de yìzhí jiào!', 'Really? Last time you kept screaming!'], '我看恐怖片': ['真的嗎？你上次怕得一直叫！', 'Zhēnde ma? Nǐ shàng cì pà de yìzhí jiào!', 'Really? Last time you kept screaming!'], '我看恐怖片吧': ['真的嗎？你上次怕得一直叫！', 'Zhēnde ma? Nǐ shàng cì pà de yìzhí jiào!', 'Really? Last time you kept screaming!'] }
+          },
+          {
+            say: ['人好多！要不要買最貴的位子？', 'Rén hǎo duō! Yào bu yào mǎi zuì guì de wèizi?', 'It’s crowded! Shall we get the most expensive seats?'],
+            goal: 'No need: these are fine, why spend so much?',
+            tiles: '這裡/就好/何必/花/那麼多錢/時間', pins: 'zhèlǐ/jiù hǎo/hébì/huā/nàme duō qián/shíjiān',
+            ways: [
+              { zh: '這裡就好，何必花那麼多錢？', py: 'Zhèlǐ jiù hǎo, hébì huā nàme duō qián?', p: 'hebi', alts: ['何必花那麼多錢'], reply: ['也對，省錢可以買爆米花！', 'Yě duì, shěngqián kěyǐ mǎi bàomǐhuā!', 'True, then we can buy popcorn!'] }
+            ],
+            near: { '這裡就好': [0, 'Clear. 何必花那麼多錢 adds the reason.'] },
+            slips: { '何必花時間': ['時間？電影就要開始了！', 'Shíjiān? Diànyǐng jiùyào kāishǐ le!', 'Time? The film is about to start!'], '這裡就好何必花時間': ['時間？電影就要開始了！', 'Shíjiān? Diànyǐng jiùyào kāishǐ le!', 'Time? The film is about to start!'], '花那麼多錢': ['很貴，對不對？那你想坐哪裡？', 'Hěn guì, duì bu duì? Nà nǐ xiǎng zuò nǎlǐ?', 'Expensive, right? So where do you want to sit?'], '這裡花那麼多錢': ['很貴，對不對？那你想坐哪裡？', 'Hěn guì, duì bu duì? Nà nǐ xiǎng zuò nǎlǐ?', 'Expensive, right? So where do you want to sit?'] }
+          },
+          {
+            say: ['大家都說這部電影好看。你覺得呢？', 'Dàjiā dōu shuō zhè bù diànyǐng hǎokàn. Nǐ juéde ne?', 'Everyone says this film is good. What do you think?'],
+            goal: 'They were right: it really is good, or funny.',
+            tiles: '果然/很/不/好看/好笑', pins: 'guǒrán/hěn/bù/hǎokàn/hǎoxiào',
+            ways: [
+              { zh: '果然很好看！', py: 'Guǒrán hěn hǎokàn!', p: 'guoran', alts: ['果然好看'], reply: ['對啊，難怪得獎了。', 'Duì a, nánguài déjiǎng le.', 'Yes, no wonder it won an award.'] },
+              { zh: '果然很好笑！', py: 'Guǒrán hěn hǎoxiào!', p: 'guoran', alts: ['果然好笑'], reply: ['我也笑個不停！', 'Wǒ yě xiào ge bù tíng!', 'I couldn’t stop laughing either!'] }
+            ],
+            near: { '很好看': [0, 'Clear. 果然 says it’s as good as you’d heard.'], '好看': [0, 'Clear. 果然 says it’s as good as you’d heard.'], '很好笑': [1, 'Clear. 果然 says it’s as funny as you’d heard.'], '好笑': [1, 'Clear. 果然 says it’s as funny as you’d heard.'] },
+            slips: { '果然不好看': ['不會吧？你剛剛都哭了！', 'Bú huì ba? Nǐ gānggāng dōu kū le!', 'No way! You were crying just now!'], '不好看': ['不會吧？你剛剛都哭了！', 'Bú huì ba? Nǐ gānggāng dōu kū le!', 'No way! You were crying just now!'], '果然很不好看': ['不會吧？你剛剛都哭了！', 'Bú huì ba? Nǐ gānggāng dōu kū le!', 'No way! You were crying just now!'], '很不好看': ['不會吧？你剛剛都哭了！', 'Bú huì ba? Nǐ gānggāng dōu kū le!', 'No way! You were crying just now!'], '果然不好笑': ['可是你一直在笑啊！', 'Kěshì nǐ yìzhí zài xiào a!', 'But you were laughing the whole time!'], '不好笑': ['可是你一直在笑啊！', 'Kěshì nǐ yìzhí zài xiào a!', 'But you were laughing the whole time!'], '果然很不好笑': ['可是你一直在笑啊！', 'Kěshì nǐ yìzhí zài xiào a!', 'But you were laughing the whole time!'], '很不好笑': ['可是你一直在笑啊！', 'Kěshì nǐ yìzhí zài xiào a!', 'But you were laughing the whole time!'] }
+          },
+          {
+            say: ['啊，有人一直講電話！', 'Á, yǒurén yìzhí jiǎng diànhuà!', 'Ugh, someone keeps talking on the phone!'],
+            goal: 'It’s too loud: you can’t go on watching.',
+            tiles: '太吵了/我/看/不/得/下去', pins: 'tài chǎo le/wǒ/kàn/bu/de/xiàqù',
+            ways: [
+              { zh: '太吵了，我看不下去。', py: 'Tài chǎo le, wǒ kàn bu xiàqù.', p: 'xiaqu', alts: ['我看不下去', '看不下去', '太吵了看不下去'], reply: ['我去請他小聲一點。', 'Wǒ qù qǐng tā xiǎoshēng yìdiǎn.', 'I’ll go and ask him to be quieter.'] }
+            ],
+            near: { '太吵了': [0, 'Clear. 看不下去 says you can’t go on.'], '我太吵了': [0, 'Clear. 看不下去 says you can’t go on.'], '太吵了我不看': [0, 'She gets it. 看不下去 says you can’t go on, not that you won’t.'], '太吵了不看': [0, 'She gets it. 看不下去 says you can’t go on, not that you won’t.'], '我不看': [0, 'She gets it. 看不下去 says you can’t go on, not that you won’t.'], '不看': [0, 'She gets it. 看不下去 says you can’t go on, not that you won’t.'], '太吵了我不看下去': [0, 'She gets it. 不 goes in the middle: 看不下去.'], '太吵了不看下去': [0, 'She gets it. 不 goes in the middle: 看不下去.'], '我不看下去': [0, 'She gets it. 不 goes in the middle: 看不下去.'], '不看下去': [0, 'She gets it. 不 goes in the middle: 看不下去.'] },
+            slips: { '我看得下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '看得下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '太吵了我看得下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '太吵了看得下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '我看下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '看下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '太吵了我看下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'], '太吵了看下去': ['你還看得下去？你真厲害！', 'Nǐ hái kàn de xiàqù? Nǐ zhēn lìhài!', 'You can go on watching? Impressive!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'gallery', name: 'ART MUSEUM', district: 'ARTS & HABITS', who: ['林小姐', 'Lín xiǎojiě', 'a guide at the museum', 'she'], voice: 'zh-TW-HsiaoChenNeural -6Hz -2%',
+    confused: [
+      ['不好意思，請再說一次。', 'Bù hǎoyìsi, qǐng zài shuō yí cì.', 'Excuse me, please say that again.'],
+      ['嗯？我不太懂。', 'Ń? Wǒ bú tài dǒng.', 'Hm? I don’t quite understand.'],
+      ['您的意思是……？', 'Nín de yìsi shì…?', 'You mean …?']
+    ],
+    talks: [
+      {
+        id: 'tour', title: 'THE QUIET ROOMS', about: 'You’re visiting an art museum with a friend. The guide comes over.',
+        turns: [
+          {
+            say: ['不好意思，請問您是記者嗎？', 'Bù hǎoyìsi, qǐngwèn nín shì jìzhě ma?', 'Excuse me, are you a reporter?'],
+            goal: 'You once were a reporter, or once studied art.',
+            tiles: '我/曾經/是/記者/學過/藝術', pins: 'wǒ/céngjīng/shì/jìzhě/xué guo/yìshù',
+            ways: [
+              { zh: '我曾經是記者。', py: 'Wǒ céngjīng shì jìzhě.', p: 'cengjing', alts: ['曾經是記者'], reply: ['難怪您問了這麼多問題！', 'Nánguài nín wèn le zhème duō wèntí!', 'No wonder you’ve asked so many questions!'] },
+              { zh: '我曾經學過藝術。', py: 'Wǒ céngjīng xué guo yìshù.', p: 'cengjing', alts: ['曾經學過藝術'], reply: ['真的？那您一定會喜歡這裡。', 'Zhēnde? Nà nín yídìng huì xǐhuan zhèlǐ.', 'Really? Then you’ll surely like it here.'] }
+            ],
+            near: { '我是記者': [0, 'That says you are one now. 曾經 puts it in the past.'], '是記者': [0, 'That says you are one now. 曾經 puts it in the past.'], '記者': [0, 'That says you are one now. 曾經 puts it in the past.'], '我學過藝術': [1, 'Clear. 曾經 underlines that it was once.'], '學過藝術': [1, 'Clear. 曾經 underlines that it was once.'] },
+            slips: { '我是藝術': ['您是藝術？哈哈，您真有趣！', 'Nín shì yìshù? Hāha, nín zhēn yǒuqù!', 'You are art? Haha, you’re funny!'], '是藝術': ['您是藝術？哈哈，您真有趣！', 'Nín shì yìshù? Hāha, nín zhēn yǒuqù!', 'You are art? Haha, you’re funny!'], '藝術': ['您是藝術？哈哈，您真有趣！', 'Nín shì yìshù? Hāha, nín zhēn yǒuqù!', 'You are art? Haha, you’re funny!'], '我曾經是藝術': ['您是藝術？哈哈，您真有趣！', 'Nín shì yìshù? Hāha, nín zhēn yǒuqù!', 'You are art? Haha, you’re funny!'], '曾經是藝術': ['您是藝術？哈哈，您真有趣！', 'Nín shì yìshù? Hāha, nín zhēn yǒuqù!', 'You are art? Haha, you’re funny!'] }
+          },
+          {
+            say: ['您的朋友在拍照。這樣可以嗎？', 'Nín de péngyou zài pāizhào. Zhèyàng kěyǐ ma?', 'Your friend is taking photos. Is that all right?'],
+            goal: 'You’ve read the sign: by the rules, no photos here.',
+            tiles: '按照規定/按照計畫/這裡/不能/要/拍照', pins: 'ànzhào guīdìng/ànzhào jìhuà/zhèlǐ/bù néng/yào/pāizhào',
+            ways: [
+              { zh: '按照規定，這裡不能拍照。', py: 'Ànzhào guīdìng, zhèlǐ bù néng pāizhào.', p: 'anzhao', alts: ['按照規定不能拍照', '這裡按照規定不能拍照'], reply: ['對，謝謝您！請告訴您的朋友。', 'Duì, xièxie nín! Qǐng gàosu nín de péngyou.', 'Right, thank you! Please tell your friend.'] }
+            ],
+            near: { '這裡不能拍照': [0, 'Clear. 按照規定 says who decided that.'], '不能拍照': [0, 'Clear. 按照規定 says who decided that.'] },
+            slips: { '按照計畫這裡要拍照': ['計畫？誰的計畫？', 'Jìhuà? Shéi de jìhuà?', 'A plan? Whose plan?'], '按照計畫要拍照': ['計畫？誰的計畫？', 'Jìhuà? Shéi de jìhuà?', 'A plan? Whose plan?'], '這裡按照計畫要拍照': ['計畫？誰的計畫？', 'Jìhuà? Shéi de jìhuà?', 'A plan? Whose plan?'], '按照計畫這裡不能拍照': ['不是計畫，是規定。', 'Bú shì jìhuà, shì guīdìng.', 'It’s not a plan, it’s a rule.'], '按照計畫不能拍照': ['不是計畫，是規定。', 'Bú shì jìhuà, shì guīdìng.', 'It’s not a plan, it’s a rule.'], '這裡按照計畫不能拍照': ['不是計畫，是規定。', 'Bú shì jìhuà, shì guīdìng.', 'It’s not a plan, it’s a rule.'], '按照規定這裡要拍照': ['不是要拍，是不能拍！', 'Bú shì yào pāi, shì bù néng pāi!', 'Not “must”, “must not”!'], '按照規定要拍照': ['不是要拍，是不能拍！', 'Bú shì yào pāi, shì bù néng pāi!', 'Not “must”, “must not”!'], '這裡按照規定要拍照': ['不是要拍，是不能拍！', 'Bú shì yào pāi, shì bù néng pāi!', 'Not “must”, “must not”!'], '這裡要拍照': ['不是要拍，是不能拍！', 'Bú shì yào pāi, shì bù néng pāi!', 'Not “must”, “must not”!'], '要拍照': ['不是要拍，是不能拍！', 'Bú shì yào pāi, shì bù néng pāi!', 'Not “must”, “must not”!'] }
+          },
+          {
+            say: ['您覺得傳統藝術無聊嗎？', 'Nín juéde chuántǒng yìshù wúliáo ma?', 'Do you find traditional art boring?'],
+            goal: 'Give an example: take this picture, it’s very interesting.',
+            tiles: '拿/這張畫/來說/就/很/有趣/無聊', pins: 'ná/zhè zhāng huà/láishuō/jiù/hěn/yǒuqù/wúliáo',
+            ways: [
+              { zh: '拿這張畫來說，就很有趣。', py: 'Ná zhè zhāng huà láishuō, jiù hěn yǒuqù.', p: 'na-laishuo', alts: ['拿這張畫來說很有趣'], reply: ['您的眼光真好！它三百歲了。', 'Nín de yǎnguāng zhēn hǎo! Tā sānbǎi suì le.', 'You have a good eye! It’s three hundred years old.'] }
+            ],
+            near: { '這張畫很有趣': [0, 'Clear. 拿…來說 makes it an example.'], '這張畫就很有趣': [0, 'Clear. 拿…來說 makes it an example.'], '很有趣': [0, 'Clear. Give an example: 拿這張畫來說.'], '有趣': [0, 'Clear. Give an example: 拿這張畫來說.'], '拿這張畫來說有趣': [0, 'She gets it. An adjective needs 很: 很有趣.'], '拿這張畫來說就有趣': [0, 'She gets it. An adjective needs 很: 很有趣.'], '這張畫來說很有趣': [0, 'She gets it. The frame starts with 拿.'], '這張畫來說就很有趣': [0, 'She gets it. The frame starts with 拿.'] },
+            slips: { '拿這張畫來說很無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '拿這張畫來說就很無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '這張畫很無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '這張畫就很無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '很無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '無聊': ['啊……這是我最喜歡的畫。', 'Á… zhè shì wǒ zuì xǐhuan de huà.', 'Oh … this is my favourite picture.'], '拿這張畫': ['不行！畫不能拿走！', 'Bùxíng! Huà bù néng ná zǒu!', 'No! You can’t take the picture away!'], '就拿這張畫': ['不行！畫不能拿走！', 'Bùxíng! Huà bù néng ná zǒu!', 'No! You can’t take the picture away!'] }
+          },
+          {
+            say: ['對不起，三樓今天沒開。', 'Duìbuqǐ, sān lóu jīntiān méi kāi.', 'I’m sorry, the third floor is closed today.'],
+            goal: 'Sigh: so you came, or waited, for nothing.',
+            tiles: '我/白/來/等/了/又', pins: 'wǒ/bái/lái/děng/le/yòu',
+            ways: [
+              { zh: '我白來了。', py: 'Wǒ bái lái le.', p: 'bai-v', alts: ['白來了', '我又白來了', '又白來了'], reply: ['真對不起，這張票送給您。', 'Zhēn duìbuqǐ, zhè zhāng piào sòng gěi nín.', 'I’m very sorry. Here’s a free ticket.'] },
+              { zh: '我白等了。', py: 'Wǒ bái děng le.', p: 'bai-v', alts: ['白等了', '我又白等了', '又白等了'], reply: ['二樓也很好看，我帶您去！', 'Èr lóu yě hěn hǎokàn, wǒ dài nín qù!', 'The second floor is lovely too, I’ll take you!'] }
+            ],
+            near: { '我來了': [0, 'Add 白 to say it was for nothing: 我白來了.'], '來了': [0, 'Add 白 to say it was for nothing: 我白來了.'], '我等了': [1, 'Add 白 to say it was for nothing: 我白等了.'], '等了': [1, 'Add 白 to say it was for nothing: 我白等了.'], '我白來': [0, 'She gets it. 了 at the end: it has happened.'], '白來': [0, 'She gets it. 了 at the end: it has happened.'], '我白等': [1, 'She gets it. 了 at the end: it has happened.'], '白等': [1, 'She gets it. 了 at the end: it has happened.'] },
+            slips: { '我又來了': ['歡迎您再來！', 'Huānyíng nín zài lái!', 'You’re welcome to come again!'], '又來了': ['歡迎您再來！', 'Huānyíng nín zài lái!', 'You’re welcome to come again!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'cafe', name: 'CAFÉ', district: 'HEARTS & HOMES', who: ['曉雯', 'Xiǎowén', 'an old friend', 'she'], voice: 'zh-TW-HsiaoYuNeural -6Hz -4%',
+    confused: [
+      ['嗯？什麼意思？', 'Ń? Shénme yìsi?', 'Hm? What do you mean?'],
+      ['我沒聽懂，你再說一次。', 'Wǒ méi tīngdǒng, nǐ zài shuō yí cì.', 'I didn’t get it, say it again.'],
+      ['唉，我現在腦子很亂。你說什麼？', 'Ài, wǒ xiànzài nǎozi hěn luàn. Nǐ shuō shénme?', 'Oh, my head’s a mess right now. What did you say?']
+    ],
+    talks: [
+      {
+        id: 'breakup', title: 'A LONG COFFEE', about: 'Your friend has just broken up with her boyfriend. She needs to talk.',
+        turns: [
+          {
+            say: ['我們天天吵架，怎麼辦？', 'Wǒmen tiāntiān chǎojià, zěnme bàn?', 'We argue every day. What should I do?'],
+            goal: 'Rather than argue every day, better break up, or talk it over.',
+            tiles: '與其/天天吵架/不如/分手/好好談一談/結婚', pins: 'yǔqí/tiāntiān chǎojià/bùrú/fēnshǒu/hǎohǎo tán yi tán/jiéhūn',
+            ways: [
+              { zh: '與其天天吵架，不如分手。', py: 'Yǔqí tiāntiān chǎojià, bùrú fēnshǒu.', p: 'yuqi-buru', alts: [], reply: ['其實，我們昨天分手了。', 'Qíshí, wǒmen zuótiān fēnshǒu le.', 'Actually, we broke up yesterday.'] },
+              { zh: '與其天天吵架，不如好好談一談。', py: 'Yǔqí tiāntiān chǎojià, bùrú hǎohǎo tán yi tán.', p: 'yuqi-buru', alts: [], reply: ['我們談過了，也沒有用。', 'Wǒmen tán guo le, yě méiyǒu yòng.', 'We did talk. It didn’t help.'] }
+            ],
+            near: { '分手': [0, 'Clear. 與其… names what you’d give up.'], '不如分手': [0, 'Clear. 與其… names what you’d give up.'], '好好談一談': [1, 'Clear. 與其… names what you’d give up.'], '不如好好談一談': [1, 'Clear. 與其… names what you’d give up.'], '天天吵架不如分手': [0, 'Clear. 與其 opens the comparison.'], '天天吵架不如好好談一談': [1, 'Clear. 與其 opens the comparison.'] },
+            slips: { '與其天天吵架不如結婚': ['結婚？那會吵得更厲害！', 'Jiéhūn? Nà huì chǎo de gèng lìhài!', 'Get married? Then we’d argue even more!'], '不如結婚': ['結婚？那會吵得更厲害！', 'Jiéhūn? Nà huì chǎo de gèng lìhài!', 'Get married? Then we’d argue even more!'], '結婚': ['結婚？那會吵得更厲害！', 'Jiéhūn? Nà huì chǎo de gèng lìhài!', 'Get married? Then we’d argue even more!'], '天天吵架不如結婚': ['結婚？那會吵得更厲害！', 'Jiéhūn? Nà huì chǎo de gèng lìhài!', 'Get married? Then we’d argue even more!'], '與其分手不如天天吵架': ['還要吵？我累死了！', 'Hái yào chǎo? Wǒ lèi sǐ le!', 'Go on arguing? I’m exhausted!'], '分手不如天天吵架': ['還要吵？我累死了！', 'Hái yào chǎo? Wǒ lèi sǐ le!', 'Go on arguing? I’m exhausted!'], '天天吵架': ['還要吵？我累死了！', 'Hái yào chǎo? Wǒ lèi sǐ le!', 'Go on arguing? I’m exhausted!'], '與其分手不如結婚': ['跟他結婚？你在開玩笑吧！', 'Gēn tā jiéhūn? Nǐ zài kāi wánxiào ba!', 'Marry him? You must be joking!'], '分手不如結婚': ['跟他結婚？你在開玩笑吧！', 'Gēn tā jiéhūn? Nǐ zài kāi wánxiào ba!', 'Marry him? You must be joking!'], '與其分手不如好好談一談': ['太晚了，我們已經分手了。', 'Tài wǎn le, wǒmen yǐjīng fēnshǒu le.', 'Too late, we’ve already broken up.'], '分手不如好好談一談': ['太晚了，我們已經分手了。', 'Tài wǎn le, wǒmen yǐjīng fēnshǒu le.', 'Too late, we’ve already broken up.'] }
+          },
+          {
+            say: ['他騙了我三次！你會原諒他嗎？', 'Tā piàn le wǒ sān cì! Nǐ huì yuánliàng tā ma?', 'He lied to me three times! Would you forgive him?'],
+            goal: 'No: even if he apologizes, you wouldn’t forgive him.',
+            tiles: '即使/他道歉/我/也/會/不會/原諒他', pins: 'jíshǐ/tā dàoqiàn/wǒ/yě/huì/bú huì/yuánliàng tā',
+            ways: [
+              { zh: '即使他道歉，我也不會原諒他。', py: 'Jíshǐ tā dàoqiàn, wǒ yě bú huì yuánliàng tā.', p: 'jishi-ye', alts: [], reply: ['你說得對，他太過分了！', 'Nǐ shuō de duì, tā tài guòfèn le!', 'You’re right, he went too far!'] }
+            ],
+            near: { '我不會原諒他': [0, 'Clear. 即使…也… makes it stronger.'], '不會原諒他': [0, 'Clear. 即使…也… makes it stronger.'], '不會': [0, 'Clear. 即使…也… makes it stronger.'], '我不會': [0, 'Clear. 即使…也… makes it stronger.'], '即使他道歉我不會原諒他': [0, 'She gets it. The full pair is 即使…，我也….'], '即使他道歉也不會原諒他': [0, 'She gets it. The full pair is 即使…，我也….'], '他道歉我也不會原諒他': [0, 'Clear. 即使 says “even if”: he hasn’t yet.'] },
+            slips: { '我會原諒他': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '會原諒他': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '會': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '我會': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '我也會原諒他': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '也會原諒他': ['你人太好了，我做不到。', 'Nǐ rén tài hǎo le, wǒ zuò bu dào.', 'You’re too kind. I couldn’t.'], '即使他道歉我也會原諒他': ['等一下，你會還是不會？', 'Děng yíxià, nǐ huì háishì bú huì?', 'Wait, would you or wouldn’t you?'], '他道歉我也會原諒他': ['等一下，你會還是不會？', 'Děng yíxià, nǐ huì háishì bú huì?', 'Wait, would you or wouldn’t you?'], '即使他道歉我會原諒他': ['等一下，你會還是不會？', 'Děng yíxià, nǐ huì háishì bú huì?', 'Wait, would you or wouldn’t you?'], '即使他道歉也會原諒他': ['等一下，你會還是不會？', 'Děng yíxià, nǐ huì háishì bú huì?', 'Wait, would you or wouldn’t you?'], '他道歉我會原諒他': ['等一下，你會還是不會？', 'Děng yíxià, nǐ huì háishì bú huì?', 'Wait, would you or wouldn’t you?'] }
+          },
+          {
+            say: ['他剛剛又打電話來了！', 'Tā gānggāng yòu dǎ diànhuà lái le!', 'He just called again!'],
+            goal: 'Tell her what to say: “I never want to see you again!”',
+            tiles: '我/再也不/想/看到/你/他/了', pins: 'wǒ/zài yě bù/xiǎng/kàndào/nǐ/tā/le',
+            ways: [
+              { zh: '我再也不想看到你了！', py: 'Wǒ zài yě bù xiǎng kàndào nǐ le!', p: 'zaiyebu', alts: ['再也不想看到你了'], reply: ['好！我就這樣告訴他！', 'Hǎo! Wǒ jiù zhèyàng gàosu tā!', 'Good! That’s what I’ll tell him!'] }
+            ],
+            near: { '我再也不想看到他了': [0, 'That’s about him. To say it to him, use 你.'], '再也不想看到他了': [0, 'That’s about him. To say it to him, use 你.'], '我再也不想看到他': [0, 'That’s about him. To say it to him: 你, and 了 at the end.'], '再也不想看到他': [0, 'That’s about him. To say it to him: 你, and 了 at the end.'], '我再也不想看到你': [0, 'Clear. 再也不 usually ends with 了.'], '再也不想看到你': [0, 'Clear. 再也不 usually ends with 了.'] },
+            slips: { '我想看到你': ['跟他這樣說？他馬上就會來！', 'Gēn tā zhèyàng shuō? Tā mǎshàng jiù huì lái!', 'Say that to him? He’d come right away!'], '想看到你': ['跟他這樣說？他馬上就會來！', 'Gēn tā zhèyàng shuō? Tā mǎshàng jiù huì lái!', 'Say that to him? He’d come right away!'], '我想看到他': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '想看到他': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '我想他了': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '想他了': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '我想他': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '想他': ['你想他？我可不想！', 'Nǐ xiǎng tā? Wǒ kě bù xiǎng!', 'You miss him? I certainly don’t!'], '我想你了': ['不行，他會以為我還愛他！', 'Bùxíng, tā huì yǐwéi wǒ hái ài tā!', 'No, he’d think I still love him!'], '想你了': ['不行，他會以為我還愛他！', 'Bùxíng, tā huì yǐwéi wǒ hái ài tā!', 'No, he’d think I still love him!'], '我想你': ['不行，他會以為我還愛他！', 'Bùxíng, tā huì yǐwéi wǒ hái ài tā!', 'No, he’d think I still love him!'], '想你': ['不行，他會以為我還愛他！', 'Bùxíng, tā huì yǐwéi wǒ hái ài tā!', 'No, he’d think I still love him!'] }
+          },
+          {
+            say: ['我想去海邊走走。你呢？', 'Wǒ xiǎng qù hǎibiān zǒu zǒu. Nǐ ne?', 'I’d like to go for a walk by the sea. How about you?'],
+            goal: 'You’re dying to go too: right now.',
+            tiles: '我/恨不得/現在/明天/就/去/回家', pins: 'wǒ/hènbude/xiànzài/míngtiān/jiù/qù/huí jiā',
+            ways: [
+              { zh: '我恨不得現在就去！', py: 'Wǒ hènbude xiànzài jiù qù!', p: 'henbude', alts: ['恨不得現在就去', '我恨不得現在去', '恨不得現在去'], reply: ['那我們走吧！謝謝你陪我。', 'Nà wǒmen zǒu ba! Xièxie nǐ péi wǒ.', 'Then let’s go! Thank you for being here.'] }
+            ],
+            near: { '我現在就去': [0, 'Clear. 恨不得 shows how much you want it.'], '現在就去': [0, 'Clear. 恨不得 shows how much you want it.'], '我現在去': [0, 'Clear. 恨不得 shows how much you want it.'], '現在去': [0, 'Clear. 恨不得 shows how much you want it.'], '我去': [0, 'Clear. 恨不得 shows how much you want it.'], '去': [0, 'Clear. 恨不得 shows how much you want it.'], '我恨不得去': [0, 'Clear. 現在就 makes it urgent.'], '恨不得去': [0, 'Clear. 現在就 makes it urgent.'], '我恨不得明天就去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '恨不得明天就去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '我明天去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '明天去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '我明天就去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '明天就去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '我恨不得明天去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'], '恨不得明天去': [0, 'Clear, but that is tomorrow. Right now is 現在就去.'] },
+            slips: { '我恨不得現在就回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '恨不得現在就回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '我現在就回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '現在就回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '我恨不得回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '恨不得回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '我回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '我現在回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '現在回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '我恨不得現在回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'], '恨不得現在回家': ['回家？你不想陪我嗎？', 'Huí jiā? Nǐ bù xiǎng péi wǒ ma?', 'Go home? Don’t you want to keep me company?'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'roadside', name: 'ROADSIDE', district: 'PRICES & ROADS', who: ['李警官', 'Lǐ jǐngguān', 'a traffic police officer', 'she'], voice: 'zh-TW-HsiaoChenNeural -10Hz +2%',
+    confused: [
+      ['請說清楚一點。', 'Qǐng shuō qīngchu yìdiǎn.', 'Please speak more clearly.'],
+      ['什麼？我聽不懂。', 'Shénme? Wǒ tīng bu dǒng.', 'What? I don’t understand.'],
+      ['不要緊張，再說一次。', 'Búyào jǐnzhāng, zài shuō yí cì.', 'Don’t be nervous. Say it again.']
+    ],
+    talks: [
+      {
+        id: 'ticket', title: 'PULLED OVER', about: 'You’re on your scooter and a police officer waves you to the side.',
+        turns: [
+          {
+            say: ['你好，你知道你騎得多快嗎？', 'Nǐ hǎo, nǐ zhīdào nǐ qí de duō kuài ma?', 'Hello. Do you know how fast you were riding?'],
+            goal: 'Explain why you rode fast: a friend is ill, or you’re late.',
+            tiles: '我/之所以/騎得很快/是因為/朋友生病了/遲到了', pins: 'wǒ/zhīsuǒyǐ/qí de hěn kuài/shì yīnwèi/péngyou shēngbìng le/chídào le',
+            ways: [
+              { zh: '我之所以騎得很快，是因為朋友生病了。', py: 'Wǒ zhīsuǒyǐ qí de hěn kuài, shì yīnwèi péngyou shēngbìng le.', p: 'suoyi-shi', alts: ['之所以騎得很快是因為朋友生病了'], reply: ['我懂，可是超速很危險。', 'Wǒ dǒng, kěshì chāosù hěn wéixiǎn.', 'I understand, but speeding is dangerous.'] },
+              { zh: '我之所以騎得很快，是因為遲到了。', py: 'Wǒ zhīsuǒyǐ qí de hěn kuài, shì yīnwèi chídào le.', p: 'suoyi-shi', alts: ['之所以騎得很快是因為我遲到了', '之所以騎得很快是因為遲到了'], reply: ['慢一點，總比出車禍好。', 'Màn yìdiǎn, zǒng bǐ chū chēhuò hǎo.', 'Better slow than in an accident.'] }
+            ],
+            near: { '是因為朋友生病了': [0, 'Clear. 之所以… names what you’re explaining.'], '朋友生病了': [0, 'Clear. 之所以… names what you’re explaining.'], '是因為我遲到了': [1, 'Clear. 之所以… names what you’re explaining.'], '是因為遲到了': [1, 'Clear. 之所以… names what you’re explaining.'], '我遲到了': [1, 'Clear. 之所以… names what you’re explaining.'], '遲到了': [1, 'Clear. 之所以… names what you’re explaining.'], '我騎得很快是因為朋友生病了': [0, 'Clear. 之所以 makes it more formal.'], '騎得很快是因為朋友生病了': [0, 'Clear. 之所以 makes it more formal.'], '我騎得很快是因為遲到了': [1, 'Clear. 之所以 makes it more formal.'], '騎得很快是因為我遲到了': [1, 'Clear. 之所以 makes it more formal.'], '騎得很快是因為遲到了': [1, 'Clear. 之所以 makes it more formal.'] },
+            slips: { '我騎得很快': ['我知道，我看到了！為什麼？', 'Wǒ zhīdào, wǒ kàndào le! Wèishénme?', 'I know, I saw it! Why?'], '騎得很快': ['我知道，我看到了！為什麼？', 'Wǒ zhīdào, wǒ kàndào le! Wèishénme?', 'I know, I saw it! Why?'], '我之所以遲到了是因為騎得很快': ['騎得快，所以遲到？你說反了吧？', 'Qí de kuài, suǒyǐ chídào? Nǐ shuō fǎn le ba?', 'Fast, and so late? Isn’t that the wrong way round?'], '我遲到了是因為騎得很快': ['騎得快，所以遲到？你說反了吧？', 'Qí de kuài, suǒyǐ chídào? Nǐ shuō fǎn le ba?', 'Fast, and so late? Isn’t that the wrong way round?'] }
+          },
+          {
+            say: ['你的駕照呢？', 'Nǐ de jiàzhào ne?', 'And your license?'],
+            goal: 'You’ve looked everywhere: with a lot of trouble, you found it.',
+            tiles: '我/好不容易/才/找到/沒/了', pins: 'wǒ/hǎobùróngyì/cái/zhǎodào/méi/le',
+            ways: [
+              { zh: '我好不容易才找到。', py: 'Wǒ hǎobùróngyì cái zhǎodào.', p: 'haoburongyi', alts: ['好不容易才找到', '我好不容易找到了', '好不容易找到了', '我好不容易找到', '好不容易找到'], reply: ['謝謝。下次放在容易找的地方。', 'Xièxie. Xià cì fàng zài róngyì zhǎo de dìfāng.', 'Thank you. Next time, put it somewhere easy to find.'] }
+            ],
+            near: { '我找到了': [0, 'Clear. 好不容易 says how hard it was.'], '找到了': [0, 'Clear. 好不容易 says how hard it was.'], '我好不容易才找到了': [0, 'She gets it. With 才, leave 了 out.'], '好不容易才找到了': [0, 'She gets it. With 才, leave 了 out.'] },
+            slips: { '我沒找到': ['沒找到？你有駕照吧？', 'Méi zhǎodào? Nǐ yǒu jiàzhào ba?', 'You didn’t find it? You do have one, don’t you?'], '沒找到': ['沒找到？你有駕照吧？', 'Méi zhǎodào? Nǐ yǒu jiàzhào ba?', 'You didn’t find it? You do have one, don’t you?'] }
+          },
+          {
+            say: ['停車也要小心。這裡可以停嗎？', 'Tíngchē yě yào xiǎoxīn. Zhèlǐ kěyǐ tíng ma?', 'Mind where you park, too. Can you park here?'],
+            goal: 'You know the rule: unless there’s a parking space, you can’t.',
+            tiles: '除非/有停車位/沒有停車位/否則/不能停/可以停', pins: 'chúfēi/yǒu tíngchēwèi/méiyǒu tíngchēwèi/fǒuzé/bù néng tíng/kěyǐ tíng',
+            ways: [
+              { zh: '除非有停車位，否則不能停。', py: 'Chúfēi yǒu tíngchēwèi, fǒuzé bù néng tíng.', p: 'chufei', alts: ['除非有停車位不能停'], reply: ['沒錯。人行道上也不行。', 'Méi cuò. Rénxíngdào shàng yě bùxíng.', 'Correct. Not on the sidewalk either.'] }
+            ],
+            near: { '不能停': [0, 'Right. 除非… names the one exception.'], '有停車位可以停': [0, 'Right. 除非…否則… says it as a rule.'], '沒有停車位不能停': [0, 'Right. 除非有停車位 says the same with “unless”.'] },
+            slips: { '可以停': ['你再看一次，那是人行道！', 'Nǐ zài kàn yí cì, nà shì rénxíngdào!', 'Look again, that’s a sidewalk!'], '除非沒有停車位否則不能停': ['有停車位，反而不能停？', 'Yǒu tíngchēwèi, fǎn’ér bù néng tíng?', 'There’s a space, and yet you can’t park?'], '除非有停車位否則可以停': ['有停車位，反而不能停？', 'Yǒu tíngchēwèi, fǎn’ér bù néng tíng?', 'There’s a space, and yet you can’t park?'], '除非沒有停車位不能停': ['有停車位，反而不能停？', 'Yǒu tíngchēwèi, fǎn’ér bù néng tíng?', 'There’s a space, and yet you can’t park?'], '除非有停車位可以停': ['有停車位，反而不能停？', 'Yǒu tíngchēwèi, fǎn’ér bù néng tíng?', 'There’s a space, and yet you can’t park?'], '有停車位不能停': ['有停車位，反而不能停？', 'Yǒu tíngchēwèi, fǎn’ér bù néng tíng?', 'There’s a space, and yet you can’t park?'], '沒有停車位可以停': ['沒有停車位，你要停在哪裡？', 'Méiyǒu tíngchēwèi, nǐ yào tíng zài nǎlǐ?', 'No space? Then where would you park?'], '除非沒有停車位否則可以停': ['沒有停車位，你要停在哪裡？', 'Méiyǒu tíngchēwèi, nǐ yào tíng zài nǎlǐ?', 'No space? Then where would you park?'], '除非沒有停車位可以停': ['沒有停車位，你要停在哪裡？', 'Méiyǒu tíngchēwèi, nǐ yào tíng zài nǎlǐ?', 'No space? Then where would you park?'] }
+          },
+          {
+            say: ['今天不開罰單。我朋友也常常騎很快。', 'Jīntiān bù kāi fádān. Wǒ péngyou yě chángcháng qí hěn kuài.', 'No ticket today. A friend of mine often rides fast too.'],
+            goal: 'Send her friend a warning: whatever you do, don’t speed.',
+            tiles: '千萬/別/要/超速/小心/闖紅燈', pins: 'qiānwàn/bié/yào/chāosù/xiǎoxīn/chuǎng hóngdēng',
+            ways: [
+              { zh: '千萬別超速！', py: 'Qiānwàn bié chāosù!', p: 'qianwan', alts: [], reply: ['好，我會這樣告訴我朋友。路上小心！', 'Hǎo, wǒ huì zhèyàng gàosu wǒ péngyou. Lùshàng xiǎoxīn!', 'Good, that’s what I’ll say. Take care on the road!'] },
+              { zh: '千萬要小心！', py: 'Qiānwàn yào xiǎoxīn!', p: 'qianwan', alts: ['千萬小心'], reply: ['謝謝，你也是！', 'Xièxie, nǐ yě shì!', 'Thank you, you too!'] }
+            ],
+            near: { '別超速': [0, 'Clear. 千萬 makes it urgent.'], '小心': [1, 'Clear. 千萬 makes it urgent.'], '要小心': [1, 'Clear. 千萬 makes it urgent.'], '千萬別闖紅燈': [0, 'Good advice too! For speed, say 超速.'], '別闖紅燈': [0, 'Good advice too! For speed, say 超速.'] },
+            slips: { '千萬要超速': ['要超速？那我還是開罰單吧！', 'Yào chāosù? Nà wǒ háishì kāi fádān ba!', 'Do speed? Then I’d better write that ticket!'], '要超速': ['要超速？那我還是開罰單吧！', 'Yào chāosù? Nà wǒ háishì kāi fádān ba!', 'Do speed? Then I’d better write that ticket!'], '超速': ['要超速？那我還是開罰單吧！', 'Yào chāosù? Nà wǒ háishì kāi fádān ba!', 'Do speed? Then I’d better write that ticket!'], '千萬超速': ['要超速？那我還是開罰單吧！', 'Yào chāosù? Nà wǒ háishì kāi fádān ba!', 'Do speed? Then I’d better write that ticket!'], '千萬要闖紅燈': ['闖紅燈？你在開玩笑嗎？', 'Chuǎng hóngdēng? Nǐ zài kāi wánxiào ma?', 'Run a red light? Are you joking?'], '要闖紅燈': ['闖紅燈？你在開玩笑嗎？', 'Chuǎng hóngdēng? Nǐ zài kāi wánxiào ma?', 'Run a red light? Are you joking?'], '闖紅燈': ['闖紅燈？你在開玩笑嗎？', 'Chuǎng hóngdēng? Nǐ zài kāi wánxiào ma?', 'Run a red light? Are you joking?'], '千萬闖紅燈': ['闖紅燈？你在開玩笑嗎？', 'Chuǎng hóngdēng? Nǐ zài kāi wánxiào ma?', 'Run a red light? Are you joking?'], '別小心': ['別小心？你說錯了吧！', 'Bié xiǎoxīn? Nǐ shuō cuò le ba!', 'Don’t be careful? You got that wrong!'], '千萬別小心': ['別小心？你說錯了吧！', 'Bié xiǎoxīn? Nǐ shuō cuò le ba!', 'Don’t be careful? You got that wrong!'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'homeland', name: 'GRANDMA’S', district: 'KIN & PLANET', who: ['外婆', 'wàipó', 'your grandmother', 'she'], voice: 'zh-TW-HsiaoChenNeural -24Hz -10%',
+    confused: [
+      ['啊？外婆聽不清楚。', 'Á? Wàipó tīng bu qīngchu.', 'Eh? Grandma can’t hear you well.'],
+      ['你說什麼？慢慢說。', 'Nǐ shuō shénme? Mànmàn shuō.', 'What did you say? Take your time.'],
+      ['嗯？再說一次給我聽。', 'Ń? Zài shuō yí cì gěi wǒ tīng.', 'Hm? Tell me once more.']
+    ],
+    talks: [
+      {
+        id: 'visit', title: 'BACK HOME', about: 'You’re visiting your grandmother in the country. She has cooked for ten.',
+        turns: [
+          {
+            say: ['你總算到了！坐車坐了很久吧？', 'Nǐ zǒngsuàn dào le! Zuòchē zuò le hěn jiǔ ba?', 'You’re here at last! It was a long ride, wasn’t it?'],
+            goal: 'Play it down: only two hours, that’s all.',
+            tiles: '才/坐了/兩個小時/兩天/而已', pins: 'cái/zuò le/liǎng ge xiǎoshí/liǎng tiān/éryǐ',
+            ways: [
+              { zh: '才坐了兩個小時而已。', py: 'Cái zuò le liǎng ge xiǎoshí éryǐ.', p: 'eryi', alts: ['才兩個小時而已'], reply: ['兩個小時？那你一定餓了！', 'Liǎng ge xiǎoshí? Nà nǐ yídìng è le!', 'Two hours? Then you must be hungry!'] }
+            ],
+            near: { '兩個小時': [0, 'Clear. 才…而已 says it’s nothing.'], '坐了兩個小時': [0, 'Clear. 才…而已 says it’s nothing.'], '兩個小時而已': [0, 'Natural too. 才 at the front makes it stronger.'], '坐了兩個小時而已': [0, 'Natural too. 才 at the front makes it stronger.'], '才兩個小時': [0, 'Clear. 而已 at the end softens it.'], '才坐了兩個小時': [0, 'Clear. 而已 at the end softens it.'] },
+            slips: { '才坐了兩天而已': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '才兩天而已': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '坐了兩天': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '兩天': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '兩天而已': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '坐了兩天而已': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '才坐了兩天': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'], '才兩天': ['兩天？你是從哪裡來的啊？', 'Liǎng tiān? Nǐ shì cóng nǎlǐ lái de a?', 'Two days? Where on earth did you come from?'] }
+          },
+          {
+            say: ['你怎麼吃這麼少？不好吃嗎？', 'Nǐ zěnme chī zhème shǎo? Bù hǎochī ma?', 'Why are you eating so little? Isn’t it good?'],
+            goal: 'Quick: it’s not that it isn’t good, you’re full.',
+            tiles: '不是/不好吃/而是/我/吃飽了/太貴了', pins: 'bú shì/bù hǎochī/ér shì/wǒ/chī bǎo le/tài guì le',
+            ways: [
+              { zh: '不是不好吃，而是我吃飽了。', py: 'Bú shì bù hǎochī, ér shì wǒ chī bǎo le.', p: 'bushi-ershi', alts: ['不是不好吃而是吃飽了', '我不是不好吃而是吃飽了'], reply: ['才吃三碗就飽了？再吃一碗！', 'Cái chī sān wǎn jiù bǎo le? Zài chī yì wǎn!', 'Full after three bowls? Have another!'] }
+            ],
+            near: { '我吃飽了': [0, 'Clear. 不是…而是… answers her worry first.'], '吃飽了': [0, 'Clear. 不是…而是… answers her worry first.'], '不是': [0, 'Clear. Tell her the reason: 而是我吃飽了.'], '不是不好吃': [0, 'Clear. Tell her the reason: 而是我吃飽了.'], '不是不好吃我吃飽了': [0, 'She gets it. 而是 brings in the real reason.'], '不是我吃飽了': [0, 'She gets it. 而是 brings in the real reason.'] },
+            slips: { '不好吃': ['不好吃？我煮了一整天啊！', 'Bù hǎochī? Wǒ zhǔ le yì zhěng tiān a!', 'Not good? I cooked all day!'], '不好吃而是我吃飽了': ['不好吃？我煮了一整天啊！', 'Bù hǎochī? Wǒ zhǔ le yì zhěng tiān a!', 'Not good? I cooked all day!'], '不好吃我吃飽了': ['不好吃？我煮了一整天啊！', 'Bù hǎochī? Wǒ zhǔ le yì zhěng tiān a!', 'Not good? I cooked all day!'], '不好吃而是吃飽了': ['不好吃？我煮了一整天啊！', 'Bù hǎochī? Wǒ zhǔ le yì zhěng tiān a!', 'Not good? I cooked all day!'], '不是不好吃而是太貴了': ['太貴？外婆又不收你錢！', 'Tài guì? Wàipó yòu bù shōu nǐ qián!', 'Too expensive? Grandma isn’t charging you!'], '太貴了': ['太貴？外婆又不收你錢！', 'Tài guì? Wàipó yòu bù shōu nǐ qián!', 'Too expensive? Grandma isn’t charging you!'], '不是吃飽了而是不好吃': ['唉，那我下次少放一點鹽。', 'Ài, nà wǒ xià cì shǎo fàng yìdiǎn yán.', 'Oh dear. Next time I’ll use less salt.'], '不是我吃飽了而是不好吃': ['唉，那我下次少放一點鹽。', 'Ài, nà wǒ xià cì shǎo fàng yìdiǎn yán.', 'Oh dear. Next time I’ll use less salt.'], '我不是吃飽了而是不好吃': ['唉，那我下次少放一點鹽。', 'Ài, nà wǒ xià cì shǎo fàng yìdiǎn yán.', 'Oh dear. Next time I’ll use less salt.'] }
+          },
+          {
+            say: ['家裡變熱鬧了，對不對？', 'Jiālǐ biàn rènào le, duì bu duì?', 'The house has become lively, hasn’t it?'],
+            goal: 'Say since when: since she got a dog, or cats.',
+            tiles: '自從/有了/小狗/貓/以後/家裡/就/很熱鬧/很安靜', pins: 'zìcóng/yǒu le/xiǎogǒu/māo/yǐhòu/jiālǐ/jiù/hěn rènào/hěn ānjìng',
+            ways: [
+              { zh: '自從有了小狗，家裡就很熱鬧。', py: 'Zìcóng yǒu le xiǎogǒu, jiālǐ jiù hěn rènào.', p: 'zicong', alts: ['自從有了小狗以後家裡就很熱鬧', '自從有了小狗家裡很熱鬧', '自從有了小狗以後家裡很熱鬧', '家裡自從有了小狗就很熱鬧', '家裡自從有了小狗以後就很熱鬧', '自從家裡有了小狗就很熱鬧', '自從家裡有了小狗以後就很熱鬧'], reply: ['牠是我的好朋友！', 'Tā shì wǒ de hǎo péngyou!', 'He’s my good friend!'] },
+              { zh: '自從有了貓，家裡就很熱鬧。', py: 'Zìcóng yǒu le māo, jiālǐ jiù hěn rènào.', p: 'zicong', alts: ['自從有了貓以後家裡就很熱鬧', '自從有了貓家裡很熱鬧', '自從有了貓以後家裡很熱鬧', '家裡自從有了貓就很熱鬧', '家裡自從有了貓以後就很熱鬧', '自從家裡有了貓就很熱鬧', '自從家裡有了貓以後就很熱鬧'], reply: ['對啊，牠們晚上一直跑來跑去！', 'Duì a, tāmen wǎnshàng yìzhí pǎo lái pǎo qù!', 'Yes, they run around all night!'] }
+            ],
+            near: { '家裡很熱鬧': [0, 'Clear. 自從… says since when.'], '很熱鬧': [0, 'Clear. 自從… says since when.'], '家裡就很熱鬧': [0, 'Clear. 自從… says since when.'], '有了小狗家裡就很熱鬧': [0, 'Clear. 自從 marks the starting point.'], '有了小狗以後家裡就很熱鬧': [0, 'Clear. 自從 marks the starting point.'], '有了小狗家裡很熱鬧': [0, 'Clear. 自從 marks the starting point.'], '有了小狗以後家裡很熱鬧': [0, 'Clear. 自從 marks the starting point.'], '有了貓家裡就很熱鬧': [1, 'Clear. 自從 marks the starting point.'], '有了貓以後家裡就很熱鬧': [1, 'Clear. 自從 marks the starting point.'], '有了貓家裡很熱鬧': [1, 'Clear. 自從 marks the starting point.'], '有了貓以後家裡很熱鬧': [1, 'Clear. 自從 marks the starting point.'] },
+            slips: { '自從有了小狗家裡就很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '自從有了貓家裡就很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '家裡很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '自從有了小狗以後家裡就很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '自從有了貓以後家裡就很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '自從有了小狗家裡很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'], '自從有了貓家裡很安靜': ['安靜？你聽，外面那麼吵！', 'Ānjìng? Nǐ tīng, wàimiàn nàme chǎo!', 'Quiet? Listen to that noise outside!'] }
+          },
+          {
+            say: ['聽說颱風要來了，火車會不會停？', 'Tīngshuō táifēng yào lái le, huǒchē huì bu huì tíng?', 'I hear a typhoon is coming. Will the trains stop?'],
+            goal: 'Calm her: the wind isn’t strong, it won’t come to that.',
+            tiles: '風/雨/不大/很大/火車/不至於/停', pins: 'fēng/yǔ/bú dà/hěn dà/huǒchē/búzhìyú/tíng',
+            ways: [
+              { zh: '風不大，火車不至於停。', py: 'Fēng bú dà, huǒchē búzhìyú tíng.', p: 'buzhiyu', alts: ['火車不至於停', '不至於停', '不至於', '風不大不至於停', '雨不大火車不至於停', '風雨不大火車不至於停', '雨不大不至於停', '風雨不大不至於停', '風不大火車不至於', '雨不大火車不至於', '風雨不大火車不至於', '火車不至於'], reply: ['停了也好，你可以多住幾天！', 'Tíng le yě hǎo, nǐ kěyǐ duō zhù jǐ tiān!', 'I wouldn’t mind, you could stay a few days longer!'] }
+            ],
+            near: { '風不大': [0, 'Clear. 不至於停 says what won’t happen.'], '雨不大': [0, 'Clear. 不至於停 says what won’t happen.'], '風雨不大': [0, 'Clear. 不至於停 says what won’t happen.'] },
+            slips: { '風很大火車不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '雨很大火車不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '風雨很大火車不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '風很大不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '雨很大不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '風雨很大不至於停': ['風雨那麼大，還說不至於！', 'Fēngyǔ nàme dà, hái shuō búzhìyú!', 'In weather like that, and you say it won’t!'], '火車停': ['會停嗎？那你今天別走了！', 'Huì tíng ma? Nà nǐ jīntiān bié zǒu le!', 'They’ll stop? Then don’t leave today!'], '風很大火車停': ['會停嗎？那你今天別走了！', 'Huì tíng ma? Nà nǐ jīntiān bié zǒu le!', 'They’ll stop? Then don’t leave today!'], '雨很大火車停': ['會停嗎？那你今天別走了！', 'Huì tíng ma? Nà nǐ jīntiān bié zǒu le!', 'They’ll stop? Then don’t leave today!'], '風雨很大火車停': ['會停嗎？那你今天別走了！', 'Huì tíng ma? Nà nǐ jīntiān bié zǒu le!', 'They’ll stop? Then don’t leave today!'], '風很大': ['對啊，所以我很擔心你。', 'Duì a, suǒyǐ wǒ hěn dānxīn nǐ.', 'Yes, that’s why I worry about you.'], '雨很大': ['對啊，所以我很擔心你。', 'Duì a, suǒyǐ wǒ hěn dānxīn nǐ.', 'Yes, that’s why I worry about you.'], '風雨很大': ['對啊，所以我很擔心你。', 'Duì a, suǒyǐ wǒ hěn dānxīn nǐ.', 'Yes, that’s why I worry about you.'] }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'picnic', name: 'PICNIC', district: 'TALES & TREATS', who: ['小慧', 'Xiǎohuì', 'a friend who loves to joke', 'she'], voice: 'zh-TW-HsiaoYuNeural +26Hz +6%',
+    confused: [
+      ['蛤？你說什麼？', 'Há? Nǐ shuō shénme?', 'Huh? What did you say?'],
+      ['哈哈，我聽不懂啦！', 'Hāha, wǒ tīng bu dǒng la!', 'Haha, I don’t get it!'],
+      ['什麼意思？再說一次！', 'Shénme yìsi? Zài shuō yí cì!', 'What do you mean? Say it again!']
+    ],
+    talks: [
+      {
+        id: 'sandwich', title: 'WHO ATE IT?', about: 'You’re having a picnic in the park. One sandwich has disappeared.',
+        turns: [
+          {
+            say: ['咦？三明治不見了！不是我吃的！', 'Yí? Sānmíngzhì bú jiàn le! Bú shì wǒ chī de!', 'Huh? The sandwich is gone! It wasn’t me!'],
+            goal: 'You saw it: it was clearly her, or the dog, who ate it.',
+            tiles: '明明/是/你/小狗/我/吃的', pins: 'míngmíng/shì/nǐ/xiǎogǒu/wǒ/chī de',
+            ways: [
+              { zh: '明明是你吃的！', py: 'Míngmíng shì nǐ chī de!', p: 'mingming', alts: ['明明是你'], reply: ['哈哈，好啦，是我。太好吃了！', 'Hāha, hǎo la, shì wǒ. Tài hǎochī le!', 'Haha, OK, it was me. It was so good!'] },
+              { zh: '明明是小狗吃的！', py: 'Míngmíng shì xiǎogǒu chī de!', p: 'mingming', alts: ['明明是小狗'], reply: ['對對對！就是那隻狗！', 'Duì duì duì! Jiù shì nà zhī gǒu!', 'Yes, yes! It was that dog!'] }
+            ],
+            near: { '是你吃的': [0, 'Clear. 明明 says: it’s obvious, don’t deny it.'], '是你': [0, 'Clear. 明明 says: it’s obvious, don’t deny it.'], '你吃的': [0, 'Clear. 明明 says: it’s obvious, don’t deny it.'], '你': [0, 'Clear. 明明 says: it’s obvious, don’t deny it.'], '是小狗吃的': [1, 'Clear. 明明 says: it’s obvious.'], '是小狗': [1, 'Clear. 明明 says: it’s obvious.'], '小狗吃的': [1, 'Clear. 明明 says: it’s obvious.'], '小狗': [1, 'Clear. 明明 says: it’s obvious.'] },
+            slips: { '明明是我吃的': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'], '是我吃的': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'], '是我': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'], '我吃的': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'], '我': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'], '明明是我': ['是你？我還以為是我呢！', 'Shì nǐ? Wǒ hái yǐwéi shì wǒ ne!', 'You? And I thought it was me!'] }
+          },
+          {
+            say: ['來，喝啤酒吧！', 'Lái, hē píjiǔ ba!', 'Here, have a beer!'],
+            goal: 'Decline: you’ve never been one to drink alcohol.',
+            tiles: '我/向來/不/喝/酒/果汁', pins: 'wǒ/xiànglái/bù/hē/jiǔ/guǒzhī',
+            ways: [
+              { zh: '我向來不喝酒。', py: 'Wǒ xiànglái bù hē jiǔ.', p: 'xianglai', alts: ['向來不喝酒'], reply: ['那喝果汁吧，我也有！', 'Nà hē guǒzhī ba, wǒ yě yǒu!', 'Have some juice, then. I’ve got that too!'] }
+            ],
+            near: { '我不喝酒': [0, 'Clear. 向來 says it has always been so.'], '不喝酒': [0, 'Clear. 向來 says it has always been so.'], '我不喝': [0, 'Clear. 向來 says it has always been so.'], '不喝': [0, 'Clear. 向來 says it has always been so.'], '我向來喝果汁': [0, 'She gets it. 我向來不喝酒 says no to the beer.'], '向來喝果汁': [0, 'She gets it. 我向來不喝酒 says no to the beer.'], '我喝果汁': [0, 'She gets it. 我向來不喝酒 says no to the beer.'], '喝果汁': [0, 'She gets it. 我向來不喝酒 says no to the beer.'], '果汁': [0, 'She gets it. 我向來不喝酒 says no to the beer.'], '我向來不喝': [0, 'Clear. Say what: 酒.'], '向來不喝': [0, 'Clear. Say what: 酒.'] },
+            slips: { '我向來喝酒': ['好啊，乾杯！可是等一下別騎車！', 'Hǎo a, gānbēi! Kěshì děng yíxià bié qíchē!', 'Great, cheers! But don’t ride home afterwards!'], '向來喝酒': ['好啊，乾杯！可是等一下別騎車！', 'Hǎo a, gānbēi! Kěshì děng yíxià bié qíchē!', 'Great, cheers! But don’t ride home afterwards!'], '我喝酒': ['好啊，乾杯！可是等一下別騎車！', 'Hǎo a, gānbēi! Kěshì děng yíxià bié qíchē!', 'Great, cheers! But don’t ride home afterwards!'], '喝酒': ['好啊，乾杯！可是等一下別騎車！', 'Hǎo a, gānbēi! Kěshì děng yíxià bié qíchē!', 'Great, cheers! But don’t ride home afterwards!'], '我向來不喝果汁': ['這不是果汁，是啤酒啊！', 'Zhè bú shì guǒzhī, shì píjiǔ a!', 'This isn’t juice, it’s beer!'], '向來不喝果汁': ['這不是果汁，是啤酒啊！', 'Zhè bú shì guǒzhī, shì píjiǔ a!', 'This isn’t juice, it’s beer!'], '我不喝果汁': ['這不是果汁，是啤酒啊！', 'Zhè bú shì guǒzhī, shì píjiǔ a!', 'This isn’t juice, it’s beer!'], '不喝果汁': ['這不是果汁，是啤酒啊！', 'Zhè bú shì guǒzhī, shì píjiǔ a!', 'This isn’t juice, it’s beer!'] }
+          },
+          {
+            say: ['你吃吃看，這個桃子怎麼樣？', 'Nǐ chī chī kàn, zhège táozi zěnmeyàng?', 'Try it. How’s this peach?'],
+            goal: 'Rave about it: it’s simply too tasty, or too sweet.',
+            tiles: '簡直/太/不/好吃了/甜了', pins: 'jiǎnzhí/tài/bù/hǎochī le/tián le',
+            ways: [
+              { zh: '簡直太好吃了！', py: 'Jiǎnzhí tài hǎochī le!', p: 'jianzhi', alts: [], reply: ['對吧？是我外婆種的！', 'Duì ba? Shì wǒ wàipó zhòng de!', 'Right? My grandma grew them!'] },
+              { zh: '簡直太甜了！', py: 'Jiǎnzhí tài tián le!', p: 'jianzhi', alts: [], reply: ['像巧克力一樣，對不對？', 'Xiàng qiǎokèlì yíyàng, duì bu duì?', 'Like chocolate, isn’t it?'] }
+            ],
+            near: { '太好吃了': [0, 'Clear. 簡直 exaggerates it: simply!'], '太甜了': [1, 'Clear. 簡直 exaggerates it: simply!'], '好吃了': [0, 'She gets it. It needs 太: 太好吃了.'], '簡直好吃了': [0, 'She gets it. It needs 太: 太好吃了.'], '甜了': [1, 'She gets it. It needs 太: 太甜了.'], '簡直甜了': [1, 'She gets it. It needs 太: 太甜了.'] },
+            slips: { '不好吃了': ['不好吃？那都給我！', 'Bù hǎochī? Nà dōu gěi wǒ!', 'Not good? Then they’re all mine!'], '簡直不好吃了': ['不好吃？那都給我！', 'Bù hǎochī? Nà dōu gěi wǒ!', 'Not good? Then they’re all mine!'], '簡直太不好吃了': ['不好吃？那都給我！', 'Bù hǎochī? Nà dōu gěi wǒ!', 'Not good? Then they’re all mine!'], '太不好吃了': ['不好吃？那都給我！', 'Bù hǎochī? Nà dōu gěi wǒ!', 'Not good? Then they’re all mine!'], '不甜了': ['不甜？你剛剛吃了巧克力吧！', 'Bù tián? Nǐ gānggāng chī le qiǎokèlì ba!', 'Not sweet? You’ve just had chocolate, haven’t you!'], '簡直不甜了': ['不甜？你剛剛吃了巧克力吧！', 'Bù tián? Nǐ gānggāng chī le qiǎokèlì ba!', 'Not sweet? You’ve just had chocolate, haven’t you!'], '簡直太不甜了': ['不甜？你剛剛吃了巧克力吧！', 'Bù tián? Nǐ gānggāng chī le qiǎokèlì ba!', 'Not sweet? You’ve just had chocolate, haven’t you!'], '太不甜了': ['不甜？你剛剛吃了巧克力吧！', 'Bù tián? Nǐ gānggāng chī le qiǎokèlì ba!', 'Not sweet? You’ve just had chocolate, haven’t you!'] }
+          },
+          {
+            say: ['我一直打噴嚏。是不是有人在想我？', 'Wǒ yìzhí dǎ pēntì. Shì bu shì yǒurén zài xiǎng wǒ?', 'I keep sneezing. Is someone thinking of me?'],
+            goal: 'Doubt it: not necessarily, maybe she has a cold.',
+            tiles: '不見得/你/可能/感冒了/發財了', pins: 'bújiànde/nǐ/kěnéng/gǎnmào le/fācái le',
+            ways: [
+              { zh: '不見得，你可能感冒了。', py: 'Bújiànde, nǐ kěnéng gǎnmào le.', p: 'bujiande', alts: ['不見得可能感冒了', '不見得你感冒了', '不見得'], reply: ['你真不浪漫！不過，我好像真的感冒了。', 'Nǐ zhēn bú làngmàn! Búguò, wǒ hǎoxiàng zhēnde gǎnmào le.', 'How unromantic! But I do seem to have a cold.'] }
+            ],
+            near: { '你可能感冒了': [0, 'Clear. 不見得 politely doubts what she said.'], '可能感冒了': [0, 'Clear. 不見得 politely doubts what she said.'], '你感冒了': [0, 'Clear. 不見得 politely doubts what she said.'], '感冒了': [0, 'Clear. 不見得 politely doubts what she said.'] },
+            slips: { '不見得你可能發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '你可能發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '可能發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '你發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '不見得可能發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'], '不見得你發財了': ['打噴嚏會發財？那我再打幾次！', 'Dǎ pēntì huì fācái? Nà wǒ zài dǎ jǐ cì!', 'Sneezing makes you rich? Then I’ll sneeze some more!'] }
+          }
+        ]
+      }
+    ]
   }
 ];

@@ -262,6 +262,160 @@
       <rect class="ink" y="330" width="640" height="10"/><rect class="paper" y="340" width="640" height="60"/>${each(11, (i) => `<path class="ink" d="M${i * 60} 340h60l-30 24z"/>`)}
       <path class="paper edge" d="M90 288h120v42H90z"/><path class="yolk edge" d="M90 288h120v14q-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0-10 12-20 0z"/>${each(3, (i) => `<rect class="ink" x="${117 + i * 30}" y="270" width="6" height="18"/><circle class="yolk edge" cx="${120 + i * 30}" cy="264" r="4"/>`)}
       <path class="paper edge" d="M264 300h26l-4 30h-18zM310 300h26l-4 30h-18z"/>`;
+    },
+    dorm(mood) {
+      return `<rect class="ink" x="30" y="36" width="150" height="128"/><path class="string" d="M54 58l-9 24M88 50l-9 24M122 66l-9 24M156 52l-9 24M66 106l-9 24M104 112l-9 24M142 104l-9 24"/><rect class="paper" x="102" y="36" width="6" height="128"/><rect class="ink" x="20" y="162" width="170" height="8"/>
+      <rect class="ink" x="226" y="60" width="10" height="270"/><rect class="ink" x="392" y="60" width="10" height="270"/><path class="yolk edge" d="M236 128h156v24H236z"/><path class="paper edge" d="M244 104h52q8 12 0 24h-52z"/><path class="line" d="M236 94h156"/><path class="paper edge" d="M236 268h156v26H236z"/><path class="yolk edge" d="M340 244h50v24h-50z"/><path class="line" d="M372 152v116M388 152v116M372 176h16M372 204h16M372 232h16"/>
+      <rect class="paper edge" x="548" y="50" width="68" height="92"/><circle class="yolk" cx="582" cy="86" r="16"/><path class="line" d="M560 122h44"/>
+      <g class="who">
+        <path class="ink" d="M456 318h22v74h-26zM484 318h22l4 74h-26z"/>
+        <path class="yolk edge" d="M442 212q38-22 76 0l20 74-18 8-14-36 4 74h-60l4-74-14 36-18-8z"/><path class="line" d="M466 202q14 18 28 0M474 214v20M486 214v20M456 292h48"/>
+        ${head('<path class="ink" d="M450 166q-8-56 30-58 40 2 32 58l-6 14h-50z"/><circle class="ink" cx="482" cy="100" r="15"/>', mood, '<path class="ink" d="M455 146q12-22 50-18l2 14q-26-10-52 4z"/>')}
+      </g>
+      <rect class="ink" y="378" width="640" height="22"/><path class="paper edge" d="M66 268h92v110H66z"/><path class="line" d="M94 268v-22h36v22M84 290v66M112 290v66M140 290v66"/><path class="yolk edge" d="M170 326h76v52h-76z"/><path class="line" d="M170 342h76M208 326v16"/>`;
+    },
+    flat(mood) {
+      return `<rect class="ink" x="28" y="36" width="230" height="172"/><path class="paper" d="M50 208v-86h44v86zM106 208v-58h34v58zM152 208v-112h50v112z"/>${each(3, (i) => `<rect class="ink" x="${60}" y="${134 + i * 22}" width="24" height="8"/><rect class="ink" x="${162}" y="${108 + i * 26}" width="30" height="8"/>`)}<circle class="yolk" cx="228" cy="66" r="14"/><rect class="paper" x="140" y="36" width="7" height="172"/><rect class="ink" x="18" y="206" width="250" height="9"/>
+      <rect class="ink" x="290" y="40" width="104" height="38"/><path class="line on-ink" d="M302 66h80"/><path class="line" d="M308 90q-6 8 0 16M342 90q-6 8 0 16M376 90q-6 8 0 16"/>
+      <rect class="ink" x="556" y="60" width="84" height="270"/><rect class="paper" x="566" y="70" width="74" height="260"/><circle class="yolk edge" cx="582" cy="206" r="7"/>
+      <g class="who">
+        <path class="coat" d="M440 212q40-22 80 0l20 70-18 10-14-36 6 80h-68l6-80-14 36-18-10z"/><path class="ink" d="M452 256h56l10 80h-76z"/><path class="line" d="M464 202q16 24 32 0"/>${each(4, (i) => `<circle class="yolk" cx="${465 + i * 10}" cy="${208 + [0, 8, 8, 0][i]}" r="4"/>`)}
+        <circle class="line" cx="532" cy="300" r="9"/><path class="yolk edge" d="M528 308h8v26h8v6h-8v6h-8z"/>
+        ${head('<path class="ink" d="M446 172q-18-10-8-28-8-22 14-28 8-18 28-12 22-6 30 12 20 8 12 28 10 18-8 28l-10 6h-48z"/>', mood, '<path class="ink" d="M456 146q8-20 26-20 18 2 24 18-24-8-50 2z"/><circle class="yolk" cx="455" cy="174" r="4"/><circle class="yolk" cx="505" cy="174" r="4"/>')}
+      </g>
+      <rect class="ink" y="330" width="640" height="8"/>${each(6, (i) => `<path class="line" d="M${i * 120 - 40} 400l${40} -62"/>`)}<path class="paper edge" d="M40 270h190v40H40z"/><path class="yolk edge" d="M46 252h52v18H46z"/><path class="line" d="M52 310v36M218 310v36"/>`;
+    },
+    studyroom(mood) {
+      const books = (y) => each(9, (i) => `<rect class="${i % 4 === 1 ? 'yolk' : 'paper'}" x="${38 + i * 24}" y="${y + [0, 8, 4, 12, 0, 6, 10, 2, 8][i]}" width="${[18, 14, 18, 16, 14, 18, 14, 18, 16][i]}" height="${62 - [0, 8, 4, 12, 0, 6, 10, 2, 8][i]}"/>`);
+      return `<rect class="ink" x="24" y="20" width="240" height="250"/>${books(32)}<rect class="paper" x="30" y="98" width="228" height="5"/>${books(114)}<rect class="paper" x="30" y="180" width="228" height="5"/>${books(196)}
+      <rect class="ink" x="296" y="36" width="96" height="110"/><circle class="yolk" cx="356" cy="72" r="18"/><circle class="ink" cx="348" cy="66" r="17"/><path class="string" d="M306 112h20M314 126h34"/><rect class="paper edge" x="560" y="40" width="56" height="56"/><path class="line" d="M588 68v-16M588 68l12 6"/>
+      <g class="who">
+        <path class="ink" d="M438 214q42-22 84 0l18 116h-120z"/><path class="yolk" d="M456 204q24-10 48 0v12q-24 12-48 0z"/><path class="yolk edge" d="M492 214h18v58h-18z"/>
+        ${head('<path class="ink" d="M446 200q-8-90 34-92 44 2 36 92l-14 4h-44z"/>', mood, '<path class="ink" d="M455 148q2-24 26-24 22 0 25 24z"/><circle class="line" cx="470" cy="157" r="9"/><circle class="line" cx="491" cy="157" r="9"/><path class="line" d="M479 157h3"/>')}
+      </g>
+      <rect class="paper" y="320" width="640" height="80"/><rect class="ink" y="320" width="640" height="9"/>
+      <path class="paper edge" d="M396 296q40-14 84 6 44-20 84-6v24q-42-10-84 4-44-14-84-4z"/><path class="line" d="M480 302v22M412 304q28-6 52 4M496 308q26-10 52-4"/>
+      <g transform="translate(188 0)"><path class="ink" d="M150 320v-52l34-34 6 6-30 32v48z"/><path class="yolk edge" d="M176 226l32 30 16-34-22-20z"/></g><path class="yolk edge" d="M236 302h90v18h-90z"/><path class="paper edge" d="M244 284h76v18h-76z"/><path class="paper edge" d="M50 288h34v32H50z"/><path class="line" d="M84 296q12 0 12 8t-12 8M60 278q-6-8 0-14M74 278q-6-8 0-14"/>`;
+    },
+    teashop(mood) {
+      const cup = (x) => `<path class="paper edge" d="M${x} 270h36l-6 50h-24z"/><path class="yolk" d="M${x + 4} 288h28l-4 30h-20z"/><circle class="ink" cx="${x + 13}" cy="311" r="3"/><circle class="ink" cx="${x + 20}" cy="307" r="3"/><circle class="ink" cx="${x + 24}" cy="313" r="3"/><path class="line" d="M${x + 20} 270l6-24"/>`;
+      return `<rect class="ink" width="640" height="326"/><rect class="yolk" x="28" y="24" width="338" height="42"/><text class="menu" x="197" y="52">手作奶茶</text>
+      ${each(3, (i) => `<rect class="paper" x="${28 + i * 116}" y="82" width="106" height="112"/><circle class="yolk edge" cx="${81 + i * 116}" cy="114" r="17"/><path class="line" d="M${44 + i * 116} 148h74M${44 + i * 116} 164h74M${44 + i * 116} 180h42"/>`)}
+      <rect class="paper" x="400" y="82" width="152" height="244"/><rect class="paper" x="566" y="120" width="74" height="6"/><path class="paper" d="M574 120v-40h22v40zM606 120v-52h22v52z"/><rect class="yolk" x="574" y="96" width="22" height="12"/><rect class="yolk" x="606" y="88" width="22" height="12"/>
+      <g class="who">
+        <path class="coat" d="M438 212q42-22 84 0l16 76-18 8-10-40 4 80h-68l4-80-10 40-18-8z"/><path class="ink" d="M456 238h48l10 98h-68z"/><path class="line" d="M458 240l8-38M502 240l-8-38"/><path class="yolk" d="M470 258h20v13h-20z"/>
+        ${head('<path class="ink" d="M450 164q-6-54 30-54 38 2 30 54l-6 8h-48z"/><path class="ink" d="M504 150q26 6 18 48-14-8-22-24z"/>', mood, '<path class="ink" d="M453 142q0-34 28-34 28 0 28 34z"/><path class="yolk" d="M446 138h66v8h-66z"/>')}
+      </g>
+      <rect class="paper" y="318" width="640" height="82"/><rect class="ink" y="318" width="640" height="8"/><rect class="ink" x="30" y="350" width="580" height="4"/>${cup(60)}${cup(118)}<path class="paper edge" d="M212 292h92v28h-92z"/><path class="line" d="M226 304h44M226 312h28"/><path class="yolk edge" d="M320 318l6-7 46-30 6 8-46 28z"/>`;
+    },
+    campaign(mood) {
+      const bill = (x, y, k) => `<g transform="translate(${x} ${y}) rotate(${k})"><path class="paper edge" d="M0 0h40v52H0z"/><circle class="yolk" cx="20" cy="17" r="9"/><path class="line" d="M9 35h22M9 43h14"/></g>`;
+      return `<rect class="ink" x="24" y="150" width="220" height="160"/><path class="ink" d="M14 150l120-62 120 62z"/><circle class="yolk" cx="134" cy="128" r="12"/>${each(4, (i) => `<rect class="paper" x="${42 + i * 50}" y="172" width="30" height="42"/><rect class="paper" x="${42 + i * 50}" y="232" width="30" height="42"/>`)}
+      <path class="paper edge" d="M286 214q-22-2-20-22 0-18 16-20-4-24 20-28 16-20 36-6 24-2 26 20 18 6 14 28 0 26-24 28z"/><path class="ink" d="M320 214h10v98h-10z"/><path class="line" d="M325 236l16-18"/>
+      <rect class="ink" y="308" width="640" height="9"/>
+      <rect class="ink" x="566" y="30" width="6" height="280"/><path class="yolk edge" d="M572 34h60v150l-30-22-30 22z"/><text class="menu" x="602" y="70">請</text><text class="menu" x="602" y="96">投</text><text class="menu" x="602" y="122">我</text>
+      <g class="who">
+        <path class="ink" d="M458 316h20v66h-24zM484 316h20l4 66h-24z"/>
+        <path class="coat" d="M442 212q38-22 76 0l22 60-34 20-8-14 20-14-10-18 6 78h-64l6-78-12 40-18-6z"/><path class="yolk edge" d="M450 208l12-6 50 100-14 8z"/>
+        ${head('<path class="ink" d="M450 164q-8-56 32-58 38 4 30 58l-6 8h-50z"/><path class="ink" d="M452 118q-34-6-32 44 20-8 34-26z"/>', mood, '<path class="ink" d="M455 146q6-24 28-22 20 2 24 20-28-10-52 2z"/>')}
+        ${bill(488, 262, 8)}
+      </g>
+      <path class="paper edge" d="M150 330h190v64H150z"/><path class="line" d="M168 330l-10 70M322 330l10 70"/><path class="ink" d="M206 262h92v68h-92z"/><rect class="paper" x="228" y="272" width="48" height="6"/><path class="yolk edge" d="M236 244h32v32h-32z"/>${bill(64, 334, -14)}`;
+    },
+    stadium(mood) {
+      return `<rect class="ink" width="640" height="250"/>${each(2, (i) => `<g transform="translate(${46 + i * 306} 0)"><rect class="paper" x="22" y="58" width="6" height="110"/><rect class="paper" y="22" width="50" height="38"/>${each(6, (k) => `<circle class="yolk" cx="${10 + (k % 3) * 15}" cy="${33 + Math.floor(k / 3) * 16}" r="5"/>`)}</g>`)}
+      <rect class="paper" x="124" y="36" width="200" height="92"/><rect class="ink" x="132" y="44" width="184" height="76"/><text class="sign" x="150" y="74">主隊</text><text class="sign" x="150" y="106">客隊</text><text class="sign" x="276" y="74" style="fill:#ffc928">5</text><text class="sign" x="276" y="106">4</text>
+      ${each(20, (i) => `<circle class="${i % 5 === 2 ? 'yolk' : 'paper'}" cx="${14 + i * 21}" cy="${i % 2 ? 184 : 176}" r="7"/>`)}<rect class="paper" y="196" width="640" height="7"/>
+      <path class="paper" d="M0 250q320-50 640 0v80H0z"/><path class="yolk edge" d="M170 306l60-36 60 36-60 22z"/><path class="paper edge" d="M224 268h12v8h-12zM164 302h12v8h-12zM284 302h12v8h-12z"/><circle class="paper edge" cx="352" cy="226" r="9"/><path class="line" d="M346 221q5 5 0 10M358 221q-5 5 0 10"/>
+      <rect class="paper" x="416" y="60" width="148" height="280"/>
+      <g class="who">
+        <path class="coat" d="M440 212q40-22 80 0l28-58 16 8-24 88-26 6 4 82h-76l4-82-28-8-20-84 16-8z"/><path class="yolk edge" d="M462 202q18 14 36 0l6 8q-24 20-48 0z"/><text class="menu" x="480" y="280" style="font-size:42px">7</text>
+        <path class="yolk edge" d="M540 148l8-46h22l4 46z"/><path class="yolk edge" d="M398 148l-6-46h22l12 46z"/>
+        ${head('<path class="ink" d="M448 186q-6-76 32-76 40 0 32 76l-10 2h-44z"/>', mood, '<path class="yolk edge" d="M453 142q0-34 28-34 28 0 28 34z"/><path class="yolk edge" d="M438 142h46v8h-54q0-8 8-8z"/>')}
+      </g>
+      <rect class="ink" y="334" width="640" height="66"/><rect class="yolk" y="334" width="640" height="8"/>${each(5, (i) => `<path class="paper" d="M${24 + i * 128} 400v-28q0-10 10-10h60q10 0 10 10v28z"/>`)}`;
+    },
+    airport(mood) {
+      return `<rect class="ink" x="20" y="24" width="376" height="226"/><path class="paper" d="M20 226h376v24H20z"/><circle class="yolk" cx="70" cy="70" r="20"/><path class="paper" d="M80 178q0-22 28-22h164q48 2 62 26-2 14-30 14H104q-24 0-24-18z"/><path class="paper" d="M80 170l-22-54h26l34 44z"/><path class="yolk edge" d="M170 186h60l-50 46h-26z"/><path class="ink" d="M298 164q18 2 26 12h-26z"/>${each(8, (i) => `<circle class="ink" cx="${132 + i * 19}" cy="171" r="4"/>`)}<rect class="ink" x="146" y="24" width="7" height="226"/><rect class="ink" x="270" y="24" width="7" height="226"/><path class="string" d="M300 70h50M286 88h42"/>
+      <rect class="ink" x="540" y="30" width="84" height="104"/><rect class="yolk" x="550" y="42" width="64" height="12"/>${each(3, (i) => `<rect class="paper" x="550" y="${66 + i * 20}" width="${[40, 48, 34][i]}" height="7"/><rect class="yolk" x="604" y="${66 + i * 20}" width="10" height="7"/>`)}
+      <g class="who">
+        <path class="ink" d="M456 318h22v66h-26zM484 318h22l4 66h-26z"/>
+        <path class="coat" d="M440 212q40-22 80 0l22 76-18 8-16-36 4 70h-64l4-70-14 36-18-8z"/><path class="ink" d="M456 206l8-4 8 128h-24zM504 206l-8-4-8 128h24z"/><path class="yolk edge" d="M464 202q16 16 32 0l6 10q-22 20-44 0z"/>
+        ${head('<path class="ink" d="M448 170q-8-60 34-62 40 4 32 62l-8 14h-50z"/>', mood, '<path class="ink" d="M455 146q2-24 28-22 22 2 24 22-28-10-52 0z"/><path class="ink" d="M455 124q24-18 52 0l-4 10h-44z"/><circle class="yolk edge" cx="469" cy="121" r="8"/><circle class="yolk edge" cx="493" cy="121" r="8"/>')}
+      </g>
+      <rect class="ink" y="376" width="640" height="24"/><path class="line" d="M556 286v-52h30v52"/><path class="yolk edge" d="M536 286h70v84h-70z"/><path class="line" d="M554 300v56M571 300v56M588 300v56"/><circle class="ink" cx="546" cy="374" r="6"/><circle class="ink" cx="596" cy="374" r="6"/>
+      <path class="paper edge" d="M50 320h270v18H50zM50 278h270v18H50z"/><path class="line" d="M74 338v38M296 338v38M74 296v24M296 296v24M185 338v38"/>`;
+    },
+    backstage(mood) {
+      return `<rect class="ink" width="640" height="336"/><path class="yolk edge" d="M0 0h118q-6 150-84 300H0z"/><path class="line" d="M30 0q0 150-22 296M62 0q-2 140-40 296M92 0q-4 130-58 290"/>
+      <rect class="paper" x="156" y="44" width="196" height="146"/><rect class="ink" x="172" y="60" width="164" height="114"/><path class="string" d="M192 154l44-70M222 160l50-80"/>${each(5, (i) => `<circle class="yolk" cx="${164 + i * 45}" cy="52" r="6"/><circle class="yolk" cx="${164 + i * 45}" cy="182" r="6"/>`)}
+      <rect class="paper" x="132" y="226" width="244" height="10"/><rect class="paper" x="146" y="236" width="8" height="100"/><rect class="paper" x="354" y="236" width="8" height="100"/><path class="yolk" d="M180 226v-22h12v22z"/><path class="paper" d="M206 226v-16h20v16zM242 226l6-24h8l6 24z"/>
+      <rect class="paper" x="412" y="58" width="140" height="278"/><rect class="paper" x="580" y="60" width="5" height="276"/><rect class="paper" x="566" y="60" width="74" height="5"/><path class="yolk" d="M592 66l16 8 16-8 12 90h-56z"/>
+      <g class="who">
+        <path class="coat" d="M442 212q38-22 76 0l20 78-18 8-12-38 4 78h-64l4-78-12 38-18-8z"/><path class="ink" d="M458 236h44l6 102h-56z"/><path class="yolk edge" d="M464 202q16 18 32 0l6 8q-22 22-44 0z"/><path class="paper edge" d="M508 262l34-10 10 44-34 10z"/><path class="line" d="M518 270l18-5M520 279l18-5M523 288l12-3"/>
+        ${head('<path class="ink" d="M449 168q-6-58 31-60 38 2 31 60l-8 8h-48z"/><circle class="ink" cx="452" cy="112" r="13"/><circle class="ink" cx="508" cy="112" r="13"/>', mood, '<path class="ink" d="M455 146q10-24 26-24 18 0 24 22-26-8-50 2z"/><path class="line on-ink" d="M450 140q0-34 30-34 30 0 30 34"/><path class="yolk edge" d="M444 138h11v24h-11zM505 138h11v24h-11z"/><path class="line" d="M450 162q4 16 18 16"/>')}
+      </g>
+      <rect class="paper" y="336" width="640" height="64"/><rect class="yolk" y="336" width="640" height="8"/>${each(5, (i) => `<path class="line" d="M${40 + i * 140} 344l-24 56"/>`)}`;
+    },
+    cinema(mood) {
+      return `<rect class="ink" width="640" height="400"/><path class="paper" d="M36 34h330v176H36z"/><path class="ink" d="M46 44h310v156H46z"/><path class="yolk" d="M46 200q60-74 122-30 62-60 188 12v18z"/><circle class="paper" cx="286" cy="84" r="22"/><path class="paper" d="M128 200v-62l22-18 22 18v62z"/><rect class="ink" x="143" y="150" width="14" height="18"/><path class="string" d="M66 70h40M80 84h50"/>
+      <path class="yolk" d="M640 20l-40 16v18l40 12z"/><rect class="paper" x="416" y="50" width="150" height="286"/>
+      <g class="who">
+        <path class="ink" d="M440 214q40-22 80 0l18 122h-116z"/><path class="paper" d="M462 202q18 22 36 0l4 8q-22 26-44 0z"/><path class="yolk edge" d="M436 250h42l-6 58h-30z"/><path class="line" d="M448 252l3 54M458 252v54M468 252l-3 54"/>${each(5, (i) => `<circle class="paper edge" cx="${440 + i * 9}" cy="${[246, 240, 243, 239, 246][i]}" r="7"/>`)}<path class="ink" d="M470 280l22-10 6 12-26 12z"/>
+        ${head('<path class="ink" d="M447 188q-8-80 33-82 42 2 34 82l-14-4h-40z"/>', mood, '<path class="ink" d="M454 146q-2-32 26-34 16 0 26 30-14-2-22-12-10 14-30 16z"/>')}
+      </g>
+      ${each(6, (i) => `<path class="${i === 2 ? 'yolk' : 'paper'}" d="M${8 + i * 108} 400v-46q0-18 18-18h60q18 0 18 18v46z"/>`)}<rect class="ink" y="376" width="640" height="5"/>`;
+    },
+    gallery(mood) {
+      return `<rect class="ink" y="330" width="640" height="8"/><rect class="ink" x="34" y="40" width="176" height="150"/><rect class="paper" x="46" y="52" width="152" height="126"/><path class="ink" d="M46 178l44-74 26 38 20-26 62 62z"/><circle class="yolk" cx="164" cy="82" r="15"/><path class="paper" d="M80 122l10-18 13 18-8 6-6-5-5 6z"/>
+      <rect class="yolk edge" x="240" y="56" width="92" height="124"/><circle class="ink" cx="286" cy="104" r="24"/><path class="paper" d="M262 180l24-58 24 58z"/><rect class="paper edge" x="352" y="92" width="50" height="62"/><path class="line" d="M362 142l12-34 10 22 8-12"/>
+      <circle class="paper edge" cx="590" cy="92" r="28"/><path class="ink" d="M574 84h8l4-6h10l4 6h8v20h-34z"/><circle class="paper" cx="591" cy="94" r="6"/><path class="line" d="M571 72l38 40"/>
+      <g transform="translate(46 99) scale(.7)"><path class="paper edge" d="M94 236h96v94H94z"/><path class="ink" d="M118 236q-18-30 6-44-6-16 18-16t18 16q24 14 6 44z"/><path class="line on-ink" d="M122 206h40"/></g>
+      <g class="who">
+        <path class="ink" d="M458 320h20v66h-24zM482 320h20l4 66h-24z"/><path class="coat" d="M440 212q40-22 80 0l20 74-18 8-14-36 4 66h-64l4-66-2-6-34-30 10-14 24 22z"/><path class="ink" d="M456 206l10-4 14 44 14-44 10 4 4 118h-56z"/><path class="paper" d="M466 202l14 40 14-40q-14 10-28 0z"/><path class="yolk edge" d="M488 262h20v13h-20z"/><path class="line" d="M418 226l-18-16"/>
+        ${head('<path class="ink" d="M450 168q-8-58 30-60 40 2 31 60l-8 8h-46z"/><path class="ink" d="M500 160q20 6 14 28-16 4-22-14z"/>', mood, '<path class="ink" d="M454 146q0-28 28-26 20 2 24 24-16 0-24-12-8 12-28 14z"/>')}
+      </g>
+      ${each(3, (i) => `<rect class="ink" x="${236 + i * 78}" y="274" width="6" height="82"/><circle class="yolk edge" cx="${239 + i * 78}" cy="272" r="7"/><path class="ink" d="M${227 + i * 78} 356h24v7h-24z"/>`)}<path class="line" d="M239 284q39 40 78 0M317 284q39 40 78 0"/>`;
+    },
+    cafe(mood) {
+      return `<rect class="ink" x="30" y="30" width="346" height="196"/><path class="paper" d="M52 226v-94h72v94zM236 226v-118h88v118z"/><path class="yolk" d="M136 226v-60h88v60z"/><path class="ink" d="M64 148h20v20H64zM94 148h20v20H94zM64 180h20v20H64zM94 180h20v20H94zM252 126h22v22h-22zM286 126h22v22h-22zM252 164h22v22h-22zM286 164h22v22h-22z"/><path class="string" d="M60 52l-7 18M108 62l-7 18M160 48l-7 18M210 66l-7 18M262 50l-7 18M340 60l-7 18M188 104l-7 18M146 108l-7 18"/><rect class="paper" x="200" y="30" width="7" height="196"/><rect class="ink" x="20" y="224" width="366" height="9"/>
+      <path class="line" d="M592 0v62"/><path class="yolk edge" d="M560 92q4-32 32-32t32 32z"/><rect class="paper edge" x="566" y="140" width="56" height="70"/><path class="line" d="M576 158h36M576 172h36M576 186h22"/>
+      <g class="who">
+        <path class="yolk edge" d="M438 216q42-26 84 0l16 116H422z"/><path class="line" d="M458 204q22 20 44 0M456 214q24 22 48 0M446 262l12 34M514 262l-12 34"/><path class="paper edge" d="M456 296h42v10q0 24-21 24t-21-24z"/><path class="line" d="M498 304q12 0 10 9t-13 7M468 286q-6-8 0-14M482 286q-6-8 0-14"/>
+        ${head('<path class="ink" d="M446 204q-8-94 34-96 44 2 36 96l-16 2h-40z"/>', mood, '<path class="ink" d="M454 150q-2-36 26-34 26 0 27 34-14-8-20-24-10 20-33 24z"/>')}
+      </g>
+      <rect class="paper" y="330" width="640" height="70"/><rect class="ink" y="330" width="640" height="8"/><path class="paper edge" d="M170 288h44v14q0 26-22 26t-22-26z"/><path class="line" d="M214 296q14 0 11 10t-15 8M156 330h72M184 278q-6-8 0-14M200 278q-6-8 0-14"/><path class="yolk edge" d="M284 330l8-34h46l22 34z"/><path class="line" d="M288 314h62M270 332h102"/><path class="paper edge" d="M74 316h52v14H74z"/><path class="line" d="M84 316l8-12 10 12"/>`;
+    },
+    roadside(mood) {
+      return `<path class="ink" d="M0 236v-94h70v-46h74v72h52v-38h78v106z"/>${each(4, (i) => `<rect class="paper" x="${[18, 86, 110, 222][i]}" y="${[166, 114, 114, 152][i]}" width="14" height="18"/>`)}<rect class="yolk" x="244" y="152" width="14" height="18"/><rect class="ink" y="234" width="640" height="7"/>
+      <rect class="ink" x="352" y="112" width="7" height="190"/><rect class="ink" x="332" y="28" width="46" height="106"/><circle class="yolk" cx="355" cy="48" r="13"/><circle class="paper" cx="355" cy="81" r="13"/><circle class="paper" cx="355" cy="114" r="13"/>
+      <rect class="ink" x="592" y="116" width="7" height="190"/><circle class="paper edge" cx="595" cy="92" r="32"/><circle class="line" cx="595" cy="92" r="25"/><text class="menu" x="595" y="101">50</text>
+      <path class="ink" d="M0 306h640v94H0z"/>${each(5, (i) => `<rect class="paper" x="${16 + i * 134}" y="374" width="72" height="8"/>`)}
+      <g class="who">
+        <path class="paper edge" d="M456 300h22v56h-28zM482 300h22l6 56h-28z"/><path class="coat" d="M442 212q38-22 76 0l22 72-18 8-14-34 4 48h-64l4-52-6-10-36-14 6-18 36 12z"/><path class="yolk edge" d="M452 212l14-8 14 28 14-28 14 8 2 88h-60z"/><path class="paper" d="M450 262h60v10h-60z"/><path class="ink" d="M400 214l10-32 8 3-8 32z"/>
+        ${head('<path class="ink" d="M452 170q-6-50 28-52 36 2 28 52l-8 6h-42z"/>', mood, '<path class="ink" d="M446 128q6-24 34-24t34 24l-8 14h-52z"/><path class="paper" d="M450 132h60v6h-60z"/><path class="yolk edge" d="M480 109l7 7-7 9-7-9z"/><path class="ink" d="M450 142q30-10 60 0l-4 6q-26-8-52 0z"/>')}
+      </g>
+      <circle class="paper edge" cx="124" cy="340" r="25"/><circle class="ink" cx="124" cy="340" r="9"/><circle class="paper edge" cx="274" cy="340" r="25"/><circle class="ink" cx="274" cy="340" r="9"/><path class="yolk edge" d="M96 318q4-36 40-38h64l10 34h26l-10-74 16-4 24 78q22 4 24 22h-30l-8-6H150q-8-26-54-12z"/><path class="ink" d="M126 268h78v13h-78z"/><path class="line" d="M226 240l-20-8M242 238l14-14"/><circle class="paper edge" cx="260" cy="218" r="8"/><path class="paper edge" d="M150 268q0-26 24-26t24 26z"/><path class="line" d="M156 256h36"/>`;
+    },
+    homeland(mood) {
+      return `<rect class="ink" x="28" y="36" width="190" height="136"/><path class="paper" d="M28 172v-24l48-46 34 30 40-48 68 66v22z"/><circle class="yolk" cx="66" cy="66" r="14"/><rect class="paper" x="120" y="36" width="6" height="136"/><rect class="ink" x="18" y="170" width="210" height="9"/>
+      <rect class="yolk edge" x="258" y="38" width="54" height="54"/><text class="menu" x="285" y="74" style="font-size:26px">春</text><rect class="paper edge" x="334" y="48" width="62" height="76"/><circle class="ink" cx="354" cy="78" r="8"/><circle class="ink" cx="376" cy="78" r="8"/><path class="ink" d="M342 112q12-28 24 0zM364 112q12-28 24 0z"/>
+      <rect class="ink" x="562" y="40" width="78" height="290"/><rect class="paper" x="572" y="50" width="68" height="280"/><path class="line" d="M572 142h68M572 236h68"/>
+      <g class="who">
+        <path class="coat" d="M438 214q42-22 84 0l18 72-16 10-10-32 4 72h-76l4-72-10 32-16-10z"/><path class="yolk edge" d="M456 246h48l8 90h-64z"/><path class="line" d="M462 246l-6-40M498 246l6-40M480 204v42"/>${each(3, (i) => `<circle class="ink" cx="480" cy="${212 + i * 12}" r="2.5"/>`)}
+        ${head('<path class="paper edge" d="M450 164q-6-52 30-54 38 2 30 54l-8 8h-44z"/><circle class="paper edge" cx="480" cy="104" r="14"/>', mood, '<path class="paper edge" d="M454 144q4-26 26-26t27 26q-27-14-53 0z"/><circle class="line" cx="470" cy="157" r="9"/><circle class="line" cx="491" cy="157" r="9"/><path class="line" d="M479 157h3"/>')}
+      </g>
+      <rect class="paper" y="330" width="640" height="70"/><rect class="ink" y="330" width="640" height="8"/><path class="ink" d="M196 292h112q-4 38-56 38t-56-38z"/><path class="line" d="M226 280q-7-10 0-18M252 280q-7-10 0-18M278 280q-7-10 0-18"/><path class="paper edge" d="M56 306h64q-4 24-32 24t-32-24z"/><path class="yolk edge" d="M62 306q26-26 52 0z"/><path class="line" d="M130 326l44-26M134 330l46-20"/><path class="paper edge" d="M330 310h70q-6 20-35 20t-35-20z"/>${each(3, (i) => `<circle class="yolk edge" cx="${348 + i * 17}" cy="${[303, 297, 303][i]}" r="9"/>`)}`;
+    },
+    picnic(mood) {
+      return `<circle class="yolk edge" cx="312" cy="70" r="26"/><path class="ink" d="M92 258v-76h18v76z"/><path class="ink" d="M36 178q-16-34 16-48-2-40 40-40 18-30 50-8 36-2 32 34 26 18 6 46-10 26-44 18H64q-24 4-28-2z"/><path class="paper edge" d="M560 90q-14 0-14-12t16-12q4-16 22-12 16-10 24 6 18 0 18 16 0 14-16 14z"/>
+      <path class="ink" d="M0 262q160-34 330-10t310-6v154H0z"/>${each(7, (i) => `<path class="string" d="M${30 + i * 94} ${[292, 284, 280, 282, 276, 384, 290][i]}l4-12M${38 + i * 94} ${[292, 284, 280, 282, 276, 384, 290][i]}l6-9"/>`)}
+      <path class="paper" d="M70 384l54-88h300l70 88z"/>${each(6, (i) => `<path class="yolk" d="M${124 + i * 50} 296h25l${-3 + i * 3} 88h-${32}z"/>`)}<path class="line" d="M70 384l54-88h300l70 88z"/>
+      <g class="who">
+        <path class="yolk edge" d="M444 216q36-22 72 0l20 66-18 10-10-28 6 40h-68l6-40-10 28-18-10z"/><path class="line" d="M462 204q18 18 36 0"/><path class="paper edge" d="M436 304q44-24 90 0l28 48q-74 30-146 0z"/><path class="line" d="M480 296v60M456 304l-14 46M506 304l16 46"/>
+        ${head('<path class="ink" d="M449 168q-6-56 31-58 38 2 31 58l-8 8h-48z"/><path class="ink" d="M452 160q-20 14-14 44 18-8 20-34zM508 160q20 14 14 44-18-8-20-34z"/>', mood, '<path class="ink" d="M455 146q2-24 26-24t25 24q-14-6-25-14-10 10-26 14z"/><circle class="yolk edge" cx="447" cy="170" r="5"/><circle class="yolk edge" cx="513" cy="170" r="5"/>')}
+      </g>
+      <path class="paper edge" d="M154 300h92v44h-92z"/><path class="line" d="M162 300q38-56 76 0M154 314h92M154 329h92M177 300v44M200 300v44M223 300v44"/><path class="paper edge" d="M286 356l24-28 26 28z"/><path class="line" d="M292 349h36"/><path class="ink" d="M366 312h22v38h-22z"/><path class="paper" d="M370 322h14v14h-14z"/><circle class="paper edge" cx="268" cy="348" r="10"/>`;
     }
   };
   const scene = (mood) => `<svg class="talk-scene ${mood}" viewBox="0 0 640 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect class="paper" width="640" height="400"/>${SCENES[place().id](mood)}</svg>`;

@@ -171,7 +171,8 @@
       key: 'speakpace.v1',
       summarize(d) {
         const lv = (d && d.levels) || {};
-        const cleared = Object.values(lv).filter((l) => l && l.sprint && l.sprint.cleared).length;
+        const done = (re) => Object.entries(lv).filter(([id, l]) => re.test(id) && l && l.sprint && l.sprint.cleared).length;
+        const cleared = done(/^L\d$/), books = [3, 4].map((n) => [n, done(new RegExp(`^B${n}-`))]).filter(([, c]) => c); // a textbook's levels are a track of their own, outside the score
         // A cleared lesson counts fully. An open one counts for its steps: learn 10%, recognize 20%, arrange 20%, produce 40%.
         const items = (d && d.items) || {};
         const part = Object.entries(lv).filter(([id]) => /^L\d$/.test(id)).reduce((sum, [id, l]) => {
@@ -189,7 +190,7 @@
         const t = arr(d && d.log).map((e) => num(e && e.t)).filter((x) => x);
         return {
           score: d && d.levels ? Math.round((part / 8) * 100) : null,
-          stats: [['LEVELS CLEARED', `${cleared}/8`], ['REPS TODAY', today.reps || 0], ['ROUNDS', t.length]],
+          stats: [['LEVELS CLEARED', `${cleared}/8${books.map(([n, c]) => ` + ${c}/7 BOOK ${n}`).join('')}`], ['REPS TODAY', today.reps || 0], ['ROUNDS', t.length]],
           last: t.length ? Math.max(...t) : null,
           days: t
         };

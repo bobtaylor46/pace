@@ -18,6 +18,9 @@
   const DIRS = { 'en-zh': 'EN → 中文', 'zh-en': '中文 → EN' };
   const STYLES = { choose: 'CHOOSE', type: 'TYPE', aloud: 'ALOUD' };
   const LEVELS = { 1: 'EVERYDAY', 2: 'OUT & ABOUT', 3: 'WORK & OPINIONS', 4: 'HARDER' };
+  const LAB = Object.keys(LEVELS).length; // the levels after these are a textbook's
+  Object.values(window.SP_BOOKS || {}).forEach((b) => b.tiers.forEach(([t, name]) => { LEVELS[t] = name; }));
+  const levelName = (n) => (n > LAB ? LEVELS[n] : `LEVEL ${n} · ${LEVELS[n]}`), after = (n) => (n !== LAB && LEVELS[n + 1] ? n + 1 : null);
 
   let cur = null;     // the question on screen: { dir, w, state: 'level' | 'check' | 'intro' | 'ask' | 'result' | 'empty', opts, ok, before }
   let last = null;    // last word asked, so it isn't asked twice running
@@ -332,7 +335,7 @@
     </div>`;
   }
 
-  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">LEVEL ${n} · ${name}</button>`).join('')}${window.SPTexts.all().map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
+  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">${levelName(+n)}</button>`).join('')}${window.SPTexts.all().map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
 
   function lists(dir) {
     const { $, $$, esc } = K();
@@ -422,9 +425,9 @@
     return `<section class="panel drill-card">
       <div class="drill-top tabular"><span>CHOOSE A LEVEL</span><span>${DIRS[dir]}</span></div>
       <p class="prose">Next, a quick check asks which words you already know. Those are left out. You can change level any time.</p>
-      <div class="opt-grid">${Object.entries(LEVELS).map(([n, name]) => {
+      <div class="opt-grid level-grid">${Object.entries(LEVELS).map(([n, name]) => {
         const ws = WORDS.filter((w) => w.tier === +n), mine = everyActive(dir).filter((w) => w.tier === +n).length;
-        return `<button class="opt-btn" data-set-level="${n}"><span class="kbd">${n}</span><span class="opt-main"><span class="opt-en">${name}</span>
+        return `<button class="opt-btn" data-set-level="${n}">${n < 10 ? `<span class="kbd">${n}</span>` : '<span class="kbd none">·</span>'}<span class="opt-main"><span class="opt-en">${name}</span>
           <small>${ws.length} words${mine ? ` · ${mine} active` : ''} · ${ws.filter((_, i) => i % 11 === 2).slice(0, 4).map((w) => esc(w.zh)).join('、')}</small></span></button>`;
       }).join('')}</div>
     </section>`;
@@ -436,13 +439,13 @@
     const mine = active(dir).filter((x) => stats(dir, x).checked), first = mine.length < START;
     const todo = t ? t.prog(dir).todo.length + t.prog(dir).active.length : 0, left = t ? unchecked(dir).length : 0;
     return `<section class="panel drill-card">
-      <div class="drill-top tabular"><span>WORD CHECK · ${t ? esc(t.title) : `LEVEL ${lv}`}</span><span>${t ? `${left} LEFT TO CHECK · ${todo} TO LEARN` : first ? `WORDS TO LEARN: ${mine.length}/${START}` : 'LOOKING FOR YOUR NEXT WORD'}</span></div>
+      <div class="drill-top tabular"><span>WORD CHECK · ${t ? esc(t.title) : lv > LAB ? LEVELS[lv] : `LEVEL ${lv}`}</span><span>${t ? `${left} LEFT TO CHECK · ${todo} TO LEARN` : first ? `WORDS TO LEARN: ${mine.length}/${START}` : 'LOOKING FOR YOUR NEXT WORD'}</span></div>
       <div class="q-label">${toZh ? 'Can you say this in Chinese?' : 'Do you know what this means?'}</div>
       ${toZh ? `<div class="cue-en">${esc(w.en)}</div>` : `<div class="cue-zh vocab-cue">${sayBtn(w.zh)}<div><div>${esc(w.zh)}</div>${py(w.py)}</div></div>`}
       <div class="action-row"><button class="btn btn-secondary btn-lg" id="know-yes">I KNOW IT [1]</button><button class="btn btn-secondary btn-lg" id="know-no">I DON'T [2]</button>${t && todo ? `<button class="btn btn-ghost" id="check-stop">START WITH THESE ${todo}</button>` : ''}</div>
       ${prev ? `<div class="check-last"><span><span class="zh">${esc(prev.w.zh)}</span> <span class="py">${esc(prev.w.py)}</span> <span class="en">${esc(prev.w.en)}</span></span>
         <span class="loop-hint">${prev.knew ? 'LEFT OUT' : 'TO LEARN'}</span><button class="btn btn-ghost btn-sm" id="know-undo">UNDO [Z]</button></div>` : ''}
-      <p class="loop-hint order-help">${t ? 'Words you already mastered are not asked' : 'Known words stay out of the randomizer'}${LEVELS[lv + 1] ? ` · TOO EASY? PICK LEVEL ${lv + 1} ABOVE` : ''}</p>
+      <p class="loop-hint order-help">${t ? 'Words you already mastered are not asked' : 'Known words stay out of the randomizer'}${!t && after(lv) ? ` · TOO EASY? PICK ${lv > LAB ? LEVELS[lv + 1] : `LEVEL ${lv + 1}`} ABOVE` : ''}</p>
     </section>`;
   }
 
@@ -455,9 +458,9 @@
 
   function emptyHTML() {
     const lv = data(cur.dir).level;
-    return `<section class="panel drill-card"><div class="drill-top tabular"><span>LEVEL ${lv} · ${LEVELS[lv]}</span></div>
+    return `<section class="panel drill-card"><div class="drill-top tabular"><span>${levelName(lv)}</span></div>
       <div class="cue-en">You already know every word in this level.</div>
-      <div class="action-row">${LEVELS[lv + 1] ? `<button class="btn btn-primary" data-set-level="${lv + 1}">GO TO LEVEL ${lv + 1}</button>` : '<span class="loop-hint">This is the last level. Put words back from the list below to practise them.</span>'}</div></section>`;
+      <div class="action-row">${after(lv) ? `<button class="btn btn-primary" data-set-level="${lv + 1}">GO TO ${lv > LAB ? LEVELS[lv + 1] : `LEVEL ${lv + 1}`}</button>` : '<span class="loop-hint">This is the last level. Put words back from the list below to practise them.</span>'}</div></section>`;
   }
 
   // An example from the lab: the shortest sentence with the word in it (and not only inside a longer word).
@@ -539,7 +542,7 @@
     return `<article class="module-card">
       <div class="module-top"><span class="module-tag">VOCAB // ${WORDS.length} WORDS</span></div>
       <h3>VOCABULARY BUILDER</h3>
-      <p>${Object.keys(LEVELS).length} levels. Skip what you know, start with ${START} words, master them and one more joins.</p>
+      <p>${LAB} levels${Object.values(window.SP_BOOKS || {}).map((b) => `, and the words of ${b.name[0] + b.name.slice(1).toLowerCase()}`).join('')}. Skip what you know, start with ${START} words, master them and one more joins.</p>
       <div class="phase-strip two">${Object.entries(DIRS).map(bar).join('')}</div>
       <div class="action-row wm-card"><button class="btn btn-secondary" data-go="vocab">OPEN VOCABULARY</button><button class="btn btn-secondary" data-aloud-open>ASK ME ALOUD</button><button class="btn btn-ghost" data-map-open>MY WORD MAP</button></div>
     </article>`;
@@ -593,7 +596,7 @@
     },
     // Words the learner is still on the way to: the whole word list and the unknown words of the texts, minus the mastered ones.
     ahead() {
-      const have = new Set(this.mastered().map((w) => w.zh)), out = new Set(WORDS.map((w) => w.zh));
+      const have = new Set(this.mastered().map((w) => w.zh)), out = new Set(WORDS.filter((w) => w.tier <= LAB || this.state(w) !== 'none').map((w) => w.zh)); // a textbook's words count once you start them
       window.SPTexts.all().forEach((t) => Object.keys(DIRS).forEach((dir) => { const p = t.prog(dir); p.active.concat(p.todo).forEach((z) => out.add(z)); }));
       have.forEach((z) => out.delete(z));
       return out;

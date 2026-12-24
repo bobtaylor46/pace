@@ -17,22 +17,28 @@
   const routed = new Map(); // layout → lines, so coming back is instant
 
   /* ───────────── Words, lines, sentences ───────────── */
+  // Two maps: the lab's own words, and those of a textbook (state.mapBook: its number). BOOKS: tier → book.
+  const BOOKS = new Map(Object.entries(window.SP_BOOKS || {}).flatMap(([n, b]) => b.tiers.map(([t]) => [t, n])));
+  const bookOf = (w) => BOOKS.get(w.tier) || null;
+  const book = () => (M.books || {})[S.state.mapBook] || null;
+  const mine = () => { const n = book() ? S.state.mapBook : null; return VO().words().filter((w) => bookOf(w) === n); };
   function districts() {
-    const list = VO().words(), seated = new Set(M.districts.flatMap((d) => d[1].join(' ').split(' ')));
+    if (book()) return book().districts.map(([name, seats]) => ({ name, seats }));
+    const list = mine(), seated = new Set(M.districts.flatMap((d) => d[1].join(' ').split(' ')));
     const out = M.districts.map(([name, rows]) => ({ name, seats: rows.flatMap((r) => r.split(' ')) }));
     const late = list.filter((w) => !seated.has(w.zh)).map((w) => w.zh);
     if (late.length) out[out.length - 1].seats.push(...late);
-    const mine = VO().fromTexts();
-    if (mine.length) out.push({ name: 'FROM YOUR TEXTS', seats: mine.map((w) => w.zh) });
+    const own = VO().fromTexts();
+    if (own.length) out.push({ name: 'FROM YOUR TEXTS', seats: own.map((w) => w.zh) });
     return out;
   }
   // char → its words. A character whose words are all on another line too (器 inside 機器…) adds nothing.
-  function families(words) {
+  function families(words, at = book()) {
     const by = new Map();
     words.forEach((zh) => new Set(zh).forEach((c) => { if (/[\u3400-\u9fff]/.test(c)) by.set(c, (by.get(c) || []).concat(zh)); }));
     const all = Array.from(by, ([c, ws]) => ({ c, ws })).filter((f) => f.ws.length > 1);
     return all.filter((f, i) => !all.some((g, j) => g !== f && f.ws.every((w) => g.ws.includes(w)) && (g.ws.length > f.ws.length || j < i)))
-      .map((f) => { const [mean, odd] = M.lines[f.c] || ['']; return Object.assign(f, { mean, odd: odd ? odd.split(' ').filter((w) => f.ws.includes(w)) : [] }); });
+      .map((f) => { const [mean, odd] = (at && at.lines[f.c]) || M.lines[f.c] || ['']; return Object.assign(f, { mean, odd: odd ? odd.split(' ').filter((w) => f.ws.includes(w)) : [] }); });
   }
   let bank = null; // the lab's sentences, each with the listed words in it
   function sentences() {
@@ -54,8 +60,8 @@
   // The word that connects the most to what you know: lines first, then sentences it completes; easier levels first.
   function nextStop(fams) {
     const st = new Map(VO().words().map((w) => [w.zh, VO().state(w)])), is = (z) => known(st.get(z));
-    const top = Math.max(1, ...VO().words().filter((w) => st.get(w.zh) !== 'none').map((w) => w.tier));
-    const all = VO().words().filter((w) => VO().open(w)), near = all.filter((w) => w.tier <= top); // stay on the levels already started
+    const top = Math.max(1, ...mine().filter((w) => st.get(w.zh) !== 'none').map((w) => w.tier));
+    const all = mine().filter((w) => VO().open(w)), near = all.filter((w) => w.tier <= top); // stay on the levels already started
     let best = null;
     (near.length ? near : all).forEach((w) => {
       const lines = fams.filter((f) => f.ws.includes(w.zh));
@@ -71,7 +77,7 @@
   function news(w, before) {
     if (known(before)) return '';
     const st = new Map(VO().words().map((x) => [x.zh, VO().state(x)])), is = (z) => known(st.get(z));
-    const out = families(VO().words().map((x) => x.zh)).filter((f) => f.ws.includes(w.zh)).map((f) => ({ c: f.c, ws: f.odd.includes(w.zh) ? [] : f.ws.filter((z) => z !== w.zh && is(z) && !f.odd.includes(z)) })).filter((x) => x.ws.length).slice(0, 2)
+    const out = families(VO().words().filter((x) => bookOf(x) === bookOf(w)).map((x) => x.zh), (M.books || {})[bookOf(w)]).filter((f) => f.ws.includes(w.zh)).map((f) => ({ c: f.c, ws: f.odd.includes(w.zh) ? [] : f.ws.filter((z) => z !== w.zh && is(z) && !f.odd.includes(z)) })).filter((x) => x.ws.length).slice(0, 2)
       .map((x) => `${x.c} links it to ${x.ws.slice(0, 3).join('、')}`);
     const n = using(w.zh).filter((s) => ready(s, is)).length;
     if (n) out.push(`${n} more sentence${n > 1 ? 's' : ''} whose words you know`);
@@ -188,17 +194,18 @@
     const cols = colsFor($('#map-box').clientWidth), lay = layout(cols), words = Array.from(lay.stops.keys()), fams = families(words);
     const sig = cols + ':' + words.join();
     if (!routed.has(sig)) routed.set(sig, route(lay, fams));
-    const legs = routed.get(sig), st = new Map(words.map((z) => [z, VO().state(wordOf(z))])), is = (z) => known(st.get(z));
+    const legs = routed.get(sig), st = new Map(VO().words().map((w) => w.zh).concat(words).map((z) => [z, VO().state(wordOf(z))])), is = (z) => known(st.get(z));
     const next = nextStop(fams);
     drawn = { cols, lay, fams, legs, st, next };
-    if (sel && sel.zh && !st.has(sel.zh)) sel = null;
+    if (sel && (sel.zh ? !lay.stops.has(sel.zh) : !fams.some((f) => f.c === sel.line))) sel = null;
     if (!sel && next) sel = { zh: next.w.zh, quiet: true }; // shown first, without dimming the rest
 
-    const n = (s) => words.filter((z) => st.get(z) === s).length, sents = sentences(), rs = sents.filter((s) => ready(s, is)).length;
+    const n = (s) => words.filter((z) => st.get(z) === s).length, here = new Set(words), sents = sentences().filter((s) => s.words.some((z) => here.has(z))), rs = sents.filter((s) => ready(s, is)).length;
     const lines = fams.filter((f) => f.ws.length > 2).map((f) => Object.assign({ n: f.ws.filter(is).length }, f)).sort((a, b) => b.n / b.ws.length - a.n / a.ws.length || b.ws.length - a.ws.length);
     const links = legs.filter((g) => is(g.a) && is(g.b)).length;
     const cell = (label, a, b) => `<div class="phase-cell"><span>${label}</span><strong class="tabular">${a}/${b}</strong><div class="bar-track"><div class="bar-fill" style="width:${b ? (a / b) * 100 : 0}%"></div></div></div>`;
     $('#map-top').innerHTML = `
+      ${M.books ? `<div class="chips wm-books" role="group" aria-label="Which words">${[['', 'LAB WORDS']].concat(Object.entries(M.books).map(([k, b]) => [k, b.name])).map(([k, name]) => { const on = (book() ? S.state.mapBook : '') === k; return `<button class="chip ${on ? 'active' : ''}" aria-pressed="${on}" data-book="${k}">${name}</button>`; }).join('')}</div>` : ''}
       <div class="phase-strip vocab-stats wm-stats">${cell('YOU CAN SAY', n('say'), words.length)}${cell('YOU KNOW', n('say') + n('read'), words.length)}${cell('LINKS OPEN', links, legs.length)}${cell('SENTENCES READY', rs, sents.length)}</div>
       <div class="wm-key"><span><i class="k-say"></i>you can say it</span><span><i class="k-read"></i>you recognise it</span><span><i class="k-learn"></i>learning</span><span><i class="k-none"></i>not yet</span><span><i class="k-next"></i>next stop</span><span><i class="k-odd"></i>same character, different meaning</span></div>
       <details class="wm-lines"><summary>LINES (${lines.length}): PICK A CHARACTER TO FOLLOW IT</summary><div class="chips">${lines.map((f) => `<button class="chip" data-line="${esc(f.c)}" aria-pressed="false"><span class="zh">${esc(f.c)}</span> <span class="tabular">${f.n}/${f.ws.length}</span></button>`).join('')}</div></details>`;
@@ -217,10 +224,13 @@
     $$('[data-enter]').forEach((g) => { g.onclick = () => window.SPTalk.enter(g.dataset.enter); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } }; });
     $$('[data-stop]').forEach((g) => { g.onclick = () => choose({ zh: g.dataset.stop }); g.onkeydown = walk; });
     $$('[data-line]').forEach((b) => { b.onclick = () => choose({ line: b.dataset.line }); });
+    $$('[data-book]').forEach((b) => { b.onclick = () => { turnTo(b.dataset.book); K().$(`[data-book="${b.dataset.book}"]`).focus(); }; });
     mark();
   }
 
+  function turnTo(n) { S.state.mapBook = n || null; S.save(); sel = null; draw(); }
   function choose(to, focus) {
+    if (to.zh && !drawn.lay.stops.has(to.zh)) turnTo(bookOf(wordOf(to.zh))); // it is on the other map
     sel = to;
     mark();
     if (focus) K().$(`[data-stop="${to.zh}"]`).focus();

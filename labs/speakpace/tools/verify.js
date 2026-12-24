@@ -5,9 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const G = require('../js/speech.js');
 global.window = {};
-new Function('window', fs.readFileSync(path.join(__dirname, '../js/content.js'), 'utf8'))(global.window);
-new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-more.js'), 'utf8'))(global.window);
-new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-extra.js'), 'utf8'))(global.window);
+// In the order of index.html: the book files add to the lists of the others.
+['content', 'content-more', 'content-extra', 'content-words', 'content-order', 'content-map', 'content-book', 'content-book3', 'content-book4'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(global.window));
 
 let bad = 0, checks = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
@@ -35,7 +34,6 @@ for (const lv of window.SP_LEVELS) {
 }
 
 // Vocabulary and sentence tiles: both must come from the sentences above.
-['content-words', 'content-order'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(global.window));
 const check = (ok, m) => { checks++; if (!ok) fail(m); };
 const bare = (t) => t.replace(/[，。？！、\s]/g, '');
 const plain = (t) => t.toLowerCase().replace(/[^\p{L}']/gu, '');
@@ -44,9 +42,10 @@ for (const lv of window.SP_LEVELS) for (const p of lv.patterns) {
   p.ex.forEach(([zh, pin]) => sentences.set(bare(zh), pin));
   p.drills.forEach(([, zh, pin]) => sentences.set(bare(zh), pin));
 }
+const TIERS = [1, 2, 3, 4].concat(Object.values(window.SP_BOOKS).flatMap((b) => b.tiers.map((t) => t[0])));
 const zhSeen = new Set(), enSeen = new Map();
 for (const [tier, zh, pin, en, also, alt] of window.SP_WORDS) {
-  check([1, 2, 3, 4].includes(tier) && zh && pin && en, `word ${zh} is incomplete`);
+  check(TIERS.includes(tier) && zh && pin && en, `word ${zh} is incomplete`);
   [zh].concat(alt ? alt.split('|') : []).forEach((w) => { check(!zhSeen.has(w), `word ${w} is listed twice`); zhSeen.add(w); });
   new Set([en].concat(also ? also.split('|') : [])).forEach((m) => { check(!enSeen.has(m), `meaning "${m}" is shared by ${enSeen.get(m)} and ${zh}`); enSeen.set(m, zh); });
   check([...sentences].some(([s, p]) => s.includes(zh) && plain(p).includes(plain(pin))), `word ${zh} (${pin}) is not in any sentence`);
@@ -82,9 +81,8 @@ for (const lv of window.SP_LEVELS) for (const p of lv.patterns) {
   check(n >= 3, `${lv.id} ${p.id} has only ${n} sentences to arrange`);
 }
 // Word map: every word has exactly one seat, and every line note belongs to words that exist and hold the character.
-new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-map.js'), 'utf8'))(global.window);
 const seats = window.SP_MAP.districts.flatMap(([, rows]) => rows.flatMap((r) => { check(r.split(' ').length === 4, `map row needs 4 seats: ${r}`); return r.split(' '); })).filter((z) => z !== '-');
-const listed = window.SP_WORDS.map((w) => w[1]);
+const listed = window.SP_WORDS.filter((w) => w[0] < 5).map((w) => w[1]);
 listed.forEach((z) => check(seats.filter((x) => x === z).length === 1, `${z} needs one seat in content-map.js`));
 seats.forEach((z) => check(listed.includes(z), `seat for an unknown word: ${z}`));
 Object.entries(window.SP_MAP.lines).forEach(([c, [mean, odd]]) => {
@@ -92,13 +90,20 @@ Object.entries(window.SP_MAP.lines).forEach(([c, [mean, odd]]) => {
   (odd || '').split(' ').filter(Boolean).forEach((z) => check(listed.includes(z) && z.includes(c), `line ${c}: ${z} is not on it`));
 });
 new Set(listed.flatMap((z) => Array.from(new Set(z)))).forEach((c) => { if (listed.filter((z) => z.includes(c)).length > 1) check(window.SP_MAP.lines[c] || c === '器', `no meaning for the line ${c}`); });
+// A textbook's words have a map of their own, a district per level.
+for (const [n, b] of Object.entries(window.SP_BOOKS)) {
+  const map = window.SP_MAP.books[n], ts = b.tiers.map((t) => t[0]), words = window.SP_WORDS.filter((w) => ts.includes(w[0])).map((w) => w[1]), sat = map.districts.flatMap((d) => d[1]);
+  check(words.length === sat.length && words.every((z) => sat.includes(z)), `book ${n}: words and seats differ`);
+  new Set(words.flatMap((z) => Array.from(new Set(z)))).forEach((c) => { if (words.filter((z) => z.includes(c)).length > 1) check(map.lines[c] || window.SP_MAP.lines[c], `book ${n}: no meaning for the line ${c}`); });
+  Object.entries(map.lines).forEach(([c, [, odd]]) => { check(words.filter((z) => z.includes(c)).length > 1, `book ${n}: line ${c} needs 2 words`); (odd || '').split(' ').filter(Boolean).forEach((z) => check(words.includes(z) && z.includes(c), `book ${n}, line ${c}: ${z} is not on it`)); });
+}
 // Conversations: the tiles must be able to build every sentence listed, and each good answer must use its pattern.
 new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-talk.js'), 'utf8'))(global.window);
 const patterns = new Map(window.SP_LEVELS.flatMap((lv) => lv.patterns.map((p) => [p.id, p])));
 let talkLines = 0;
 const drawn = fs.readFileSync(path.join(__dirname, '../js/talk.js'), 'utf8');
 for (const place of window.SP_TALK) {
-  check(window.SP_MAP.districts.some(([name]) => name === place.district), `${place.id}: no district ${place.district} on the map`);
+  check(window.SP_MAP.districts.concat(Object.values(window.SP_MAP.books).flatMap((b) => b.districts)).some(([name]) => name === place.district), `${place.id}: no district ${place.district} on the map`);
   check(drawn.includes(`    ${place.id}(mood) {`), `${place.id}: no picture in SCENES, js/talk.js`);
 }
 for (const place of window.SP_TALK) for (const talk of place.talks) for (const [i, t] of talk.turns.entries()) {
