@@ -66,7 +66,7 @@ SPEAKPACE word map (VOCAB → MY MAP): `labs/speakpace/js/content-map.js` seats 
 character means; `js/map.js` draws the lines. A new word needs a seat there (`verify.js` checks it).
 
 SPEAKPACE conversations: places on the word map with someone to talk to. The lines are in `labs/speakpace/js/content-talk.js` (format at
-the top), the screen and the picture of each place are in `js/talk.js`. Places: MRT STATION, BREAKFAST SHOP. Replies are arranged from tiles first, then said without them. The lab says an arranged reply out loud before the
+the top), the screen and the picture of each place are in `js/talk.js`. Places: MRT STATION and BREAKFAST SHOP (three talks each), CLASSROOM, NIGHT MARKET, OFFICE, GYM, SEASIDE, REPAIR SHOP and HOUSE PARTY (one each). Replies are arranged from tiles first, then said without them. The lab says an arranged reply out loud before the
 other person reacts, in a second voice (雲哲; `YOU` in `make-audio.py`). `verify.js` checks every reply.
 
 SPEAKPACE vocabulary, ALOUD: next to CHOOSE and TYPE. A voice asks for the word and you say the answer: 中文 → EN asks in Chinese and

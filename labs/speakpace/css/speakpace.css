@@ -282,7 +282,9 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 .talk-scene .sign { font-family: var(--zh); font-size: 20px; font-weight: 700; fill: var(--tk-paper); }
 .talk-scene .who { stroke-linejoin: round; }
 .talk-scene .menu { font-family: var(--zh); font-size: 19px; font-weight: 700; text-anchor: middle; fill: var(--tk-ink); }
-.talk-scene .steam, .talk-scene .on-ink { fill: none; stroke: var(--tk-paper); stroke-width: 3; stroke-linecap: round; }
+.talk-scene .steam, .talk-scene .on-ink, .talk-scene .string, .talk-scene .ring, .talk-scene .chalk { fill: none; stroke: var(--tk-paper); stroke-width: 3; stroke-linecap: round; }
+.talk-scene .ring { stroke-width: 6; }
+.talk-scene .chalk { stroke: #ffc928; stroke-width: 5; stroke-linejoin: round; }
 .talk-scene.puzzled .head { transform: rotate(-9deg); transform-origin: 480px 200px; }
 .talk-bubble { position: absolute; left: 4%; top: 27%; max-width: 62%; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; background: #eceeed; color: #15181a; border: 3px solid #15181a; }
 .talk-bubble::after { content: ''; position: absolute; right: -19px; top: 22px; border: 8px solid transparent; border-left-color: #15181a; }

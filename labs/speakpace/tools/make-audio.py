@@ -27,10 +27,11 @@ async def make(text, gate, voices):
         return True
     mine = text.startswith('you:')
     voice = YOU if mine else voices[text] if text in voices else VOICE if re.search('[\u3400-\u9fff]', text) else ENGLISH
+    voice, pitch, rate = (voice.split() + ['+0Hz', '+0%'])[:3] if ' ' in voice else (voice, '+0Hz', '+0%')  # 'name +10Hz -5%'
     async with gate:
         for wait in (1, 3, 8):
             try:
-                data = b''.join([c['data'] async for c in edge_tts.Communicate(text.removeprefix('you:'), voice).stream() if c['type'] == 'audio'])
+                data = b''.join([c['data'] async for c in edge_tts.Communicate(text.removeprefix('you:'), voice, pitch=pitch, rate=rate).stream() if c['type'] == 'audio'])
                 if len(data) > 2000:
                     path.write_bytes(data)
                     return True
