@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const G = require('../js/speech.js');
 const win = {};
-['content', 'content-more', 'content-extra', 'content-words', 'content-talk', 'content-book', 'content-book3', 'content-book4'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(win));
+['content', 'content-more', 'content-extra', 'content-words', 'content-talk', 'content-book', 'content-book3', 'content-book4', 'content-book5'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(win));
 const all = new Set();
 win.SP_LEVELS.forEach((lv) => lv.patterns.forEach((p) => { p.ex.forEach((e) => all.add(e[0])); p.drills.forEach((d) => all.add(d[1])); }));
 win.SP_WORDS.forEach((w) => G.askZh(w[1]).concat(G.askEn(w[3])).forEach((t) => all.add(t)));

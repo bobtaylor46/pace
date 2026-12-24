@@ -1,11 +1,11 @@
 /* SPEAKPACE // Adds a textbook to the lab: its levels, sentences to arrange, words and word map.
- * The books themselves are js/content-book3.js and content-book4.js (format at the top of content-book3.js).
+ * The books themselves are js/content-book3.js to content-book5.js (format at the top of content-book3.js).
  */
 (function () {
   const clean = (t) => t.replace(/\//g, ''), bare = (t) => t.replace(/[，。？！、；\s]/g, '');
   const list = (t) => (t || '').split(';').map((x) => x.trim()).filter(Boolean);
   window.SP_ADD_BOOK = (n, LEVELS, WORDS, LINES, limits) => {
-    const first = 5 + (n - 3) * 7, name = `BOOK ${n}`; // vocabulary levels: 1–4 are the lab's, 5–11 Book 3, 12–18 Book 4
+    const first = 5 + (n - 3) * 7, name = `BOOK ${n}`; // vocabulary levels: 1–4 are the lab's, 5–11 Book 3, 12–18 Book 4, 19–28 Book 5
     LEVELS.forEach(([code, title, lessons, summary, patterns], i) => {
       window.SP_LEVELS.push({
         id: `B${n}-${i + 1}`, book: n, lessons, code, title, band: `LESSONS ${lessons}`, limit: limits[i], summary,

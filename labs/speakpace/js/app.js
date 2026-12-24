@@ -299,7 +299,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
     const arr = (p) => VIEWS.arrange.progress(lv, p);
     $('#bench').innerHTML = `
       <p class="prose">Read each frame out loud with its examples. Play them, shadow the rhythm, then press <strong>DRILL</strong>: put its sentences in order, then say them on the spot.
-        ${st().pinyin ? '<span class="dim">Pinyin shows dictionary tones; 一 and 不 change tone in speech.</span>' : ''}</p>
+        ${st().pinyin ? `<span class="dim">${lv.book ? 'Pinyin shows 一 and 不 with the tone they have in speech.' : 'Pinyin shows dictionary tones; 一 and 不 change tone in speech.'}</span>` : ''}</p>
       <div class="modules-grid pattern-grid">${lv.patterns.map((p, k) => `
         <article class="module-card pattern-card">
           <div class="module-top"><span class="module-tag">P${pad2(k + 1)} // ${esc(p.gloss.toUpperCase())}</span><span class="module-best tabular">${pct(mastery(lv, p))}</span></div>

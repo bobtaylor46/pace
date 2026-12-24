@@ -6,7 +6,7 @@ const path = require('path');
 const G = require('../js/speech.js');
 global.window = {};
 // In the order of index.html: the book files add to the lists of the others.
-['content', 'content-more', 'content-extra', 'content-words', 'content-order', 'content-map', 'content-book', 'content-book3', 'content-book4'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(global.window));
+['content', 'content-more', 'content-extra', 'content-words', 'content-order', 'content-map', 'content-book', 'content-book3', 'content-book4', 'content-book5'].forEach((f) => new Function('window', fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8'))(global.window));
 
 let bad = 0, checks = 0;
 const fail = (m) => { bad++; console.log('FAIL', m); };
