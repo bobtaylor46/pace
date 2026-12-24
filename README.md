@@ -113,7 +113,7 @@ CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.
    <link rel="stylesheet" href="../../shared/pace-skin.css" />
    <link rel="stylesheet" href="../../shared/pace-nav.css" />
    ```
-   `pace-theme.js` sets the theme (NOTAN or NOTAN LIGHT) and the page wipe;
+   `pace-theme.js` sets the theme (NOTAN or TIMETABLE, each in light and dark) and the page wipe;
    `pace-skin.css` adds the depth, accent and motion; `pace-nav.css` styles the wipe and the ◂ PACE button.
    A lab with its own theme can skip `pace-skin.css`. Add `focus-mode` to `.app-shell` during
    timed drills and the background grid and grain switch off.

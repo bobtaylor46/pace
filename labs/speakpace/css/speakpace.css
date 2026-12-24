@@ -215,7 +215,7 @@ html[data-pace-mode="light"] :is(.py, .opt-btn .opt-py, .tile small) { color: #8
 .wm-key .k-read { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
 .wm-key .k-learn { background: radial-gradient(circle, var(--text) 0 2px, transparent 3px); }
 .wm-key .k-none { border-color: var(--text-dim); }
-.wm-key .k-next { border-color: #ffc928; border-width: 3px; outline: 1px solid var(--text); }
+.wm-key .k-next { border-color: var(--yellow, #ffc928); border-width: 3px; outline: 1px solid var(--text); }
 .wm-key .k-odd { width: 26px; height: 2px; border: 0; border-radius: 0 !important; background: repeating-linear-gradient(90deg, var(--text-muted) 0 3px, transparent 3px 8px); }
 .wm-lines { margin-bottom: 8px; }
 .wm-lines summary { cursor: pointer; padding: 8px 0; font-family: var(--font-mono); font-size: .8125rem; letter-spacing: .04em; color: var(--text-muted); }
@@ -235,7 +235,7 @@ html[data-pace-mode="light"] :is(.py, .opt-btn .opt-py, .tile small) { color: #8
 .wm-leg.lit.open path { stroke-width: 5; }
 .wm-leg.lit .edge { display: inline; stroke: var(--yolk-edge); stroke-width: 6; }
 .wm-leg.lit.open .edge { stroke-width: 8.5; }
-.wm { --yolk: #ffc928; --yolk-edge: var(--bg); }
+.wm { --yolk: var(--yellow, #ffc928); --yolk-edge: var(--bg); }
 html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 .wm-head { font-family: var(--font-mono); font-size: 14px; font-weight: 700; letter-spacing: .04em; fill: var(--text); }
 .wm-head tspan { font-weight: 400; fill: var(--text-muted); }
@@ -267,7 +267,7 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 
 /* CONVERSATIONS (talk.js) */
 .wm-go { cursor: pointer; outline: none; }
-.wm-go rect { fill: #ffc928; }
+.wm-go rect { fill: var(--yellow, #ffc928); }
 .wm-go text { font-family: var(--font-mono); font-size: 13px; font-weight: 700; text-anchor: middle; fill: #15181a; }
 .wm-go:focus-visible rect { stroke: var(--text); stroke-width: 3; }
 .talk { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
@@ -276,7 +276,7 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 .talk-scene .ink { fill: var(--tk-ink); }
 .talk-scene .paper, .talk-scene .coat { fill: var(--tk-paper); }
 .talk-scene .coat { stroke: var(--tk-ink); stroke-width: 3; }
-.talk-scene .yolk { fill: #ffc928; }
+.talk-scene .yolk { fill: var(--yellow, #ffc928); }
 .talk-scene .edge { stroke: var(--tk-ink); stroke-width: 3; }
 .talk-scene .line { fill: none; stroke: var(--tk-ink); stroke-width: 3; stroke-linecap: round; }
 .talk-scene .sign { font-family: var(--zh); font-size: 20px; font-weight: 700; fill: var(--tk-paper); }
@@ -284,7 +284,7 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 .talk-scene .menu { font-family: var(--zh); font-size: 19px; font-weight: 700; text-anchor: middle; fill: var(--tk-ink); }
 .talk-scene .steam, .talk-scene .on-ink, .talk-scene .string, .talk-scene .ring, .talk-scene .chalk { fill: none; stroke: var(--tk-paper); stroke-width: 3; stroke-linecap: round; }
 .talk-scene .ring { stroke-width: 6; }
-.talk-scene .chalk { stroke: #ffc928; stroke-width: 5; stroke-linejoin: round; }
+.talk-scene .chalk { stroke: var(--yellow, #ffc928); stroke-width: 5; stroke-linejoin: round; }
 .talk-scene.puzzled .head { transform: rotate(-9deg); transform-origin: 480px 200px; }
 .talk-bubble { position: absolute; left: 4%; top: 27%; max-width: 62%; display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; background: #eceeed; color: #15181a; border: 3px solid #15181a; }
 .talk-bubble::after { content: ''; position: absolute; right: -19px; top: 22px; border: 8px solid transparent; border-left-color: #15181a; }

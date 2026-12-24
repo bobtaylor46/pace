@@ -490,11 +490,12 @@
 
       ${heatmap(m)}`;
 
-    // NOTAN themes: the stage is a composition of all the labs (shared/pace-notan.js)
-    if (window.paceNotan) {
+    // The theme draws the stage: a composition of all the labs (shared/pace-notan.js) or a chart (shared/pace-timetable.js)
+    const drawStage = window.paceNotan || window.paceTimetable;
+    if (drawStage) {
       const up = next && next.row.lab.id;
-      window.paceNotan($('.lx-stage'), tiles.map((c) => ({ items: m.inCat(c.id).map(([r]) => ({
-        id: r.lab.id, name: cap(r.lab.name), href: `labs/${r.lab.id}/index.html`, next: r.lab.id === up, on: m.isWeek(r), score: r.last && Number.isFinite(r.score) ? Math.round(r.score) : null,
+      drawStage($('.lx-stage'), tiles.map((c) => ({ name: sentence(c.name), items: m.inCat(c.id).map(([r]) => ({
+        id: r.lab.id, name: cap(r.lab.name), href: `labs/${r.lab.id}/index.html`, next: r.lab.id === up, on: m.isWeek(r), days: (r.days || []).concat(r.last ? [r.last] : []), score: r.last && Number.isFinite(r.score) ? Math.round(r.score) : null,
         when: !r.last ? 'Not started' : daysSince(r.last) < 1 ? 'Today' : daysSince(r.last) === 1 ? 'Yesterday' : `${daysSince(r.last)} days ago`
       })) })).filter((g) => g.items.length));
     }

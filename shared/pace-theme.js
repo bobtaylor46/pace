@@ -1,7 +1,8 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: two whole-site palettes, NOTAN (dark, the default) and NOTAN LIGHT. The choice is stored in
+ * - THEMES: two whole-site themes, each in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
+ *   TIMETABLE (light) and TIMETABLE NIGHT. The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
- *   Both use one accent everywhere: a lab or category has no colour of its own.
+ *   Each uses one accent everywhere: a lab or category has no colour of its own.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
  *   (the hub and the ◂ PACE button set sessionStorage 'pace-wipe' to the wipe's color before leaving).
  */
@@ -39,6 +40,20 @@
       bg: '#e3e7e6', elevated: '#eceeed', card: '#f5f7f6', cardHover: '#ffffff', inset: '#d8dddc',
       border: '#c3c9c8', borderStrong: '#7d878a', text: '#15181a', muted: '#3f474a', dim: '#525b5e',
       signal: '#15181a', ink: '#ffffff', danger: '#b3261e', h1: ['#15181a', '#15181a']
+    },
+    // TIMETABLE loads shared/pace-timetable.css and shared/pace-timetable.js: the hub as a chart of the last 14 days, thick
+    // rules instead of boxes. `signal` is the accent as text; the orange surface is --yellow in the stylesheet.
+    timetable: {
+      name: 'TIMETABLE', mode: 'light', sheet: 'pace-timetable.css?v=1', field: 'pace-timetable.js?v=1', fill: '#ff5a1f',
+      bg: '#f6f7f7', elevated: '#eceeee', card: '#f6f7f7', cardHover: '#e4e7e7', inset: '#e4e7e7',
+      border: '#cdd1d2', borderStrong: '#7b8184', text: '#101112', muted: '#3d4244', dim: '#52585a',
+      signal: '#b53000', ink: '#ffffff', danger: '#b3261e', h1: ['#101112', '#101112']
+    },
+    timetablenight: {
+      name: 'TIMETABLE NIGHT', mode: 'dark', sheet: 'pace-timetable.css?v=1', field: 'pace-timetable.js?v=1',
+      bg: '#101112', elevated: '#1a1c1d', card: '#101112', cardHover: '#26282a', inset: '#26282a',
+      border: '#34383a', borderStrong: '#74797c', text: '#f1f2f2', muted: '#c3c7c9', dim: '#a0a5a8',
+      signal: '#ff5a1f', ink: '#101112', danger: '#ff8f85', h1: ['#f1f2f2', '#f1f2f2']
     }
   };
   var id = 'notan'; // the default theme
@@ -116,7 +131,7 @@
   if (lab) root.setAttribute('data-pace-lab', lab.id);
 
   // For the hub's theme picker
-  window.PACE_THEMES = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name, swatch: [THEMES[k].bg, THEMES[k].signal] }; });
+  window.PACE_THEMES = Object.keys(THEMES).map(function (k) { return { id: k, name: THEMES[k].name, swatch: [THEMES[k].bg, THEMES[k].fill || THEMES[k].signal] }; });
   window.PACE_THEME = id;
   window.paceSetTheme = function (next) {
     try { localStorage.setItem('pace.theme', next); } catch (e) { /* ignore */ }
