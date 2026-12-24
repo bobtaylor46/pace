@@ -582,5 +582,6 @@
 
   pack.demos.push(...D);
   pack.demoGroups.push(...G.map(([id, unit, name, tell]) => ({ id, unit, name, tell, phases: PH[id] })));
+  window.EEC_DEMO5 = { q, V, mA, K, p, f, par, R, Vs, Is, short, open, sh, se, out, swap, solve, lad }; // shared with packs/eec-demo6.js
   pack.demoQuiz = { c5a: 'Which tool fits best?', c5b: 'How do you get R_TH here?' };
 })();

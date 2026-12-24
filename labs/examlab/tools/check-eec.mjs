@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 globalThis.window = globalThis;
-for (const f of ['../js/kit.js', '../packs/eec-kit.js', '../packs/eec.js', '../packs/eec-anim.js', '../packs/eec-demo.js', '../packs/eec-demo5.js']) {
+for (const f of ['../js/kit.js', '../packs/eec-kit.js', '../packs/eec.js', '../packs/eec-anim.js', '../packs/eec-demo.js', '../packs/eec-demo5.js', '../packs/eec-demo6.js']) {
   const p = path.join(here, f);
   if (fs.existsSync(p)) vm.runInThisContext(fs.readFileSync(p, 'utf8'), { filename: p });
 }
@@ -99,6 +99,15 @@ const CLASS5 = {
   mix50: { V_OC: -6, I_SC: -18, R_TH: 1 / 3 }, mix51: { V_OC: 3 / 8, I_SC: 0.5, R_TH: 3 / 4 }, mix52: { V_OC: 11, I_SC: 5.5, 'Vₒ': 8.25 }, mix54: { V_OC: 12, I_SC: 12 / 7, R_TH: 7 },
   max59: { V_OC: 10, R_TH: 6, P: 25 / 6 }, max60: { V_OC: 8, I_SC: 4, 'R at R_L': 6, P: 8 / 3 }
 };
+// Ch6: the same, by unit of the demo (mA, V, mV, µC, µJ, …)
+const CLASS6 = {
+  slopec: { 'piece 1': 20, 'piece 2': -60, 'piece 3': 0 }, slopel: { 'piece 1': 100, 'piece 2': -100 }, slopeflat: { 'piece 1': 100, 'piece 2': -50, 'piece 3': 0, 'piece 4': -50 },
+  tolc: { 'piece 1': 300, 'piece 3': -600, 'piece 5': 300 }, toll: { 'piece 3': -2000, 'piece 4': 1000 }, bounce: { 'piece 2': 0.1, 'piece 4': -0.1 },
+  areac: { 'v(2)': 4, 'v(4)': 0 }, areal: { 'i(2)': 42, 'i(3)': 42 }, enc: { q: 60, w: 1440 }, enl: { w: -2 }, power: { 'p before': 64, 'p after': -32, w: 32 }, qcv: { v: 5000 },
+  dc2: { V_A: 16.2, V_C2: 10.8, I_L1: -1.2, I_L2: 1.8 }, cser: { Ceq: 1, v0: -3 }, cpar: { Ceq: 15 }, cmix: { Ceq: 1.5 }, lser: { Leq: 7 }, lpar: { Leq: 2, i0: -1 },
+  ctwist: { Ceq: 32 / 3 }, ltwist: { Leq: 4.4 }, lwrap: { Leq: 66 / 7 }, samq: { C: 60 }, share: { V: 1.65 }, dram: { t: 1.5 }, ride: { C: 5000 / 3 },
+  integ: { 'vo(100)': -2, 'vo(200)': 0, 'vo(300)': -2, 'vo(400)': 0 }, diffr: { 'piece 1': -4, 'piece 2': 4 }, design: { R2: 20 }
+};
 for (const d of pack.demos || []) {
   d.sets.forEach((set, k) => {
     const name = `demo ${d.id} set ${k}`;
@@ -107,7 +116,7 @@ for (const d of pack.demos || []) {
     const pairs = run.chk || [['answer', run.ans, E.solve(run.net).v[run.out]]];
     for (const [what, a, v] of pairs) { if (!(Math.abs(v - a) <= 1e-5 * Math.max(1, Math.abs(a)))) { fails++; console.log(`FAIL ${name} ${what}: worked ${a}, solver ${v}`); } else passes++; }
     if (k === 0 && CLASS[d.id] != null) near(`${name} class answer`, run.final, CLASS[d.id]);
-    if (k === 0) for (const [what, v] of Object.entries(CLASS5[d.id] || {})) near(`${name} slide ${what}`, (run.chk.find((c) => c[0] === what) || [0, NaN])[1], v);
+    if (k === 0) for (const [what, v] of Object.entries(CLASS5[d.id] || CLASS6[d.id] || {})) near(`${name} slide ${what}`, (run.chk.find((c) => c[0] === what) || [0, NaN])[1], v);
     const phases = d.phases || pack.demoGroups.find((g) => g.id === d.group).phases, seen = run.frames.map((f) => phases.indexOf(f.phase));
     if (seen.some((x, i) => x < 0 || (i && x < seen[i - 1])) || new Set(seen).size !== phases.length) { fails++; console.log(`FAIL ${name}: phases ${run.frames.map((f) => f.phase)}`); } else passes++;
     const badF = run.frames.findIndex((f) => !f.note || /undefined|NaN|\[object|Infinity/.test(f.fig + f.note + f.work.join(' ')));
