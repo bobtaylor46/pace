@@ -1,0 +1,201 @@
+/* PACE // NOTAN + NOTAN LIGHT themes. "Notan" is the Japanese word for the arrangement of dark and light: a picture is
+ * composed first as a few large masses, and only then gets its detail (A. W. Dow, Composition).
+ *   NOTAN        an ink page with one paper-white slab on each screen
+ *   NOTAN LIGHT  the same, inverted: a paper page with one ink slab
+ * The rules it keeps:
+ *   1. One slab per screen, and it holds the main thing. Everything else stays quiet.
+ *   2. Boxes are told apart by tone and space. No borders, shadows, glows, textures or photos behind text.
+ *   3. One colour, yellow, only for "this is next / this is on". Never decoration.
+ *   4. Two typefaces with fixed jobs: Franklin Gothic is read, the monospace is measured (numbers, keys, code).
+ * Loaded by shared/pace-theme.js only when picked. The hub's slab is composed by shared/pace-notan.js. */
+
+@font-face { font-family: "PACE Franklin"; font-weight: 100 450; src: local("Franklin Gothic Book"), local("Libre Franklin"), local("Segoe UI"), local("Arial"); }
+@font-face { font-family: "PACE Franklin"; font-weight: 100 450; font-style: italic; src: local("Franklin Gothic Book Italic"), local("Segoe UI Italic"), local("Arial Italic"); }
+@font-face { font-family: "PACE Franklin"; font-weight: 500 600; src: local("Franklin Gothic Medium"), local("Libre Franklin Medium"), local("Segoe UI Semibold"), local("Arial Bold"); }
+@font-face { font-family: "PACE Franklin"; font-weight: 700 900; src: local("Franklin Gothic Demi"), local("Libre Franklin SemiBold"), local("Segoe UI Bold"), local("Arial Bold"); }
+
+html[data-pace-theme^="notan"][data-pace-mode] {
+  --font-sans: "PACE Franklin", "Franklin Gothic Book", "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, monospace;
+  --nt-page: #15181a;
+  --yellow: #ffc928;
+  --on-yellow: #15181a;
+  /* the slab: the page's tones turned over */
+  --s-bg: #eceeed; --s-raise: #dfe3e2; --s-line: #c3c9c8; --s-line-hi: #8c9596;
+  --s-text: #15181a; --s-muted: #3f474a; --s-dim: #566063;
+  --s-signal: #15181a; --s-signal-ink: #eceeed; --s-ok: #11692f; --s-danger: #b3261e; --s-hi: 0 0 0; --s-rgb: 236 238 237;
+  --r-lg: 0px; --r-md: 0px;
+}
+html[data-pace-theme="notanlight"][data-pace-mode] {
+  --nt-page: #e3e7e6;
+  --s-bg: #15181a; --s-raise: #24292c; --s-line: #394145; --s-line-hi: #6d777b;
+  --s-text: #f1f3f2; --s-muted: #c0c7c9; --s-dim: #9ca5a8;
+  --s-signal: #ffc928; --s-signal-ink: #15181a; --s-ok: #4fce7c; --s-danger: #ff7a6b; --s-hi: 255 255 255; --s-rgb: 21 24 26;
+}
+
+/* ══ Ground: one flat tone ══ */
+html[data-pace-theme^="notan"][data-pace-mode], html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab], html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab]:has(.focus-mode) { background: var(--bg) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] body::before, html[data-pace-theme^="notan"][data-pace-mode] body::after { display: none !important; }
+html[data-pace-theme^="notan"][data-pace-mode] body { background: transparent !important; }
+
+/* ══ The slab. It redefines the colour variables, so whatever sits on it recolours itself ══ */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.hero-card, .lx-stage),
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] .grid.hero {
+  --bg: var(--s-bg); --bg-rgb: var(--s-rgb); --bg-card: var(--s-bg); --bg-elevated: var(--s-bg); --bg-inset: var(--s-raise); --bg-card-hover: var(--s-raise);
+  --border: var(--s-line); --border-strong: var(--s-line-hi);
+  --text: var(--s-text); --text-muted: var(--s-muted); --text-dim: var(--s-dim);
+  --signal: var(--s-signal); --accent: var(--s-signal); --signal-ink: var(--s-signal-ink); --rose: var(--s-signal);
+  --ok: var(--s-ok); --danger: var(--s-danger); --hi-rgb: var(--s-hi); --glass-in: transparent; --h1-top: var(--s-text); --h1-bot: var(--s-text);
+  background: var(--s-bg) !important; color: var(--s-text); border: 0 !important; box-shadow: none !important;
+}
+html[data-pace-theme="notan"][data-pace-mode] :is(.hero-card, .grid.hero) { color-scheme: light; }
+html[data-pace-theme="notanlight"][data-pace-mode] :is(.hero-card, .grid.hero) { color-scheme: dark; }
+html[data-pace-theme^="notan"][data-pace-mode] .hero-card::before { display: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .hero-card { padding: 12px; }
+html[data-pace-theme^="notan"][data-pace-mode] .hero-index-card { background: transparent !important; border-color: var(--border) !important; }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] .grid.hero > .cell { background: transparent !important; outline-color: var(--border); }
+
+/* ══ Every other box: a step of tone, no edge ══ */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .modal-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .theme-menu, .hm-3d, .hm-grid-wrap, .side-settings, .cv-panel, .hub-toast),
+html[data-pace-theme^="notan"][data-pace-mode]:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid:not(.hero), .labbar) {
+  background: var(--bg-card) !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-pace-theme^="notan"][data-pace-mode] :is(.theme-menu, .modal-card, .hub-toast) { outline: 1px solid var(--border-strong); }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.module-card, .lab-card) { transition: background-color .15s ease; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.module-card, .lab-card):hover { background: var(--bg-card-hover) !important; transform: none; }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); --glass: transparent; --glass-hover: transparent; --glass-in: rgb(var(--hi-rgb) / .035); }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.domain-bar-item, .ladder, .m-stat-cell, .meta-row, .phase-cell) { background: transparent !important; outline: 0; border: 0; border-bottom: 1px solid var(--border); }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.meta-list, .domain-bars) { border: 0 !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .topbar { background: var(--bg) !important; border-color: var(--border) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Square corners throughout: a slab is a cut shape */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.hero-card, .panel, .module-card, .lab-card, .status-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena, .grid, .labbar, .lx-stage, .cat-tile, .cv-panel, .hm-panel, .hm-3d, .hm-grid-wrap, .side-settings, .theme-menu, .hub-toast, .sp-item,
+  .btn, .lab-btn, .lx-pill, .nav-pill, .theme-btn, .theme-opt, .view-tog, .view-tog button, .seg, .seg button, .sound-pick, .sound-btn, .rate-auto, .cv-close, .side-link, .side-cat, .side-lab, #pace-return, .ps-link, .ps-cat, .ps-lab, .brand-mark, .pulse-dot, .nav-dot) { border-radius: 0 !important; }
+
+/* ══ Type ══ */
+html[data-pace-theme^="notan"][data-pace-mode] body { font-family: var(--font-sans); font-synthesis: none; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title, .lockin-title),
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] h1 {
+  font-family: var(--font-sans) !important; font-weight: 700 !important; letter-spacing: -.025em !important; line-height: .98 !important;
+  color: var(--text) !important; -webkit-text-fill-color: currentColor; background: none !important; text-shadow: none;
+}
+html[data-pace-theme^="notan"][data-pace-mode] .lx-title { font-size: clamp(2.1rem, 3.7vw, 3.5rem); max-width: 21ch; text-wrap: balance; }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.hero-copy h1, .grid.hero h1) { font-size: clamp(2.6rem, 5.4vw, 4.6rem); }
+html[data-pace-theme^="notan"][data-pace-mode] :is(h2, h3) { font-family: var(--font-sans); font-weight: 700; letter-spacing: 0; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.section-head h2, .sec-head h2) { font-size: 1.25rem; letter-spacing: -.005em; }
+html[data-pace-theme^="notan"][data-pace-mode] .module-card h3 { font-size: 1.25rem; letter-spacing: -.01em; }
+/* labels are words, so they are set in Franklin; the monospace is kept for figures, keys and code */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.lx-kicker, .lx-nums dt, .eyebrow, .module-tag, .module-best, .cat-top, .cat-open, .brand-name, .brand-sub, .side-link, .side-cat, .side-lab, .ps-link, .ps-cat, .ps-lab, .nav-pill, .btn, .lab-btn, .lx-pill, #pace-return, .theme-btn, .theme-opt, .ss-row, .hud-label,
+  .hero-desc, .panel-sub, .section-hint, .empty-state, .module-card > p, .module-card p.tabular, .mini-select, .domain-bar-item span:first-child, .meta-row span, .kv span, .sec-head span, .loop-hint, .self-hint, .hint, .lockin-tag, .lockin-hint) {
+  font-family: var(--font-sans) !important;
+}
+html[data-pace-theme^="notan"][data-pace-mode] :is(.eyebrow, .module-tag, .nav-pill, .btn, .lab-btn, .side-cat, .side-link, .side-lab, .ps-cat, .ps-lab, .ps-link, .mini-select, .meta-row, .module-best, .hud-label) { letter-spacing: .055em !important; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.section-hint, .panel-sub, .sec-head span, .empty-state, .module-card > p, .module-card p.tabular) { font-size: .906rem; letter-spacing: 0; }
+html[data-pace-theme^="notan"][data-pace-mode] .hero-desc { font-size: 1.0625rem; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.lx-nums dd, .score-big strong) { font-family: var(--font-sans); font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--text); }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-kicker { font-size: .95rem; color: var(--text-muted); }
+
+/* A label that names the slab: a yellow tag. The only yellow at rest inside a lab, besides its main button. */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.hero-copy, .grid.hero) .eyebrow { display: inline-block; width: fit-content; padding: 4px 8px; background: var(--yellow); color: var(--on-yellow) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.eyebrow, .module-tag) { font-weight: 500; }
+html[data-pace-theme^="notan"][data-pace-mode] .module-tag { color: var(--text-muted); }
+
+/* ══ Buttons: solid means go ══ */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.btn, .lab-btn, .lx-pill) { font-weight: 500; box-shadow: none !important; background-image: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .btn-primary,
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.lab-btn, .btn).primary { background: var(--yellow) !important; color: var(--on-yellow) !important; border-color: var(--yellow) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.btn-primary, .btn.primary):hover:not(:disabled) { background: var(--text) !important; color: var(--bg) !important; border-color: var(--text) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .btn-secondary { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
+html[data-pace-theme^="notan"][data-pace-mode] .btn-secondary:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-pill { height: 48px; padding: 0 22px; font-size: 1rem; }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-pill-solid { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-pill-solid:hover { background: var(--yellow); border-color: var(--yellow); color: var(--on-yellow); }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-pill-solid i { display: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .nav-pill.active { background: var(--text); color: var(--bg); box-shadow: none; }
+html[data-pace-theme^="notan"][data-pace-mode] :focus-visible { outline: 3px solid var(--yellow) !important; outline-offset: 2px; }
+html[data-pace-theme="notanlight"][data-pace-mode] :focus-visible { outline-color: #15181a !important; }
+
+/* ══ Sidebar ══ */
+html[data-pace-theme^="notan"][data-pace-mode] .hub-side { background: var(--bg) !important; border-right: 1px solid var(--border) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .hub-side .brand { border: 0 !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .brand-mark { border-color: transparent !important; background: var(--yellow); box-shadow: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .pulse-dot { background: var(--on-yellow); box-shadow: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .brand-name { font-weight: 700; letter-spacing: .02em !important; font-size: 1.05rem; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.side-cat, .ps-cat) { color: var(--text) !important; font-weight: 700; }
+html[data-pace-theme^="notan"][data-pace-mode] .side-lab { color: var(--text-muted); font-size: .84rem; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.side-lab, .ps-lab):hover { color: var(--text); }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.side-lab .nav-dot, .ps-lab i) { background: var(--border-strong); opacity: 1; box-shadow: none !important; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.side-lab.is-active .nav-dot, .ps-lab.is-here i) { background: var(--yellow); }
+html[data-pace-theme="notanlight"][data-pace-mode] :is(.side-lab.is-active .nav-dot, .ps-lab.is-here i) { background: #15181a; }
+html[data-pace-theme^="notan"][data-pace-mode] .hub-shell .side-link.active { background: var(--bg-card); }
+
+/* ══ The hub's slab: every lab is a cell. White = still waiting, dark = trained in the
+ * last 7 days, yellow = up next, so the white that is left is the week's remaining work ══ */
+html[data-pace-theme^="notan"][data-pace-mode] .lx-stage { overflow: visible; }
+html[data-pace-theme^="notan"][data-pace-mode] .lx-marks { display: none; }
+.nt-plate { position: absolute; inset: 0; }
+.nt-cell {
+  --c: var(--s-bg); --t: var(--s-text); --t2: var(--s-muted);
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); container-type: size;
+  border: 3px solid var(--nt-page); background: var(--c); color: var(--t); text-decoration: none; overflow: hidden;
+}
+.nt-cell.on { --c: var(--s-text); --t: var(--s-bg); --t2: var(--s-line); }
+.nt-cell.next { --c: var(--yellow); --t: var(--on-yellow); --t2: var(--on-yellow); }
+/* a trained cell is the page's own tone, so it needs its outline to stay a cell */
+.nt-cell.on::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--s-bg); pointer-events: none; }
+.nt-in { position: absolute; inset: 0; padding: clamp(10px, 5cqmin, 24px); display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.nt-in b { font: 700 clamp(.9375rem, min(12.5cqw, 27cqh), 4.6rem)/.95 var(--font-sans); letter-spacing: -.025em; }
+.nt-in span { display: flex; justify-content: space-between; gap: 8px; font: 500 .875rem/1.25 var(--font-sans); color: var(--t2); }
+.nt-in em { font: 500 .8125rem/1.4 var(--font-mono); font-style: normal; }
+.nt-cell { transition: background-color .16s ease, color .16s ease; }
+.nt-cell:hover { background: var(--s-raise); }
+.nt-cell.on:hover { background: var(--s-muted); }
+.nt-cell.next:hover { background: color-mix(in srgb, var(--yellow) 82%, #fff); }
+.nt-cell:focus-visible { z-index: 2; outline-offset: -6px !important; }
+.nt-cell.next:focus-visible { outline-color: var(--on-yellow) !important; }
+@media (max-width: 760px) { .nt-in span { font-size: .8125rem; } }
+@container (max-height: 58px) { .nt-in span:last-child { display: none; } }
+@container (max-width: 130px) { .nt-in em { display: none; } }
+@container (max-width: 84px) { .nt-in { padding: 8px 6px; } .nt-in span { font-size: .75rem; } .nt-in b { font-size: .875rem; } }
+.nt-key { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 14px; font: 400 .9375rem/1.4 var(--font-sans); color: var(--text-muted); }
+.nt-key span { display: inline-flex; align-items: center; gap: 8px; }
+.nt-key i { width: 14px; height: 14px; background: var(--s-bg); outline: 1px solid var(--border-strong); }
+.nt-key i.on { background: var(--s-text); outline: 1px solid var(--border-strong); }
+.nt-key i.next { background: var(--yellow); }
+@media (prefers-reduced-motion: no-preference) {
+  .nt-plate.arrive .nt-cell { animation: nt-cut .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 28ms); }
+  @keyframes nt-cut { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
+
+/* ══ Below the slab: words in space, then the categories as black and white plates ══ */
+html[data-pace-theme^="notan"][data-pace-mode] .lx-block { padding: 96px 0 88px; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-tile { border: 0 !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-img { filter: grayscale(1) contrast(1.75) brightness(.72) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-tile:is(:hover, :focus-visible) .cat-img { filter: grayscale(1) contrast(1.6) brightness(.85) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.cat-vert, .cat-name) { color: #fff !important; font-family: var(--font-sans) !important; font-weight: 700 !important; letter-spacing: -.02em !important; text-shadow: 0 0 14px rgb(0 0 0 / .7); }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-n { color: #fff !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-tile::after { display: none; }
+html[data-pace-theme^="notan"][data-pace-mode] :is(.desc, .hm-stat span, .hm-legend) { font-family: var(--font-sans) !important; letter-spacing: 0; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-head .desc { font-size: .9375rem; }
+html[data-pace-theme^="notan"][data-pace-mode] .cat-open { color: var(--yellow) !important; }
+
+/* figures at rest are ink, not yellow: yellow would claim they are next */
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab] :is(.el-big strong, .el-head h1 i, .el-head h1 span) { color: var(--text) !important; }
+
+html[data-pace-theme^="notan"][data-pace-mode] .cv-panel { background: var(--bg-inset) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .hero-copy:only-child { border: 0 !important; }
+html[data-pace-theme^="notan"][data-pace-mode][data-pace-lab="cpepace"] .hero-copy { border: 0 !important; }
+
+html[data-pace-theme^="notan"][data-pace-mode] .cv-kicker { color: var(--yellow) !important; }
+
+/* ══ LOCK IN: one yellow disc on the ground ══ */
+html[data-pace-theme^="notan"][data-pace-mode] :is(.lockin, .li-door-in) { background: var(--bg) !important; }
+html[data-pace-theme^="notan"][data-pace-mode] .lockin::before { display: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .lockin-btn { background: var(--yellow); border-color: var(--yellow); box-shadow: none; animation: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .lockin-btn svg.li-icon { stroke: var(--on-yellow); filter: none; }
+html[data-pace-theme^="notan"][data-pace-mode] .lockin-title { text-transform: none; }
+
+@media (max-width: 760px) {
+  html[data-pace-theme^="notan"][data-pace-mode] .hero-card { padding: 0; }
+  html[data-pace-theme^="notan"][data-pace-mode] .lx-stage { height: 620px; }
+}

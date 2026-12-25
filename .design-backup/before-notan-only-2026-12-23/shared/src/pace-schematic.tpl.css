@@ -1,0 +1,369 @@
+/* PACE // SCHEMATIC + BLUEPRINT themes: technical-editorial, after annotated print and instrument design.
+ * Flat surfaces with corner brackets instead of glow and glass; a dot-matrix field with registration crosses;
+ * on the hub, a year dial whose hand points at today; a DIN-style grotesk (Bahnschrift) in capitals for titles,
+ * monospace (Cascadia Mono) for every small label; numbered sections. Black, off-white and ONE accent.
+ *   SCHEMATIC  dark: near-black, off-white, international orange
+ *   BLUEPRINT  light: paper grey, ink black, cobalt
+ * Loaded by shared/pace-theme.js only when one of them is picked; every rule is scoped to those two themes.
+ * The SVG pieces are inline (no files, nothing relative), so this works the same when PACE is opened as a file.
+ * Generated from shared/src/pace-schematic.tpl.css by shared/src/build-schematic.mjs: edit those, then run
+ *   node shared/src/build-schematic.mjs */
+
+@T {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, monospace;
+  --font-display: Bahnschrift, "DIN Alternate", "D-DIN", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --sch-line: rgb(255 255 255 / .09);
+  --sch-brk: rgb(255 255 255 / .5);
+  --sch-dots: __DOTS_L__;
+  --sch-cross: __CROSS_L__;
+  --sch-dial: __DIAL_L__;
+  --sch-circuit: __CIRCUIT_L__;
+  --sch-tick: rgb(var(--hi-rgb) / .2);
+  --sch-tick-hi: rgb(var(--hi-rgb) / .45);
+  --sch-vignette: radial-gradient(130% 95% at 50% 30%, transparent 35%, rgb(var(--bg-rgb) / .92) 100%);
+}
+html[data-pace-theme="blueprint"][data-pace-mode] {
+  --sch-line: rgb(0 0 0 / .13);
+  --sch-brk: rgb(0 0 0 / .6);
+  --sch-dots: __DOTS_D__;
+  --sch-cross: __CROSS_D__;
+  --sch-dial: __DIAL_D__;
+  --sch-circuit: __CIRCUIT_D__;
+  --sch-vignette: radial-gradient(130% 95% at 50% 30%, transparent 40%, rgb(var(--bg-rgb) / .85) 100%);
+}
+
+/* Animatable custom properties: the bracket arm length and the hover light sweep */
+@property --sch-arm { syntax: "<length>"; inherits: true; initial-value: 10px; }
+@property --sch-scan { syntax: "<percentage>"; inherits: false; initial-value: -80%; }
+
+/* ══ Backdrop: dot field and registration crosses, the photos, grid and grain gone ══ */
+@T,
+@T[data-pace-lab] {
+  background: var(--sch-vignette), var(--sch-cross) 0 0 / 220px 220px, var(--sch-dots) 0 0 / 22px 22px, var(--bg) !important;
+  background-attachment: fixed !important;
+}
+/* With the lit dot field running (shared/pace-field.js), the flat dot tile steps aside */
+@T.has-field,
+@T.has-field[data-pace-lab] {
+  background: var(--sch-vignette), var(--sch-cross) 0 0 / 220px 220px, var(--bg) !important;
+  background-attachment: fixed !important;
+}
+@T #pace-field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+@T body::before,
+@T body::after { display: none !important; }
+@T body { background: transparent !important; }
+
+/* ══ Type: capitals in a DIN-style grotesk for titles, monospace for labels ══ */
+@T :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title) {
+  font-family: var(--font-display) !important; font-weight: 600 !important; text-transform: uppercase !important;
+  letter-spacing: -0.01em !important; line-height: .98 !important; color: var(--text) !important;
+  -webkit-text-fill-color: currentColor; background: none !important;
+}
+@T .lx-title { font-size: clamp(2rem, 3.3vw, 3.1rem) !important; max-width: 24ch; }
+@T .lx-big { font-size: clamp(2.4rem, 4.6vw, 4.2rem) !important; }
+@T .cat-head h2 { font-size: clamp(1.7rem, 2.6vw, 2.4rem) !important; }
+@T :is(.lx-kicker, .lx-marks, .lx-nums dt, .eyebrow, .module-tag, .cat-top, .cat-open, .brand-sub, .side-cat, .side-link, .side-lab, .lockin-tag, .lockin-hint) {
+  font-family: var(--font-mono) !important; text-transform: uppercase; letter-spacing: .12em !important;
+}
+@T .lx-kicker { font-size: .805rem; color: var(--text-muted); }
+@T .lx-nums dd { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.02em; }
+@T .lx-aside p { color: var(--text-muted); }
+
+/* Numbered sections: / 01 the hero, / 02 progress, / 03 categories, / 04 activity */
+@T #hub { counter-reset: sec 1; }
+@T .lx-kicker::before { content: "/ 01 \2014\00a0"; color: var(--signal); }
+@T :is(.lx-big, .cat-head h2)::before {
+  counter-increment: sec; content: "/ " counter(sec, decimal-leading-zero);
+  display: block; margin-bottom: 14px; font: 500 .805rem/1 var(--font-mono); letter-spacing: .12em; color: var(--signal); -webkit-text-fill-color: var(--signal);
+}
+
+/* ══ Boxes: flat, a hairline edge, brackets on the corners. No glass, no glow, no rounding ══ */
+@T :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .modal-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .hero-card, .theme-menu, .hm-3d, .hm-grid-wrap, .side-settings),
+@T:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid, .labbar) {
+  /* four corner brackets over the border corners (declared here, not on the root, so hover can change them),
+     and a 1px light that sweeps along the top edge on hover */
+  --sch-corners:
+    linear-gradient(var(--sch-brk) 0 0) top left / var(--sch-arm) 1px no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) top left / 1px var(--sch-arm) no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) top right / var(--sch-arm) 1px no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) top right / 1px var(--sch-arm) no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) bottom left / var(--sch-arm) 1px no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) bottom left / 1px var(--sch-arm) no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) bottom right / var(--sch-arm) 1px no-repeat,
+    linear-gradient(var(--sch-brk) 0 0) bottom right / 1px var(--sch-arm) no-repeat;;
+  background:
+    linear-gradient(90deg, transparent, var(--signal), transparent) var(--sch-scan) 0 / 38% 1px no-repeat,
+    var(--sch-corners), color-mix(in srgb, var(--bg-card) 90%, transparent) !important;
+  background-origin: border-box !important;
+  transition: --sch-arm .25s ease, border-color .2s ease;
+  border: 1px solid var(--sch-line) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-radius: 0 !important;
+}
+/* Pyramid glass (shared/pace-field.js, #pace-prism): what shows through a box is broken into small faceted cells,
+   like textured glass, then dimmed (dark) or lifted (light) so the text on top keeps AA contrast over any picture */
+@T.has-prism :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .hero-card, .hm-3d, .hm-grid-wrap),
+@T.has-prism:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid, .labbar) {
+  background:
+    linear-gradient(90deg, transparent, var(--signal), transparent) var(--sch-scan) 0 / 38% 1px no-repeat,
+    var(--sch-corners), color-mix(in srgb, var(--bg-card) 35%, transparent) !important;
+  background-origin: border-box !important;
+  -webkit-backdrop-filter: url(#pace-prism) brightness(.5) !important; backdrop-filter: url(#pace-prism) brightness(.5) !important;
+  --text-dim: var(--text-muted); /* the faintest labels step up one shade, so the glass can show more */
+}
+html.has-prism[data-pace-theme="blueprint"][data-pace-mode] :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .hero-card, .hm-3d, .hm-grid-wrap),
+html.has-prism[data-pace-theme="blueprint"][data-pace-mode]:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) :is(.grid, .labbar) {
+  background:
+    linear-gradient(90deg, transparent, var(--signal), transparent) var(--sch-scan) 0 / 38% 1px no-repeat,
+    var(--sch-corners), color-mix(in srgb, var(--bg-card) 30%, transparent) !important;
+  background-origin: border-box !important;
+  -webkit-backdrop-filter: url(#pace-prism) brightness(1.2) !important; backdrop-filter: url(#pace-prism) brightness(1.2) !important;
+  --text-dim: var(--text-muted);
+}
+/* a soft halo in the page colour around text on glass: unseen on plain parts, it keeps letters clear over bright facets */
+@T.has-prism :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .hero-card, .hm-3d, .hm-grid-wrap) { text-shadow: 0 0 2px rgb(var(--bg-rgb) / .85), 0 0 8px rgb(var(--bg-rgb) / .7); }
+/* Every other box (found by shared/pace-field.js): .pace-glass is the glass, .pace-glass-in a box inside it,
+   see-through so it shows that glass instead of stacking a second one */
+@T.has-prism .pace-glass {
+  background-color: color-mix(in srgb, var(--bg-card) 35%, transparent) !important;
+  -webkit-backdrop-filter: url(#pace-prism) brightness(.5) !important; backdrop-filter: url(#pace-prism) brightness(.5) !important;
+  --text-dim: var(--text-muted);
+  text-shadow: 0 0 2px rgb(var(--bg-rgb) / .85), 0 0 8px rgb(var(--bg-rgb) / .7);
+}
+@T.has-prism .pace-glass-in { background-color: color-mix(in srgb, var(--bg-card) 12%, transparent) !important; --text-dim: var(--text-muted); }
+html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .pace-glass {
+  background-color: color-mix(in srgb, var(--bg-card) 30%, transparent) !important;
+  -webkit-backdrop-filter: url(#pace-prism) brightness(1.2) !important; backdrop-filter: url(#pace-prism) brightness(1.2) !important;
+}
+/* overlays behind a dialog (an opened category): pyramid glass instead of a blur */
+@T.has-prism .cv-backdrop { -webkit-backdrop-filter: url(#pace-prism) brightness(.4) !important; backdrop-filter: url(#pace-prism) brightness(.4) !important; }
+html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .cv-backdrop { -webkit-backdrop-filter: url(#pace-prism) brightness(1.1) !important; backdrop-filter: url(#pace-prism) brightness(1.1) !important; }
+/* the year dial's frame on the hub is glass too */
+@T.has-prism .lx-stage { -webkit-backdrop-filter: url(#pace-prism) brightness(.5); backdrop-filter: url(#pace-prism) brightness(.5); }
+html.has-prism[data-pace-theme="blueprint"][data-pace-mode] .lx-stage { -webkit-backdrop-filter: url(#pace-prism) brightness(1.2); backdrop-filter: url(#pace-prism) brightness(1.2); }
+
+/* Hover: brackets reach out and take the accent, a light runs along the top edge */
+@T :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .hero-card, .hm-3d, .hm-grid-wrap):hover {
+  --sch-arm: 20px; --sch-brk: var(--signal); --sch-scan: 180%;
+  border-color: var(--border-strong) !important;
+  transition: --sch-arm .25s ease, --sch-scan .9s cubic-bezier(.3,.6,.2,1), border-color .2s ease;
+}
+@T .hero-card::before { background: var(--signal) !important; height: 2px !important; }
+@T :is(.cat-tile, .cv-panel, .lx-stage, .hm-3d, .hm-grid-wrap, .sp-item, .hub-toast) { border-radius: 0 !important; }
+@T :is(.btn, .lab-btn, .lx-pill, .nav-pill, .theme-btn, .theme-opt, .view-tog, .view-tog button, .seg, .seg button, .sound-pick, .rate-auto, .cv-close, .side-link, .side-cat, .side-lab, #pace-return) { border-radius: 2px !important; }
+@T #pace-return { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .12em; font-size: .805rem; }
+@T .topbar { background: rgb(var(--bg-rgb) / .92) !important; border-color: var(--sch-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Buttons: small capitals in mono; the main one filled with the accent */
+@T .lx-pill { height: 44px; padding: 0 20px; font: 500 .814rem/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; background: transparent; border: 1px solid var(--border-strong); }
+@T .lx-pill:hover { border-color: var(--text); }
+@T :is(.lx-pill:not(.lx-pill-solid), .btn, .lab-btn) { background-image: linear-gradient(rgb(var(--hi-rgb) / .1) 0 0); background-repeat: no-repeat; background-size: 0% 100%; transition: background-size .35s cubic-bezier(.3,.6,.2,1), border-color .2s ease, color .2s ease; }
+@T :is(.lx-pill:not(.lx-pill-solid), .btn, .lab-btn):hover { background-size: 100% 100%; }
+@T .lx-pill-solid { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+@T .lx-pill-solid:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+@T .lx-pill-solid i { display: none; }
+@T .lx-pill-solid::after { content: "\2192"; font-family: var(--font-sans); font-size: .95rem; letter-spacing: 0; }
+
+/* ══ The hub's stage: an instrument plate. A year dial, its hand on today, and a readout ══ */
+@T .lx-stage {
+  --dial: clamp(640px, 64vw, 980px);
+  --dx: calc(6vw + var(--pace-mx, 0) * 12px); --dy: calc(17vh + var(--pace-my, 0) * 8px); /* leans toward the pointer */
+  counter-reset: day var(--pace-day, 1) len var(--pace-len, 365);
+  background:
+    /* rulers along the bottom and left edges: a tick every 10px, a long one every 100px */
+    repeating-linear-gradient(90deg, var(--sch-tick-hi) 0 1px, transparent 1px 100px) left bottom / 100% 13px no-repeat,
+    repeating-linear-gradient(90deg, var(--sch-tick) 0 1px, transparent 1px 10px) left bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(180deg, var(--sch-tick-hi) 0 1px, transparent 1px 100px) left top / 13px 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--sch-tick) 0 1px, transparent 1px 10px) left top / 6px 100% no-repeat,
+    var(--sch-dial) calc(50% + var(--dx)) calc(50% + var(--dy)) / var(--dial) var(--dial) no-repeat,
+    var(--sch-dots) 0 0 / 11px 11px,
+    color-mix(in srgb, var(--bg-inset) 72%, transparent) !important;
+  border: 1px solid var(--sch-line);
+}
+/* the hand: from the dial's centre out past the day ring, a square at its tip */
+@T .lx-stage::before {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  left: calc(50% + var(--dx)); top: calc(50% + var(--dy) - var(--dial) * .5);
+  width: 7px; margin-left: -3.5px; height: calc(var(--dial) * .5);
+  transform-origin: 50% 100%; transform: rotate(var(--pace-doy, 0deg));
+  animation: sch-sweep 1.8s cubic-bezier(.2,.75,.1,1) .25s both; /* the hand sweeps from 1 January to today */
+  background:
+    linear-gradient(var(--signal) 0 0) 50% calc(var(--dial) * .028) / 7px 7px no-repeat,
+    linear-gradient(to top, transparent 4%, var(--signal) 40%) 50% 0 / 1px 100% no-repeat;
+}
+/* the readout, top left */
+@T .lx-stage::after {
+  content: "OBJ.(01)\00a0\00a0YEAR DIAL\A DAY\00a0" counter(day) "\00a0/\00a0" counter(len);
+  position: absolute; left: 24px; top: 22px; z-index: 2; white-space: pre; pointer-events: none;
+  font: 500 .795rem/1.7 var(--font-mono); letter-spacing: .14em; color: var(--text-muted);
+  padding-left: 14px; border-left: 2px solid var(--signal);
+}
+@T .lx-marks { font-family: var(--font-mono); color: var(--text-dim); }
+
+/* ══ Sidebar: flat, a hairline, mono labels ══ */
+@T .hub-side { background: var(--sch-circuit) center bottom 84px / 168px auto no-repeat, rgb(var(--bg-rgb) / .94) !important; background-blend-mode: normal; border-right: 1px solid var(--sch-line) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@T .hub-side .brand { border-color: var(--sch-line) !important; }
+@T .brand-mark { border-radius: 0 !important; }
+@T .pulse-dot { border-radius: 0 !important; background: var(--signal); box-shadow: none; }
+@T .brand-name { font-family: var(--font-display) !important; font-weight: 600; letter-spacing: .26em; }
+@T .side-cat { font-size: .786rem !important; font-weight: 600; }
+@T .side-lab { font-size: .786rem !important; color: var(--text-muted); font-weight: 400; }
+@T .side-lab { transition: transform .2s ease, color .2s ease; }
+@T .side-lab:hover { color: var(--text); transform: translateX(4px); }
+@T .hub-shell .side-link.active { background: transparent; box-shadow: inset 2px 0 0 var(--signal); }
+
+/* ══ Categories: black-and-white photographs, names in capitals; the category colour stays as the line ══ */
+@T .cat-tile { border: 1px solid var(--sch-line) !important; }
+@T .cat-img { filter: grayscale(1) contrast(1.28) brightness(.74) !important; transition: filter .6s ease, transform 1.4s cubic-bezier(.2,.7,.2,1) !important; }
+@T .cat-tile:is(:hover, :focus-visible) .cat-img { filter: grayscale(1) contrast(1.4) brightness(.95) !important; }
+@T :is(.cat-vert, .cat-name) {
+  color: #f4f4f1 !important; font-family: var(--font-display) !important; font-weight: 600 !important;
+  text-transform: uppercase !important; letter-spacing: .01em !important; text-shadow: 0 1px 18px rgb(0 0 0 / .7);
+}
+@T .cat-name { font-size: clamp(2.4rem, 4.4vw, 3.8rem); line-height: .95; }
+
+/* ══ LOCK IN: the power button at the centre of the dial ══ */
+@T .lockin,
+@T .li-door-in {
+  background:
+    var(--sch-vignette),
+    var(--sch-dial) center / min(132vh, 1300px) no-repeat,
+    var(--sch-dots) 0 0 / 22px 22px,
+    var(--bg) !important;
+}
+@T .li-door-in { background-attachment: scroll !important; }
+@T .lockin::before { display: none; }
+@T .lockin-title { font-family: var(--font-display) !important; font-weight: 600; text-transform: uppercase; letter-spacing: -0.01em; }
+@T .lockin-tag i { border-radius: 0 !important; }
+
+/* ══ Labs: flat boxes on the dot field, titles in capitals ══ */
+@T[data-pace-lab] {
+  --lab-motion: linear-gradient(var(--bg-card), var(--bg-card));
+  --glass: transparent; --glass-hover: rgb(var(--hi-rgb) / .03); --glass-in: rgb(var(--hi-rgb) / .03);
+}
+/* with the pyramid glass on, the old painted-on picture layer would cover it: drop it, so every box (the drill
+   screens' HUD, banner and play area too) shows the real distorted background through its tint */
+@T.has-prism[data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); }
+@T[data-pace-lab] h1 { font-family: var(--font-display) !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: -0.01em !important; }
+
+/* ══ Keyboard focus: the accent, square ══ */
+@T :focus-visible { outline: 2px solid var(--signal) !important; outline-offset: 2px; border-radius: 0; }
+
+/* ══ / 02, the progress block: plain, on the page, under a hairline ══ */
+@T .lx-block { border-top: 1px solid var(--sch-line); margin: 72px 0 24px; padding: 64px 0 40px !important; }
+
+@T #hub > .cat-head::after, @T .hm-panel > .cat-head::after { /* ghost numerals */
+  position: absolute; z-index: -1; pointer-events: none; line-height: .78;
+  font: 600 clamp(7rem, 14vw, 13rem)/.78 var(--font-display); letter-spacing: -0.04em;
+  color: transparent; -webkit-text-stroke: 1px rgb(var(--hi-rgb) / .14);
+}
+@T #hub > .cat-head, @T .hm-panel > .cat-head { position: relative; }
+@T #hub > .cat-head::after { content: "03"; right: 0; bottom: -0.04em; }
+@T .hm-panel > .cat-head::after { content: "04"; right: 110px; bottom: -0.04em; } /* clear of the 3D / 2D toggle */
+
+/* ══ / 04, Activity as an instrument (shared/hub.js heatDial): readouts on the left, the year dial on the right ══ */
+@T .hd-wrap { display: grid; grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); gap: 40px; align-items: center; padding: 8px 0 24px; }
+@T .hd-read { margin: 0; display: grid; gap: 0; align-self: start; }
+@T .hd-plate { font: 500 .795rem/1.7 var(--font-mono); letter-spacing: .16em; color: var(--text); border-left: 2px solid var(--signal); padding: 2px 0 2px 12px; margin-bottom: 28px; }
+@T .hd-row { display: flex; align-items: baseline; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--sch-line); }
+@T .hd-row dt { font: 500 .786rem/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+@T .hd-row dt::after { content: ""; flex: 1; }
+@T .hd-row dd { margin: 0 0 0 auto; font: 600 1.5rem/1 var(--font-display); color: var(--text); white-space: nowrap; }
+@T .hd-row dd small { font: 500 .777rem/1 var(--font-mono); letter-spacing: .1em; color: var(--text-dim); }
+@T .hd-read .hm-empty { margin: 20px 0 0; }
+@T .hd-svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; overflow: visible; }
+@T .hd-svg :is(line, circle, rect) { vector-effect: non-scaling-stroke; }
+@T .hd-ring { fill: none; stroke: rgb(var(--hi-rgb) / .1); stroke-dasharray: 2 5; }
+@T .hd-ring.hi { stroke: rgb(var(--hi-rgb) / .26); stroke-dasharray: none; }
+@T .hd-axis { stroke: rgb(var(--hi-rgb) / .1); }
+@T .hd-axis.hi { stroke: var(--text-muted); }
+@T .hd-tk { stroke: var(--sch-tick); }
+@T .hd-tk.hi { stroke: var(--sch-tick-hi); }
+@T .hd-mline { stroke: rgb(var(--hi-rgb) / .08); }
+@T .hd-mon { font: 600 22px var(--font-display); letter-spacing: .14em; fill: var(--text-muted); text-anchor: middle; dominant-baseline: middle; }
+@T .hd-deg, @T .hd-lv { font: 500 13px var(--font-mono); letter-spacing: .06em; fill: var(--text-dim); text-anchor: middle; dominant-baseline: middle; }
+@T .hd-lv { text-anchor: start; }
+@T .hd-day { stroke-width: 3; stroke-linecap: butt; transition: stroke-width .15s ease; }
+@T .hd-day.l0 { stroke: rgb(var(--hi-rgb) / .22); stroke-width: 2; }
+@T .hd-day.l1 { stroke: color-mix(in srgb, var(--signal) 55%, transparent); }
+@T .hd-day.l2 { stroke: color-mix(in srgb, var(--signal) 72%, transparent); }
+@T .hd-day.l3 { stroke: color-mix(in srgb, var(--signal) 88%, transparent); }
+@T .hd-day.l4 { stroke: var(--signal); }
+@T .hd-day:hover { stroke-width: 7; stroke: var(--text); }
+@T .hd-hand { transform-box: view-box; transform-origin: 0 0; transform: rotate(var(--a)); } /* the view box starts at the centre (0, 0) */
+@T .hd-hand line { stroke: var(--signal); stroke-width: 1.5; }
+@T .hd-hand rect { fill: var(--signal); }
+@T .reveal.in .hd-hand { animation: sch-sweep-hd 1.6s cubic-bezier(.2,.75,.1,1) .2s both; }
+@keyframes sch-sweep-hd { from { transform: rotate(0deg); } }
+@T .hd-hub { fill: var(--bg); stroke: var(--text-muted); }
+@T .hd-big { font: 600 64px var(--font-display); fill: var(--text); text-anchor: middle; }
+@T .hd-cap { font: 500 13px var(--font-mono); letter-spacing: .22em; fill: var(--text-dim); text-anchor: middle; }
+@T .hd-big, @T .hd-cap { paint-order: stroke; stroke: var(--bg); stroke-width: 6px; }
+@T .hm-dial > .cat-head::after { right: 0; }
+
+/* ══ Scenes: the reference pictures behind the page (shared/pace-field.js picks one per section or lab) ══ */
+@T #pace-scene { position: fixed; inset: 0; z-index: -2; pointer-events: none; overflow: hidden; }
+@T .pace-scene-img {
+  position: absolute; top: -7vh; bottom: -7vh; right: -3vw; width: min(64vw, 1000px);
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  opacity: 0; transition: opacity 1s ease;
+  filter: grayscale(1) contrast(1.05);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 50%); mask-image: linear-gradient(90deg, transparent 0%, #000 50%);
+  /* leans away from the pointer, drifts up as you scroll */
+  transform: translate3d(calc(var(--pace-mx, 0) * -16px), calc(var(--pace-my, 0) * -10px + max(-6vh, var(--pace-sy, 0) * -0.025px)), 0);
+}
+@T .pace-scene-img.on { opacity: .5; }
+@T:not([data-pace-lab]) .pace-scene-img.on[data-scene="body"] { opacity: .16; } /* on the hub it sits behind the progress numbers: much quieter */
+@T[data-pace-theme="blueprint"] .pace-scene-img { filter: grayscale(1) invert(1) contrast(.95); mix-blend-mode: multiply; }
+@T[data-pace-theme="blueprint"] .pace-scene-img.on { opacity: .42; }
+/* in a lab the picture spans the page, so every box has something behind its glass */
+@T[data-pace-lab] .pace-scene-img { left: -3vw; right: -3vw; width: auto; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 55%); mask-image: linear-gradient(90deg, rgb(0 0 0 / .45), #000 55%); }
+/* the hand photo is dark ink on white, the reverse of the others: inverted on the dark theme, as it is on the light one */
+@T .pace-scene-img[data-scene="hand"] { filter: grayscale(1) invert(1) contrast(1.1); }
+@T[data-pace-theme="blueprint"] .pace-scene-img[data-scene="hand"] { filter: grayscale(1) contrast(1.05); }
+
+/* ══ Scroll progress along the top, and the click marker ══ */
+@T #pace-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; background: var(--signal); transform: scaleX(0); transform-origin: 0 50%; }
+@T .pace-tap {
+  position: fixed; z-index: 70; pointer-events: none; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border: 1px solid var(--signal);
+  background: linear-gradient(var(--signal) 0 0) center / 1px 9px no-repeat, linear-gradient(var(--signal) 0 0) center / 9px 1px no-repeat;
+  animation: sch-tap .6s cubic-bezier(.2,.7,.2,1) forwards;
+}
+@keyframes sch-tap { to { width: 58px; height: 58px; margin: -29px 0 0 -29px; opacity: 0; } }
+@keyframes sch-sweep { from { transform: rotate(0deg); opacity: 0; } 12% { opacity: 1; } }
+
+/* ══ Scroll: sections wipe in from the top like a scan ══ */
+@T .reveal { opacity: 0; transform: none; clip-path: inset(0 0 calc(100% - 1px) 0); /* 1px left open: a fully clipped box never counts as on screen */ transition: clip-path .9s cubic-bezier(.2,.7,.2,1), opacity .4s ease; }
+@T .reveal.in { opacity: 1; clip-path: inset(-50vh -10vw -80px -10vw); }
+/* the ghost numerals drift against the scroll */
+@supports (animation-timeline: view()) {
+  @T #hub > .cat-head { view-timeline: --sch-g3 block; }
+  @T .hm-panel > .cat-head { view-timeline: --sch-g4 block; }
+  @T #hub > .cat-head::after { animation: sch-ghost linear both; animation-timeline: --sch-g3; }
+  @T .hm-panel > .cat-head::after { animation: sch-ghost linear both; animation-timeline: --sch-g4; }
+  @keyframes sch-ghost { from { transform: translateY(28%); } to { transform: translateY(-28%); } }
+}
+
+/* ══ Drills: the background stays (the glass needs it) but holds still; no progress line, no markers ══ */
+@T:has(.focus-mode) :is(#pace-progress, .pace-tap) { display: none !important; }
+@T:has(.focus-mode) .pace-scene-img { transition: opacity 1s ease; }
+@T:has(.focus-mode) .pace-scene-img.on { opacity: .42 !important; } /* a touch quieter while you work, still clear through the glass */
+
+@media (max-width: 900px) {
+  @T .lx-block { padding: 48px 0 32px !important; }
+  @T .lx-stage { --dial: 640px; --dx: 18vw; --dy: 20vh; }
+  @T .lx-stage::after { left: 16px; top: 16px; }
+  @T .hd-wrap { grid-template-columns: 1fr; gap: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @T .reveal.in .hd-hand { animation: none; }
+  @T .pace-scene-img { transform: none; transition: none; }
+  @T .lx-stage { --dx: 6vw; --dy: 17vh; }
+  @T .lx-stage::before, @T .pace-tap, @T .cat-head::after { animation: none !important; }
+  @T .reveal { clip-path: none; transition: none; }
+  @T .cat-img, @T .side-lab, @T :is(.lx-pill, .btn, .lab-btn) { transition: none !important; }
+  @T :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .hero-card, .hm-3d, .hm-grid-wrap):hover { --sch-scan: -80%; transition: none; }
+}
