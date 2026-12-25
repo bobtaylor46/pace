@@ -1,6 +1,6 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: two whole-site themes, each in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
- *   TIMETABLE (light) and TIMETABLE NIGHT. The choice is stored in
+ * - THEMES: three whole-site themes, each in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
+ *   TIMETABLE (light) and TIMETABLE NIGHT, WRITTEN (light) and WRITTEN NIGHT. The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
  *   Each uses one accent everywhere: a lab or category has no colour of its own.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
@@ -54,6 +54,20 @@
       bg: '#101112', elevated: '#1a1c1d', card: '#101112', cardHover: '#26282a', inset: '#26282a',
       border: '#34383a', borderStrong: '#74797c', text: '#f1f2f2', muted: '#c3c7c9', dim: '#a0a5a8',
       signal: '#ff5a1f', ink: '#101112', danger: '#ff8f85', h1: ['#f1f2f2', '#f1f2f2']
+    },
+    // WRITTEN loads shared/pace-written.css and shared/pace-written.js: your answers write the names of the labs, on the hub
+    // and at the top of each lab. Hairlines and thin type; blue only for now.
+    written: {
+      name: 'WRITTEN', mode: 'light', sheet: 'pace-written.css?v=1', field: 'pace-written.js?v=1',
+      bg: '#e9ecee', elevated: '#dfe4e7', card: '#e9ecee', cardHover: '#d8dde0', inset: '#d8dde0',
+      border: '#c0c7cc', borderStrong: '#7b858d', text: '#0d1014', muted: '#3d454c', dim: '#4b535b',
+      signal: '#1433ff', ink: '#ffffff', danger: '#b3261e', h1: ['#0d1014', '#0d1014']
+    },
+    writtennight: {
+      name: 'WRITTEN NIGHT', mode: 'dark', sheet: 'pace-written.css?v=1', field: 'pace-written.js?v=1',
+      bg: '#0e1114', elevated: '#171b1f', card: '#0e1114', cardHover: '#1f252a', inset: '#1f252a',
+      border: '#323a40', borderStrong: '#6b757e', text: '#eef1f3', muted: '#c0c7cd', dim: '#a4adb5',
+      signal: '#8096ff', ink: '#0b0d10', danger: '#ff8f85', h1: ['#eef1f3', '#eef1f3']
     }
   };
   var id = 'notan'; // the default theme

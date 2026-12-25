@@ -490,8 +490,8 @@
 
       ${heatmap(m)}`;
 
-    // The theme draws the stage: a composition of all the labs (shared/pace-notan.js) or a chart (shared/pace-timetable.js)
-    const drawStage = window.paceNotan || window.paceTimetable;
+    // The theme draws the stage: a composition of all the labs (shared/pace-notan.js) a chart (shared/pace-timetable.js) or names written by your answers (shared/pace-written.js)
+    const drawStage = window.paceNotan || window.paceTimetable || window.paceWritten;
     if (drawStage) {
       const up = next && next.row.lab.id;
       drawStage($('.lx-stage'), tiles.map((c) => ({ name: sentence(c.name), items: m.inCat(c.id).map(([r]) => ({
