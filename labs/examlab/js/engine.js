@@ -62,6 +62,12 @@
     return s.r - before;
   }
 
+  /* Every single answer goes to the shared log (shared/pace-log.js); part is the subject and topic. */
+  function logAnswer(q, picked, ms, mocked) {
+    const text = (html) => { const el = document.createElement('div'); el.innerHTML = html; return el.textContent; };
+    window.PaceLog.add('examlab', `${pack.id}/${q.topic.id}`, picked === q.ans, ms, text(q.q), picked == null ? '(blank)' : q.work ? '' : q.opts[picked], mocked ? { d: Math.round(q.d), mock: true } : { d: Math.round(q.d) });
+  }
+
   /* Smart drill: weakest and most neglected topics first, new topics in course order, never the same twice in a row. */
   function pickTopic(lastId, only) {
     const pool = only ? [only] : pack.topics.filter((t) => focus().includes(t.unit));
@@ -371,7 +377,7 @@
     const t = pickTopic(drill.last, drill.only && topicById(drill.only));
     drill.last = t.id;
     drill.q = makeQ(t, clamp(ts(t.id).r + STEP));
-    drill.picked = null; drill.delta = 0;
+    drill.picked = null; drill.delta = 0; drill.t0 = 0;
     drill.lesson = !ts(t.id).seen;
   }
   const lessonHtml = (t) => `
@@ -394,6 +400,7 @@
       return;
     }
     const answered = drill.picked != null;
+    if (!drill.t0) drill.t0 = performance.now(); // the question is on screen, after any lesson
     main().innerHTML = `<section class="view el">${head}
       <div class="panel el-card">
         <div class="el-qhead"><strong>${esc(t.name)}</strong><span class="tabular">QUESTION LEVEL ${Math.round(q.d)} · YOUR LEVEL ${Math.round(s.r)}</span><button class="btn btn-sm btn-ghost" data-act="lesson">LESSON <span class="kbd">L</span></button></div>
@@ -424,6 +431,7 @@
     if (!drill || drill.picked != null || drill.lesson) return;
     const q = drill.q, ok = i === q.ans;
     drill.picked = i; drill.done++; if (ok) { drill.right++; drill.streak++; } else drill.streak = 0;
+    logAnswer(q, i, performance.now() - drill.t0);
     drill.delta = rate(q.topic.id, q.d, ok);
     save(); renderDrill();
     const w = $('.el-result'); if (w) w.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -470,7 +478,7 @@
     const blank = mock.qs.filter((_, i) => mock.picks[i] == null).length;
     if (blank && !confirm(`${blank} question${blank > 1 ? 's are' : ' is'} unanswered. Mark the exam anyway?`)) return;
     mock.done = true; mock.time = clock();
-    mock.qs.forEach((q, i) => { q.delta = rate(q.topic.id, q.d, mock.picks[i] === q.ans, 0.6); });
+    mock.qs.forEach((q, i) => { logAnswer(q, mock.picks[i], null, true); q.delta = rate(q.topic.id, q.d, mock.picks[i] === q.ans, 0.6); });
     save(); renderMock(); window.scrollTo(0, 0);
   }
   function renderMockResult() {

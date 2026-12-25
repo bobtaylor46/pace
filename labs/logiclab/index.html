@@ -1644,6 +1644,7 @@
   </style>
   <script src="../../shared/labs.js?v=24"></script>
   <script src="../../shared/pace-theme.js?v=30"></script>
+  <script src="../../shared/pace-log.js?v=1"></script>
   <link rel="stylesheet" href="../../shared/pace-skin.css?v=3" />
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
@@ -1996,6 +1997,11 @@
         return { ok: true, value: sanitized };
       }
 
+      // Every single answer goes to the shared log (shared/pace-log.js); part is the exercise and its level.
+      function logAnswer(run, ok, ms, asked, answered, target) {
+        PaceLog.add("logiclab", `${run.drill} L${run.level}`, ok, ms, asked, answered, ok && target && ms > target ? { slow: true } : {});
+      }
+
       const Storage = {
         load() {
           try {
@@ -2063,6 +2069,7 @@
 
         reset() {
           const fresh = cloneDefaults();
+          PaceLog.clear("logiclab");
           localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
           return fresh;
         },
@@ -2523,6 +2530,8 @@
             delibTimes.push(elapsed);
 
             const isCorrect = idx === current.correctIdx;
+            const say = (o) => `${o.a} ${o.rel} ${o.b}`;
+            logAnswer(run, isCorrect, elapsed, current.premises.map(say).join("; "), say(current.options[idx]), run.target());
             const btns = ctx.arena.querySelectorAll(".choice-btn");
             btns[current.correctIdx].classList.add("is-correct");
             if (!isCorrect) btns[idx].classList.add("is-wrong");
@@ -2691,6 +2700,7 @@
 
             const chosen = current.options[idx];
             const isCorrect = idx === current.correctIdx;
+            logAnswer(run, isCorrect, elapsed, `changes in ${current.activeAxes.join(", ")}`, isCorrect ? "" : `wrong ${["shape", "count", "fillMode", "rotation"].filter((ax) => chosen[ax] !== current.target[ax]).join(", ")}`, run.target());
             const btns = ctx.arena.querySelectorAll(".matrix-opt-btn");
             btns[current.correctIdx].classList.add("is-correct");
             if (!isCorrect) {
@@ -2895,6 +2905,7 @@
             delibTimes.push(elapsed);
 
             const isCorrect = binIdx === current.correctBin;
+            logAnswer(run, isCorrect, elapsed, `rule: ${activeRule}`, `box ${binIdx + 1}`, run.target());
             const btns = ctx.arena.querySelectorAll(".bin-card");
 
             if (isCorrect) {
@@ -3165,6 +3176,7 @@
             ctx.build.pause();
             checkTotal++;
             const ok = ans === currentCheck.isTrue;
+            logAnswer(run, ok, took, currentCheck.expr, ans ? "true" : "false");
             if (ok) {
               checkCorrect++;
               roundChecksCorrect++;
@@ -3287,6 +3299,7 @@
             recallPositionsCorrect += posHits;
 
             const perfectRecall = posHits === span;
+            logAnswer(run, perfectRecall, took, `${recallOrder}: ${expected.join(" ")}`, userRecall.join(" "));
             const checkPass = roundChecksCorrect >= Math.ceil(span * 0.65);
 
             if (perfectRecall && checkPass) {
@@ -3534,7 +3547,7 @@
           clearTimeout(this.stripTimeout);
           this.pendingResetConfirm = true;
           this.systemStrip.className = "system-strip confirm";
-          this.systemStripMsg.textContent = "Clear all saved warm-ups? This cannot be undone.";
+          this.systemStripMsg.textContent = "Clear all saved warm-ups and answers? This cannot be undone.";
           this.resetConfirmActions.classList.remove("hidden");
           this.systemStrip.classList.remove("hidden");
         },

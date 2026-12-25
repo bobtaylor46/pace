@@ -76,6 +76,7 @@
     run.results.push(first);
     if (!first) run.missed.push(w);
     S.rep(first);
+    S.answer(`talk ${place().id}:${run.talk.id}`, first, null, turn().say[0], text || '(shown)');
     if (first && !note) window.SP_VIEWS.arrange.credit(w.zh);
     S.save();
     run.log.push({ who: 'them', line: turn().say }, { who: 'you', line: [text && !note ? w.zh : text || w.zh, note ? '' : w.py, ''] }, { who: 'them', line: w.reply });

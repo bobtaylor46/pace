@@ -162,6 +162,7 @@
   </style>
   <script src="../../shared/labs.js?v=24"></script>
   <script src="../../shared/pace-theme.js?v=30"></script>
+  <script src="../../shared/pace-log.js?v=1"></script>
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
@@ -579,6 +580,7 @@
       if (need.length && need.every((t) => [...fresh].some((f) => eq(f, t)))) complete(it.first, (performance.now() - S.t0) / 1000);
     }
     function record(it, ok, time) {
+      PaceLog.add('pianolab', `L${S.lv + 1} ${S.mode}`, ok, time == null ? null : time * 1000, namesOf(it.ns), '', ok && time > S.L.t ? { slow: true } : {});
       S.res.push(ok); if (ok && time != null) { S.times.push(time); S.last = time; }
       it.ns.forEach((n) => {
         const nm = nameOf(n);
@@ -796,7 +798,7 @@
       if (t.closest('[data-mic]')) { micStart(); return; }
       const hit = t.closest('.hit');
       if (hit && S && S.phase === 'check') { const it = S.items[Number(hit.dataset.i)]; it.wrong = !it.wrong; draw(); return; }
-      if (t.closest('#reset') && confirm('Delete every PIANOLAB run and note statistic saved in this browser? This cannot be undone.')) { D = Object.assign(blank(), { mode: D.mode, anyOct: D.anyOct, deadKeys: D.deadKeys }); save(); renderIndex(); }
+      if (t.closest('#reset') && confirm('Delete every PIANOLAB run, answer and note statistic saved in this browser? This cannot be undone.')) { D = Object.assign(blank(), { mode: D.mode, anyOct: D.anyOct, deadKeys: D.deadKeys }); save(); PaceLog.clear('pianolab'); renderIndex(); }
     });
     document.addEventListener('change', (e) => { if (e.target.id === 'anyoct') { D.anyOct = e.target.checked; save(); } if (e.target.id === 'micsens') { D.micSens = Number(e.target.value); save(); } if (e.target.id === 'deadkeys') { D.deadKeys = parseKeys(e.target.value); save(); e.target.value = D.deadKeys.map(plainName).join(', '); } });
     // Browsers start audio paused until the page is touched: wake the microphone's audio on the first click or key.

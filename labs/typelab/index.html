@@ -151,6 +151,7 @@
   </style>
   <script src="../../shared/labs.js?v=24"></script>
   <script src="../../shared/pace-theme.js?v=30"></script>
+  <script src="../../shared/pace-log.js?v=1"></script>
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
@@ -517,10 +518,24 @@
       }
       S.keys++; if (ok) S.okKeys++;
       S.prevOk = ok; S.tLast = now;
+      if (exp === ' ' || S.pos === S.chars.length - 1) logWord(S.wordOf[exp === ' ' ? S.pos - 1 : S.pos], exp === ' ' ? S.prevAt : now, now);
+      S.prevAt = now;
       S.state[S.pos] = ok ? 'ok' : 'bad';
       S.pos++;
       paint(S.pos - 1); paint(S.pos);
       if (S.pos >= S.chars.length) { liveStats(); finish(); }
+    }
+
+    /* One answer = one word, logged the first time you get past it. ok = no slip in it, even a corrected one. */
+    function logWord(w, end, now) {
+      if (w >= 0 && !(w <= S.logged)) {
+        const at = S.wordOf.indexOf(w), last = S.wordOf.lastIndexOf(w);
+        let ok = true;
+        for (let i = at; i <= last; i++) if (S.firstBad.has(i)) ok = false;
+        PaceLog.add('typelab', S.focus ? 'focus' : `L${S.lv + 1}`, ok, end - (S.wordAt == null ? S.t0 : S.wordAt), S.text.slice(at, last + 1));
+        S.logged = w;
+      }
+      S.wordAt = now;
     }
 
     function backspace() {
@@ -622,7 +637,7 @@
       const f = e.target.closest('[data-focus]'); if (f && !f.disabled) { start(0, true); return; }
       if (e.target.closest('[data-go="index"]') && view !== 'type') { renderIndex(); return; }
       if (e.target.closest('[data-quit]')) { quit(); return; }
-      if (e.target.closest('#reset') && confirm('Delete every TYPELAB run, level and mistake record saved in this browser? This cannot be undone.')) { D = blank(); save(); renderIndex(); }
+      if (e.target.closest('#reset') && confirm('Delete every TYPELAB run, level, answer and mistake record saved in this browser? This cannot be undone.')) { D = blank(); save(); PaceLog.clear('typelab'); renderIndex(); }
     });
     document.addEventListener('keydown', (e) => {
       if (view === 'type') {

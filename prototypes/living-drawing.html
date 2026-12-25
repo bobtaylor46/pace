@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PACE, written by your answers (prototype)</title>
+<!-- PROTOTYPE. Stands alone: loads nothing from PACE, reads and saves nothing. The history is made up; the sums you do are real.
+     One answer = one line. The same lines regroup into lab names, the year, speed, or sessions. -->
+<style>
+  @font-face { font-family: "Pace Text"; font-weight: 300 700; font-stretch: 75% 100%; src: local("Bahnschrift"); }
+  :root { --bg: #e9ecee; --ink: #0d1014; --soft: #4b535b; --line: #b3bbc1; --press: #d8dde0; --now: #1433ff; --on-now: #fff; color-scheme: light; }
+  :root[data-night] { --bg: #0e1114; --ink: #eef1f3; --soft: #a4adb5; --line: #3f474e; --press: #1f252a; --now: #6f88ff; --on-now: #0b0d10; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; min-height: 560px; padding: 24px 32px 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 "Pace Text", "DIN Alternate", Roboto, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  ::selection { background: var(--now); color: var(--on-now); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 0; background: none; }
+  :focus-visible { outline: 3px solid var(--now); outline-offset: 2px; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 32px; min-height: 92px; }
+  h1 { max-width: 40ch; font-size: clamp(1.45rem, 2.4vw, 2.15rem); line-height: 1.14; font-weight: 600; letter-spacing: -.012em; text-wrap: balance; }
+  .acts { display: flex; gap: 8px; flex-shrink: 0; }
+  .acts button { min-height: 48px; padding: 0 20px; font-weight: 600; background: var(--press); }
+  .acts .main { background: var(--ink); color: var(--bg); }
+  .acts .main:active { background: var(--now); color: var(--on-now); }
+
+  #stage { position: relative; flex: 1; min-height: 0; margin: 12px 0; }
+  #stage > canvas, #stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #stage > svg { overflow: visible; pointer-events: none; }
+  #bones { fill: none; stroke: var(--line); stroke-width: 1; }
+  #hits button { position: absolute; }
+  #labels span { position: absolute; transform: translate(-50%, -50%); font-size: .875rem; color: var(--soft); white-space: nowrap; pointer-events: none; }
+  #pin { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--now); pointer-events: none; }
+  .busy #hits, .busy #labels, .busy #pin { display: none; }
+
+  #quiz { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 20px; background: var(--bg); }
+  #quiz label { font-size: clamp(3.4rem, 11vw, 6rem); line-height: 1; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
+  #quiz input { width: 4.2ch; padding: 0; border: 0; border-bottom: 4px solid var(--ink); border-radius: 0; background: none; outline: 0; text-align: center; caret-color: var(--now); font-size: clamp(3.4rem, 11vw, 6rem); line-height: 1.1; font-weight: 600; }
+  #quiz p { color: var(--soft); }
+  #quiz p button { text-decoration: underline; text-underline-offset: 4px; padding: 12px 6px; }
+  [hidden] { display: none !important; }
+
+  #note { min-height: 1.45em; color: var(--soft); }
+  nav { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0 14px; }
+  .set { display: flex; flex-wrap: wrap; gap: 4px; }
+  .set button { min-height: 44px; padding: 0 14px; }
+  .set button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+  .set button:active { background: var(--press); }
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0 -32px; padding: 6px 32px; background: var(--press); font-size: .9375rem; }
+  footer p { color: var(--soft); margin-left: auto; }
+  footer .set button { min-height: 40px; padding: 0 12px; }
+  .busy nav, .busy footer .set { visibility: hidden; }
+
+  @media (max-width: 760px) {
+    body { height: auto; padding: 16px 16px 0; }
+    header { flex-direction: column; gap: 12px; min-height: 0; }
+    .acts, .acts .main { width: 100%; }
+    .acts button { flex: 1; padding: 0 12px; }
+    #stage { flex: none; height: 720px; }
+    nav { flex-direction: column; gap: 4px; padding: 6px 0 8px; }
+    nav .set { flex-wrap: nowrap; } nav .set button { flex: 1; padding: 0 6px; }
+    #note { font-size: .875rem; min-height: 2.9em; }
+    footer { margin: 0 -16px; padding: 6px 16px; font-size: .875rem; }
+    footer .set button { padding: 0 9px; } footer p { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="say" aria-live="polite"></h1>
+  <div class="acts" id="acts"></div>
+</header>
+<main id="stage">
+  <svg aria-hidden="true"><path id="bones"/></svg>
+  <canvas id="c" role="img"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="hits"></div>
+  <i id="pin" hidden></i>
+  <form id="quiz" hidden autocomplete="off">
+    <label for="ans" id="sum"></label>
+    <input id="ans" inputmode="numeric" pattern="[0-9]*" maxlength="4">
+    <p><span id="left"></span> <button type="button" id="sample">Fill in a sample session</button><button type="button" id="quit">Leave</button></p>
+  </form>
+</main>
+<p id="note"></p>
+<nav aria-label="Drawing">
+  <div class="set" id="views"></div>
+  <div class="set"><button id="replay">Replay</button><button id="sound" aria-pressed="true">Sound</button><button id="night" aria-pressed="false">Night</button></div>
+</nav>
+<footer>
+  <div class="set" id="moments"></div>
+  <p>Prototype. The history is made up; your sums are real. Nothing is saved.</p>
+</footer>
+
+<script>
+'use strict';
+const $ = (s) => document.querySelector(s);
+const DAY = 864e5, TAU = Math.PI * 2, PHI = .6180339887;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const frac = (v) => v - Math.floor(v);
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+const num = (n) => n.toLocaleString('en-GB');
+const date = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+const rng = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+/* ── Labs. p: chance on a training day, n: answers a session, s: seconds at the start, miss: error rate,
+      from/to: when in the history it was used (0–1), mat: what it sounds like ── */
+const LABS = [
+  { name: 'NeuroPace', p: .5, n: 24, s: 1.6, miss: .07, from: 0, to: 1, mat: 'glass' },
+  { name: 'LogicLab', p: .4, n: 14, s: 14, miss: .2, from: 0, to: .74, mat: 'wood' },
+  { name: 'MathLab', p: .62, n: 20, s: 4.6, miss: .1, from: 0, to: 1, mat: 'wood' },
+  { name: 'CodePace', p: .34, n: 12, s: 17, miss: .22, from: .05, to: 1, mat: 'click' },
+  { name: 'CareerPace', p: .08, n: 6, s: 20, miss: 0, from: .3, to: 1, mat: 'click' },
+  { name: 'CpePace', p: .16, n: 10, s: 15, miss: .15, from: .2, to: 1, mat: 'click' },
+  { name: 'ExamLab', p: .5, n: 18, s: 12, miss: .24, from: .1, to: 1, mat: 'wood' },
+  { name: 'SpeakPace', p: .55, n: 22, s: 5, miss: .16, from: .02, to: 1, mat: 'piano' },
+  { name: 'GoalPace', p: .07, n: 5, s: 18, miss: 0, from: .15, to: 1, mat: 'click' },
+  { name: 'TypeLab', p: .32, n: 16, s: 1.1, miss: .06, from: .04, to: 1, mat: 'click' },
+  { name: 'PianoLab', p: .22, n: 20, s: 2.2, miss: .14, from: .45, to: 1, mat: 'piano' },
+  { name: 'DesignLab', p: .1, n: 8, s: 16, miss: .1, from: .5, to: 1, mat: 'glass' },
+  { name: 'BodyPace', p: .3, n: 9, s: 8, miss: .04, from: .08, to: 1, mat: 'wood' }
+];
+const MATH = 2;
+const MOMENTS = { day1: ['Day 1', 0, 0], day30: ['Day 30', 30, 0], day365: ['Day 365', 365, 0], back: ['Back after a week', 120, 7] };
+
+/* ── State ── */
+let moment = 'day365', view = 'names', focus = -1, marks = [], sessions = [], begin = 0, today = 0, closed = false, busy = false, playing = false, picked = -1;
+
+function history(days, gap) {
+  const r = rng(77 + days), t0 = new Date(); t0.setHours(0, 0, 0, 0);
+  today = +t0; begin = today - Math.max(0, days - 1) * DAY; marks = []; sessions = [];
+  const off = days > 200 ? [[.31, .335], [.62, .66]] : []; // two real-looking breaks in a long history
+  for (let d = 0; d < days - gap; d++) {
+    const at = d / Math.max(1, days - 1), last = d === days - 1;
+    if (!last && (r() < .2 || off.some(([a, b]) => at > a && at < b))) continue;
+    let hour = 17 + r() * 3;
+    LABS.forEach((L, lab) => {
+      const on = last ? lab === 0 || lab === 7 : at >= L.from * (days > 60 ? 1 : 1.6) && at <= L.to && r() < L.p * .62;
+      if (!on) return;
+      const n = Math.max(3, Math.round(L.n * (.75 + r() * .5))), id = sessions.length;
+      let t = begin + d * DAY + hour * 36e5; hour += .25 + r() * .5;
+      sessions.push({ lab, t, n });
+      const learn = 1 - .58 * (1 - Math.exp(-d / 110));
+      for (let i = 0; i < n; i++) {
+        const sec = .22 + L.s * learn * Math.exp((r() + r() + r() - 1.5) * .75);
+        t += sec * 1000 + 400;
+        marks.push({ lab, ses: id, i, sec, ok: r() > L.miss * (.6 + learn * .6), t });
+      }
+    });
+  }
+}
+const isNow = (m) => !closed && m.t >= today;
+const shown = () => focus < 0 ? marks : marks.filter((m) => m.lab === focus);
+
+/* ── A single-line alphabet: strokes on a unit box; a third value of 1 rounds that corner ── */
+const G = {
+  A: [[[0, 1], [.5, 0], [1, 1]], [[.18, .67], [.82, .67]]],
+  B: [[[0, 1], [0, 0], [.92, 0, 1], [.92, .48, 1], [0, .48]], [[.5, .48], [1, .48, 1], [1, 1, 1], [0, 1]]],
+  C: [[[1, .27], [1, 0, 1], [0, 0, 1], [0, 1, 1], [1, 1, 1], [1, .73]]],
+  D: [[[0, 1], [0, 0], [1, 0, 1], [1, 1, 1], [0, 1]]],
+  E: [[[1, 0], [0, 0], [0, 1], [1, 1]], [[0, .49], [.84, .49]]],
+  G: [[[1, .27], [1, 0, 1], [0, 0, 1], [0, 1, 1], [1, 1, 1], [1, .54], [.58, .54]]],
+  H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, .49], [1, .49]]],
+  I: [[[0, 0], [0, 1]]],
+  K: [[[0, 0], [0, 1]], [[1, 0], [0, .6]], [[.33, .4], [1, 1]]],
+  L: [[[0, 0], [0, 1], [1, 1]]],
+  M: [[[0, 1], [0, 0], [.5, .68], [1, 0], [1, 1]]],
+  N: [[[0, 1], [0, 0], [1, 1], [1, 0]]],
+  O: [[[.5, 0], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1], [.5, 0]]],
+  P: [[[0, 1], [0, 0], [1, 0, 1], [1, .56, 1], [0, .56]]],
+  R: [[[0, 1], [0, 0], [1, 0, 1], [1, .54, 1], [0, .54]], [[.52, .54], [1, 1]]],
+  S: [[[1, .25], [1, 0, 1], [0, 0, 1], [0, .49, 1], [1, .49, 1], [1, 1, 1], [0, 1, 1], [0, .75]]],
+  T: [[[0, 0], [1, 0]], [[.5, 0], [.5, 1]]],
+  U: [[[0, 0], [0, 1, 1], [1, 1, 1], [1, 0]]],
+  X: [[[0, 0], [1, 1]], [[1, 0], [0, 1]]],
+  Y: [[[0, 0], [.5, .5], [1, 0]], [[.5, .5], [.5, 1]]]
+};
+const WIDE = { I: 0, M: 1.2, E: .8, L: .76, T: .92 }, GAP = .5;
+const units = (w) => [...w].reduce((s, ch) => s + (WIDE[ch] ?? 1), 0) + GAP * (w.length - 1);
+
+// One stroke in pixels, corners rounded in pixels so stretching a word never squashes its curves
+function stroke(pts, x, y, w, h) {
+  const P = pts.map((p) => [x + p[0] * w, y + p[1] * h, p[2]]), out = [];
+  P.forEach((p, i) => {
+    if (!p[2]) { out.push([p[0], p[1]]); return; }
+    const a = P[i - 1], b = P[i + 1], da = Math.hypot(a[0] - p[0], a[1] - p[1]), db = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    const r = Math.min(w * .5, h * .27, da * (a[2] ? .5 : 1), db * (b[2] ? .5 : 1));
+    const s = [p[0] + (a[0] - p[0]) / da * r, p[1] + (a[1] - p[1]) / da * r], e = [p[0] + (b[0] - p[0]) / db * r, p[1] + (b[1] - p[1]) / db * r];
+    for (let k = 0; k <= 8; k++) { // quarter turn, pulled toward a true arc
+      const t = k / 8, c = .552, q = 1 - t;
+      const c1 = [s[0] + (p[0] - s[0]) * c, s[1] + (p[1] - s[1]) * c], c2 = [e[0] + (p[0] - e[0]) * c, e[1] + (p[1] - e[1]) * c];
+      out.push([0, 1].map((j) => q * q * q * s[j] + 3 * q * q * t * c1[j] + 3 * q * t * t * c2[j] + t * t * t * e[j]));
+    }
+  });
+  return out;
+}
+
+/* ── The page's four arrangements. Each returns [x, y, angle, length] for a mark ── */
+let W = 0, H = 0, words = [];
+function setWords() {
+  words = [];
+  const count = LABS.map(() => 0); marks.forEach((m) => count[m.lab]++);
+  const rows = focus >= 0 ? [[focus]] : W < 760 ? LABS.map((_, i) => [i]) : [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11, 12]];
+  const pad = W < 760 ? 12 : focus >= 0 ? 52 : 26, gapY = focus >= 0 ? 0 : W < 760 ? 18 : clamp(H * .055, 22, 40);
+  // a row's height is its share of the practice, within limits
+  const share = rows.map((r) => 1 + 7 * r.reduce((s, l) => s + count[l], 0) / Math.max(2500, marks.length));
+  const free = H - pad * 2 - gapY * (rows.length - 1), sum = share.reduce((a, b) => a + b, 0);
+  let y = pad;
+  rows.forEach((row, ri) => {
+    const between = 1.5, u = (W - pad * 2) / (row.reduce((s, l) => s + units(LABS[l].name.toUpperCase()), 0) + between * (row.length - 1));
+    let h = free * share[ri] / sum, x = pad;
+    if (focus >= 0) { h = Math.min(H * .72, u * 3.4); y = (H - h) / 2; }
+    row.forEach((lab) => {
+      const x0 = x, segs = []; let len = 0;
+      [...LABS[lab].name.toUpperCase()].forEach((ch) => {
+        const w = (WIDE[ch] ?? 1) * u;
+        G[ch].forEach((st) => { const p = stroke(st, x, y, w, h); for (let i = 1; i < p.length; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy); if (l > .01) { segs.push({ x: p[i - 1][0], y: p[i - 1][1], dx: dx / l, dy: dy / l, l, at: len }); len += l; } } });
+        x += w + GAP * u;
+      });
+      x -= GAP * u;
+      words[lab] = { segs, len, x: x0, y, w: x - x0, h, half: Math.min(u * .27, h * .2) };
+      x += between * u;
+    });
+    y += h + gapY;
+  });
+}
+const reach = (sec) => clamp(Math.log2(sec / .5) / 5.5, 0, 1); // 0.5 s → 0, about 23 s → 1
+
+const PEN = -.5, NIB = [Math.cos(PEN), Math.sin(PEN)];
+const LAYOUT = {
+  names(list) {
+    setWords();
+    const k = {}, all = {}; list.forEach((m) => all[m.lab] = (all[m.lab] || 0) + 1);
+    return list.map((m) => {
+      const w = words[m.lab], i = k[m.lab] = (k[m.lab] ?? -1) + 1;
+      const at = frac(.31 + i * PHI) * w.len;
+      let lo = 0, hi = w.segs.length - 1; while (lo < hi) { const mid = lo + hi + 1 >> 1; if (w.segs[mid].at <= at) lo = mid; else hi = mid - 1; }
+      const s = w.segs[lo], d = at - s.at, scale = clamp(w.half / 13, .5, 3.6);
+      const grow = w.half * Math.sqrt(Math.min(1, i / 2600));           // the first answers are the core, later ones the edge
+      const len = Math.min(w.h * .24, (6 + 11 * reach(m.sec)) * scale * (1 + 1.5 * Math.exp(-all[m.lab] / 90))), side = i % 2 ? 1 : -1;
+      // every line is held at one angle, like a broad pen, so the letters get thick and thin sides; a mistake crosses it
+      const o = side * (m.ok ? Math.max(0, grow - len * .35) * frac(i * .7548) : grow + len * .3);
+      return [s.x + s.dx * d + NIB[0] * o, s.y + s.dy * d + NIB[1] * o, m.ok ? PEN : PEN + 1.25, m.ok ? len : len * .8];
+    });
+  },
+  days(list) {
+    const up = {}, dn = {}, idx = (m) => Math.floor((m.t - begin) / DAY + .01);
+    list.forEach((m) => { const b = m.ok ? up : dn, d = idx(m); b[d] = (b[d] || 0) + 1; });
+    const R = Math.min(W, H) / 2 - 22, r0 = R * .46, top = Math.max(24, ...Object.values(up)), low = Math.max(12, ...Object.values(dn));
+    const su = Math.min(9, (R - r0) / top), sd = Math.min(9, r0 * .6 / low), cu = {}, cd = {};
+    return list.map((m) => {
+      const d = idx(m), c = m.ok ? cu : cd, n = c[d] = (c[d] || 0) + 1, r = m.ok ? r0 + 4 + n * su : r0 - 4 - n * sd, a = (d + .5) / 365 * TAU - Math.PI / 2;
+      return [W / 2 + Math.cos(a) * r, H / 2 + Math.sin(a) * r, a + Math.PI / 2, Math.max(1.6, r * TAU / 365 * .74)];
+    });
+  },
+  speed(list) {
+    const N = Math.round(clamp(Math.sqrt(list.length) * 2.4, 28, W < 760 ? 90 : 210)), pad = 10, bw = (W - pad * 2) / N, base = H * .7;
+    const bin = (m) => clamp(Math.floor(timeX(m.sec) * N), 0, N - 1), up = Array(N).fill(0), dn = Array(N).fill(0);
+    list.forEach((m) => (m.ok ? up : dn)[bin(m)]++);
+    const su = Math.min(9, (base - 14) / Math.max(1, ...up)), sd = Math.min(su, (H - base - 44) / Math.max(1, ...dn)), cu = Array(N).fill(0), cd = Array(N).fill(0);
+    return list.map((m) => { const b = bin(m), n = (m.ok ? cu : cd)[b]++; return [pad + (b + .5) * bw, m.ok ? base - 6 - n * su : base + 30 + n * sd, 0, bw * .8]; });
+  },
+  sessions(list) {
+    const ids = [...new Set(list.map((m) => m.ses))], order = new Map(ids.map((s, i) => [s, i])), S = Math.max(1, ids.length);
+    const cols = Math.max(W < 760 ? 1 : 2, Math.ceil(Math.sqrt(S * W / H / 2.1))), cw = W / cols, ch = Math.min(H / Math.ceil(S / cols), 190);
+    return list.map((m) => {
+      const c = order.get(m.ses), n = sessions[m.ses].n, x0 = (c % cols) * cw, y0 = Math.floor(c / cols) * ch, L = ch * (.08 + .52 * reach(m.sec));
+      return [x0 + cw * .06 + (m.i + .5) / n * cw * .84, y0 + ch * .7 + (m.ok ? -L / 2 : L * .25 + 1), Math.PI / 2, m.ok ? L : L * .5];
+    });
+  }
+};
+const LO = Math.log(.25), HI = Math.log(45), timeX = (s) => (Math.log(s) - LO) / (HI - LO);
+const VIEWS = {
+  names: ['Names', 'Each line is one answer. A lab’s first answers are the core of its letters, new ones are the edge. Lines that stick out are mistakes. Blue is today.'],
+  days: ['Year', 'One spoke a day, clockwise from the top. Right answers stack outward, mistakes inward. A gap is a day off.'],
+  speed: ['Speed', 'Fast answers on the left, slow on the right. Right answers pile up, mistakes hang below.'],
+  sessions: ['Sessions', 'Every session in order, one line for each answer. A taller line took longer. Mistakes hang below. Select a line to read it.']
+};
+
+/* ── Drawing: WebGL, so every line can move at once. It draws only while something is moving ── */
+const canvas = $('#c'), gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true });
+const F = 20; let prog, U = {}, buf, data = new Float32Array(0), count = 0, clock = 0, t0 = 0, ends = 0, raf = 0, reveal = 9, onframe = null;
+function initGL() {
+  if (!gl) { $('#say').textContent = 'This prototype needs WebGL 2, which this browser has turned off.'; return; }
+  const vs = `#version 300 es
+  layout(location=0) in vec4 a; layout(location=1) in vec4 ca; layout(location=2) in vec4 b; layout(location=3) in vec4 cb; layout(location=4) in vec4 m;
+  uniform vec2 size; uniform float t, reveal, edge; uniform vec3 now; out vec4 col; out vec2 q; flat out vec2 ext;
+  void main(){ float k=clamp((t-m.x)/max(m.y,.0001),0.,1.); k=k<.5?8.*k*k*k*k:1.-pow(-2.*k+2.,4.)/2.;
+    vec4 p=mix(a,b,k); col=mix(ca,cb,k); if(m.z>reveal) col.a=0.; else if(reveal<1.5&&reveal-m.z<edge) col.rgb=now;
+    vec2 e=vec2(p.w*.5,m.w*.5); ext=e; vec2 c=vec2(float(gl_VertexID&1)*2.-1.,float(gl_VertexID>>1)*2.-1.); q=c*(e+1.);
+    vec2 d=vec2(cos(p.z),sin(p.z)); vec2 w=p.xy+d*q.x+vec2(-d.y,d.x)*q.y; gl_Position=vec4(w.x/size.x*2.-1.,1.-w.y/size.y*2.,0,1); }`;
+  const fs = `#version 300 es
+  precision highp float; in vec4 col; in vec2 q; flat in vec2 ext; uniform float dpr; out vec4 o;
+  void main(){ vec2 d=clamp((ext-abs(q))*dpr+.5,0.,1.); float a=col.a*d.x*d.y; o=vec4(col.rgb*a,a); }`;
+  prog = gl.createProgram();
+  [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([k, s]) => { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); gl.attachShader(prog, x); });
+  gl.linkProgram(prog); gl.useProgram(prog);
+  ['size', 't', 'reveal', 'edge', 'now', 'dpr'].forEach((n) => U[n] = gl.getUniformLocation(prog, n));
+  buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  for (let i = 0; i < 5; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, F * 4, i * 16); gl.vertexAttribDivisor(i, 1); }
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+const css = (n) => { const h = getComputedStyle(document.documentElement).getPropertyValue(n).trim().slice(1), f = h.length === 3 ? [...h].map((c) => c + c).join('') : h; return [0, 2, 4].map((i) => parseInt(f.substr(i, 2), 16) / 255); };
+let INK, BG, NOW; const colours = () => { INK = css('--ink'); BG = css('--bg'); NOW = css('--now'); };
+function paint() {
+  if (!gl) return;
+  const dpr = canvas.width / W; gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform2f(U.size, W, H); gl.uniform1f(U.t, clock); gl.uniform1f(U.reveal, reveal); gl.uniform1f(U.edge, .012); gl.uniform3fv(U.now, NOW); gl.uniform1f(U.dpr, dpr);
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+}
+function frame(ts) {
+  clock = (ts - t0) / 1000; if (onframe) onframe(clock); paint();
+  if (clock < ends || onframe) raf = requestAnimationFrame(frame); else raf = 0;
+}
+const ease = (k) => k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2;
+function nowAt(i, out) { // where mark i is at this moment, so a move can be interrupted
+  const o = i * F, k = ease(clamp((clock - data[o + 16]) / Math.max(data[o + 17], .0001), 0, 1));
+  for (let j = 0; j < 8; j++) out[j] = data[o + j] + (data[o + 8 + j] - data[o + j]) * k;
+}
+/* Move every line to the current view. how.instant: no travel. how.land(m): {from, delay, dur} for lines that arrive specially */
+function arrange(how = {}) {
+  const list = shown(), pos = LAYOUT[view](list), next = new Float32Array(marks.length * F), old = data, oldN = count, tmp = [];
+  const spot = new Map(list.map((m, i) => [m, pos[i]])), still = how.instant || calm.matches;
+  const last = LABS.map(() => 0); marks.forEach((m) => last[m.lab] = Math.max(last[m.lab], m.t));
+  const thin = list.length < 150 ? 2.6 : list.length < 1500 ? 1.7 : view === 'names' ? (focus >= 0 && W > 760 ? 1.9 : 1.05) : 1.25, span = Math.max(1, today + DAY - begin);
+  ends = 0;
+  marks.forEach((m, i) => {
+    const o = i * F, p = spot.get(m), now = isNow(m), hit = i === picked;
+    // a lab left alone for more than two weeks lightens, down to a third of its ink
+    const quiet = view === 'names' && focus < 0 && !playing ? clamp(((today - last[m.lab]) / DAY - 14) / 75, 0, .62) : 0;
+    const c = now || hit ? NOW : INK.map((v, j) => v + (BG[j] - v) * quiet);
+    const had = i < oldN && !how.fresh; if (had) nowAt(i, tmp);
+    const B = p ? [...p, ...c, 1] : [had ? tmp[0] : W / 2, had ? tmp[1] : H / 2, had ? tmp[2] : 0, 0, ...c, 0];
+    const L = how.land && how.land(m), A = L ? [...L.from, ...NOW, 1] : had ? tmp.slice(0, 8) : [B[0], B[1], B[2], 0, ...c, 0];
+    B[2] -= Math.round((B[2] - A[2]) / Math.PI) * Math.PI; // a line has no head, so turn the short way
+    const delay = still ? 0 : L ? L.delay : how.fresh ? frac(i * PHI) * .5 : (B[0] / W) * .35 + frac(i * PHI) * .15, dur = still ? .0001 : L ? L.dur : p ? .85 : .3;
+    next.set(A, o); next.set(B, o + 8); next.set([delay, dur, (m.t - begin) / span, now ? thin + .9 : thin], o + 16);
+    ends = Math.max(ends, delay + dur);
+  });
+  data = next; count = marks.length; t0 = performance.now(); clock = 0;
+  if (gl) gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  if (still) { clock = 9; ends = 0; paint(); } else { cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+  furniture();
+}
+
+/* ── Quiet structure under the lines: letter skeletons, the year's ring, axes ── */
+function furniture() {
+  let d = ''; const lab = [], hits = [];
+  if (view === 'names') {
+    words.forEach((w, i) => {
+      if (!w || (focus >= 0 && i !== focus)) return;
+      let px, py; w.segs.forEach((s) => { if (px === undefined || Math.hypot(s.x - px, s.y - py) > .1) d += `M${s.x.toFixed(1)} ${s.y.toFixed(1)}`; px = s.x + s.dx * s.l; py = s.y + s.dy * s.l; d += `L${px.toFixed(1)} ${py.toFixed(1)}`; });
+      if (focus < 0) hits.push(`<button data-lab="${i}" aria-label="${LABS[i].name}, ${num(marks.filter((m) => m.lab === i).length)} answers" style="left:${w.x - 6}px;top:${w.y - 6}px;width:${w.w + 12}px;height:${w.h + 12}px"></button>`);
+    });
+  } else if (view === 'days') {
+    const R = Math.min(W, H) / 2 - 22, r0 = R * .46;
+    for (let i = 0; i < 365; i++) { const a = i / 365 * TAU - Math.PI / 2, c = Math.cos(a), s = Math.sin(a); d += `M${(W / 2 + c * (r0 - 2)).toFixed(1)} ${(H / 2 + s * (r0 - 2)).toFixed(1)}l${(c * 4).toFixed(1)} ${(s * 4).toFixed(1)}`; }
+    const m = new Date(begin); m.setDate(1);
+    for (let i = 0; i < 12; i++) { m.setMonth(m.getMonth() + 1); const a = (m - begin) / DAY / 365 * TAU - Math.PI / 2; lab.push([W / 2 + Math.cos(a) * (R + 10), H / 2 + Math.sin(a) * (R + 10), m.toLocaleDateString('en-GB', { month: 'short' })]); }
+  } else if (view === 'speed') {
+    d = `M10 ${H * .7}H${W - 10}`;
+    (W < 760 ? [.5, 1, 2, 5, 10, 30] : [.3, .5, 1, 2, 5, 10, 20, 40]).forEach((s) => lab.push([10 + timeX(s) * (W - 20), H * .7 + 14, s + ' s']));
+  }
+  $('#bones').setAttribute('d', d);
+  $('#labels').innerHTML = lab.map(([x, y, t]) => `<span style="left:${clamp(x, 14, W - 16)}px;top:${y}px">${t}</span>`).join('');
+  $('#hits').innerHTML = hits.join('');
+  canvas.setAttribute('aria-label', `${num(shown().length)} lines, one for each answer, arranged as ${VIEWS[view][0].toLowerCase()}.`);
+}
+
+/* ── Sound: small struck objects. Quick answers ring higher; a mistake is a low, dull knock ── */
+let ac, bus, loud = true;
+const SCALE = [0, 2, 5, 7, 9, 12, 14, 17, 19, 21, 24, 26], MAT = { wood: [[1, 2.76, 5.4], .11], glass: [[1, 2.32, 4.25], .5], piano: [[1, 2, 3.01], .65], click: [[1, 3.9, 7.2], .05] };
+function wake() { if (!ac) { ac = new AudioContext(); const c = ac.createDynamicsCompressor(); bus = ac.createGain(); bus.gain.value = .5; bus.connect(c); c.connect(ac.destination); } ac.resume(); }
+function strike(freq, mat, when = 0, vol = 1) {
+  if (!loud || !ac) return; const t = ac.currentTime + when, [parts, decay] = MAT[mat];
+  parts.forEach((r, i) => { const o = ac.createOscillator(), g = ac.createGain(), dk = decay / (1 + i * .9); o.frequency.value = freq * r; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * .22 / (1 + i * 1.7), t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .02 + dk); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dk + .05); });
+}
+const note = (m) => 196 * 2 ** (SCALE[Math.round((1 - reach(m.sec)) * (SCALE.length - 1))] / 12);
+const hear = (m, when = 0, vol = 1) => m.ok ? strike(note(m), LABS[m.lab].mat, when, vol) : strike(92, 'wood', when, vol * 1.3);
+
+/* ── What PACE says: about your lines, in plain words ── */
+function speak(text, acts) {
+  $('#say').textContent = text;
+  $('#acts').innerHTML = acts.map(([t, f], i) => `<button class="${i ? '' : 'main'}" data-do="${f}">${t}</button>`).join('');
+}
+function greet() {
+  const n = LABS.map((_, i) => marks.filter((m) => m.lab === i));
+  if (focus >= 0) {
+    const mine = n[focus], L = LABS[focus].name, back = [focus === MATH ? ['Do ten sums', 'quiz'] : ['All labs', 'all'], ...(focus === MATH ? [['All labs', 'all']] : [])];
+    if (!mine.length) return speak(`${L} hasn’t been started. Its first session will draw the first lines.`, back);
+    const first = mine.filter((m) => m.t < mine[0].t + 30 * DAY), late = mine.filter((m) => m.t > mine[mine.length - 1].t - 30 * DAY), a = median(first.map((m) => m.sec)), b = median(late.map((m) => m.sec));
+    const long = mine[mine.length - 1].t - mine[0].t > 60 * DAY;
+    return speak(long && b < a * .95 ? `${num(mine.length)} answers in ${L}. They took ${a.toFixed(1)} s in your first month and ${b.toFixed(1)} s in your latest.` : `${num(mine.length)} answers in ${L}, typically ${median(mine.map((m) => m.sec)).toFixed(1)} s each.`, back);
+  }
+  if (closed) return speak('That’s today, done. See you tomorrow.', [['Open the day again', 'reopen']]);
+  if (!marks.length) return speak('Nothing is written yet. Every answer you give adds one line to these names.', [['Do ten sums', 'quiz']]);
+  const top = n.map((a, i) => [a.length, i]).sort((a, b) => b[0] - a[0])[0][1], last = marks[marks.length - 1].t;
+  if (moment === 'back' && last < today) return speak(`Your last answer was on ${date(last)}. Everything you wrote is still here.`, [['Do ten sums, about a minute', 'quiz']]);
+  const done = [['Do ten sums', 'quiz'], ['Finish for today', 'close']];
+  const faded = n.map((a, i) => [a.length ? a[a.length - 1].t : Infinity, i]).filter(([t]) => t < today - 30 * DAY).sort((a, b) => a[0] - b[0])[0];
+  if (faded) return speak(`${num(marks.length)} answers so far. ${LABS[top].name} has the most; ${LABS[faded[1]].name} has been fading since ${new Date(faded[0]).toLocaleDateString('en-GB', { month: 'long' })}.`, done);
+  const empty = n.findIndex((a) => !a.length);
+  speak(`${LABS[top].name} is taking shape.${empty >= 0 ? ` ${LABS[empty].name} is still waiting for its first line.` : ''}`, done);
+}
+function controls() {
+  $('#views').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<button data-view="${k}" aria-pressed="${k === view}">${v[0]}</button>`).join('');
+  $('#moments').innerHTML = Object.entries(MOMENTS).map(([k, v]) => `<button data-moment="${k}" aria-pressed="${k === moment}">${v[0]}</button>`).join('');
+  $('#replay').disabled = !marks.length; $('#replay').style.opacity = marks.length ? 1 : .4;
+  $('#note').textContent = VIEWS[view][1];
+}
+function unpick() { picked = -1; $('#pin').hidden = true; }
+function show(v, f = focus, how) { if (busy) return; stopReplay(); unpick(); view = v; focus = f; arrange(how); controls(); greet(); }
+function setMoment(k) { stopReplay(); unpick(); moment = k; closed = false; focus = -1; view = 'names'; history(MOMENTS[k][1], MOMENTS[k][2]); arrange({ fresh: true }); controls(); greet(); }
+
+/* ── Replay: the whole history, a beat for every session ── */
+function stopReplay() { if (!playing) return; playing = false; onframe = null; reveal = 9; $('#replay').textContent = 'Replay'; greet(); arrange({ instant: true }); }
+function replay() {
+  if (playing) return stopReplay();
+  if (!marks.length) return;
+  wake(); unpick();
+  const total = clamp(sessions.length / 28, 5, 20), span = today + DAY - begin, list = sessions.map((s, i) => ({ ...s, m: marks.find((m) => m.ses === i) })).filter((s) => focus < 0 || s.lab === focus); let i = 0, day = '';
+  playing = true; arrange({ instant: true }); $('#replay').textContent = 'Stop'; $('#acts').innerHTML = ''; ends = 0; t0 = performance.now() + 1e-3; const base = 100; // lines stay settled while the date moves
+  for (let k = 0; k < count; k++) { data[k * F + 16] = -base; data[k * F + 17] = .0001; } gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  onframe = (t) => {
+    reveal = t / total * 1.0;
+    while (i < list.length && (list[i].t - begin) / span <= reveal) { hear(list[i].m, 0, .55); i++; }
+    const d = date(begin + Math.min(1, reveal) * (span - 1)); if (d !== day) $('#say').textContent = day = d;
+    if (reveal >= 1.02) stopReplay();
+  };
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+}
+
+/* ── Ten real sums. Nothing moves and nothing plays while you are being timed ── */
+let Q = null;
+function ask() {
+  const r = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), k = Q.res.length;
+  let a, b, op, v;
+  if (k % 3 === 2) { a = r(3, 9); b = r(3, 9); op = '×'; v = a * b; } else if (k % 3 === 1) { a = r(21, 60); b = r(4, 19); op = '−'; v = a - b; } else { a = r(8, 49); b = r(6, 38); op = '+'; v = a + b; }
+  Q.v = v; Q.text = `${a} ${op} ${b}`; Q.t = performance.now();
+  $('#sum').textContent = Q.text; $('#ans').value = ''; $('#left').textContent = `Sum ${k + 1} of 10.`; $('#ans').focus();
+}
+function answer() {
+  const g = $('#ans').value.trim(); if (!g) return;
+  Q.res.push({ sec: Math.max(.3, (performance.now() - Q.t) / 1000), ok: +g === Q.v, text: `${Q.text} = ${Q.v}` + (+g === Q.v ? '' : `, you typed ${g}`) });
+  Q.res.length < 10 ? ask() : land(Q.res);
+}
+function startQuiz() { stopReplay(); unpick(); wake(); closed = false; busy = true; document.body.classList.add('busy'); Q = { res: [] }; $('#quiz').hidden = false; speak('Ten sums. Take the time you need.', []); $('#note').textContent = 'Type the answer. It moves on once the last digit is in.'; ask(); }
+function endQuiz() { busy = false; Q = null; $('#quiz').hidden = true; document.body.classList.remove('busy'); }
+
+/* The landing: your ten answers stand in a row, then leave one by one in the rhythm you gave them */
+function land(res) {
+  endQuiz();
+  view = 'names'; focus = MATH; setWords(); arrange({ instant: true });
+  const id = sessions.length, now = Date.now(), sum = res.reduce((s, r) => s + r.sec, 0), pace = 3.2 / sum;
+  sessions.push({ lab: MATH, t: now, n: res.length });
+  let at = 1.1; const row = Math.min(W * .7, 620);
+  const fresh = res.map((r, i) => {
+    at += Math.max(.09, r.sec * pace); const h = 26 + 120 * reach(r.sec);
+    const m = { lab: MATH, ses: id, i, sec: r.sec, ok: r.ok, t: now + i, text: r.text };
+    m.from = [(W - row) / 2 + (i + .5) / res.length * row, H * .5 - (r.ok ? h / 2 : -h / 4), Math.PI / 2, r.ok ? h : h / 2]; m.delay = at; m.dur = clamp(.3 + r.sec * .12, .35, .9);
+    return m;
+  });
+  marks.push(...fresh);
+  arrange({ land: (m) => m.from && m.ses === id ? m : null });
+  if (!calm.matches) fresh.forEach((m) => hear(m, m.delay + m.dur * .8)); else hear(fresh[0]);
+  controls();
+  const good = res.filter((r) => r.ok).length, mid = median(res.map((r) => r.sec)).toFixed(1);
+  const acts = [['Finish for today', 'close'], ['Ten more', 'quiz'], ['All labs', 'all']];
+  speak(good < 6 ? `${good} right this time. All ten lines count. If you’re tired, stop here.` : `Ten new lines in MathLab: ${good} right, typically ${mid} s each.`, acts);
+}
+function closeDay() {
+  stopReplay(); unpick(); wake(); closed = true; focus = -1; view = 'names'; arrange(); controls(); greet();
+  [196, 294, 392, 494, 587].forEach((f, i) => strike(f, 'piano', .5 + i * .02, 1.1)); // one chord, then silence
+}
+
+/* ── Read a single line ── */
+canvas.addEventListener('click', (e) => {
+  if (busy || playing || !marks.length) return;
+  const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = -1, bd = 900;
+  marks.forEach((m, i) => { if (focus >= 0 && m.lab !== focus) return; const o = i * F, dx = data[o + 8] - x, dy = data[o + 9] - y, a = data[o + 10], h = data[o + 11] / 2, along = clamp(-(dx * Math.cos(a) + dy * Math.sin(a)), -h, h), d = (dx + Math.cos(a) * along) ** 2 + (dy + Math.sin(a) * along) ** 2; if (d < bd) { bd = d; best = i; } });
+  if (best < 0) { unpick(); $('#note').textContent = VIEWS[view][1]; return; }
+  picked = best; const m = marks[best], pin = $('#pin'); pin.hidden = false; pin.style.left = data[best * F + 8] + 'px'; pin.style.top = data[best * F + 9] + 'px';
+  wake(); hear(m);
+  $('#note').textContent = `${LABS[m.lab].name}, ${date(m.t)}. ${m.text ? m.text + '. ' : ''}${m.ok ? 'Right' : 'Wrong'}, in ${m.sec.toFixed(1)} s.`;
+});
+
+/* ── Controls ── */
+const DO = { quiz: startQuiz, all: () => show('names', -1), close: closeDay, reopen: () => { closed = false; show('names', -1); } };
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.do) DO[d.do](); else if (d.view) show(d.view); else if (d.moment) setMoment(d.moment); else if (d.lab) { show('names', +d.lab); $('#acts button').focus({ preventScroll: true, focusVisible: false }); }
+});
+$('#replay').onclick = replay;
+$('#sound').onclick = (e) => { loud = !loud; e.currentTarget.setAttribute('aria-pressed', loud); if (bus) bus.gain.value = loud ? .5 : 0; };
+$('#night').onclick = (e) => { const on = document.documentElement.toggleAttribute('data-night'); e.currentTarget.setAttribute('aria-pressed', on); colours(); stopReplay(); arrange({ instant: true }); };
+$('#quiz').onsubmit = (e) => { e.preventDefault(); answer(); };
+$('#ans').oninput = (e) => { if (Q && e.target.value.length >= String(Q.v).length) answer(); };
+$('#quit').onclick = () => { endQuiz(); show('names', -1, { instant: true }); };
+$('#sample').onclick = () => land(Array.from({ length: 10 }, (_, i) => ({ sec: 1.2 + Math.random() * 3.4 + (i === 6 ? 4 : 0), ok: i !== 6, text: 'Sample answer' })));
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (busy) $('#quit').click(); else if (playing) stopReplay(); else if (focus >= 0) show('names', -1); return; }
+  if (busy || e.ctrlKey || e.metaKey || e.altKey) return;
+  const v = Object.keys(VIEWS)[+e.key - 1]; if (v) show(v);
+});
+function size() {
+  const b = $('#stage').getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1); if (!b.width || !b.height) return false;
+  W = b.width; H = b.height; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); return true;
+}
+initGL(); colours(); size(); setMoment((location.hash.slice(1) in MOMENTS) ? location.hash.slice(1) : 'day365');
+new ResizeObserver(() => { const w = W, h = H; if (size() && (w !== W || h !== H)) { unpick(); if (busy) return; stopReplay(); arrange({ instant: true }); } else paint(); }).observe($('#stage'));
+</script>
+</body>
+</html>

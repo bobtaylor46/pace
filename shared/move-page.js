@@ -4,7 +4,7 @@
   'use strict';
   var M = window.PaceMove, $ = function (s) { return document.querySelector(s); }, box = $('#mv');
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var inbox = null, rows = [], before = null;
+  var inbox = null, rows = [], before = null, added = [];
 
   function page(title, body) { box.innerHTML = '<h1>' + title + '</h1>' + body; }
   function look(lab, text) { // { line, last } in the lab's own terms
@@ -31,12 +31,17 @@
       }).join('') + '</tbody></table>' +
       (rows.some(function (r) { return r.clash; }) ? '<p><b>Some labs have progress in both places.</b> Choose which one to keep; the one used last is selected.</p>' : '') +
       '<p>' + (inbox.images.length ? inbox.images.length + ' DESIGNLAB image' + (inbox.images.length > 1 ? 's' : '') + ' and your' : 'Your') + ' PACE settings (theme, sound) come along.' + (inbox.imagesFailed ? ' <b>DESIGNLAB’s images could not be read, so they stay behind.</b>' : '') + '</p>' +
+      (inbox.answers.length ? '<p>Your answer history comes along too: ' + inbox.answers.length.toLocaleString() + ' answer' + (inbox.answers.length > 1 ? 's' : '') + ', added to the history already here.</p>' : '') +
+      (inbox.answersFailed ? '<p><b>Your answer history could not be read, so it stays behind.</b></p>' : '') +
       '<div class="acts"><button class="btn btn-primary btn-lg" id="copy" type="button">COPY MY PROGRESS HERE</button></div><p id="err" role="alert"></p>');
     rows.forEach(function (r, i) { document.querySelectorAll('[name="r' + i + '"]').forEach(function (x) { x.onchange = function () { r.take = x.value === 'in'; }; }); });
     $('#copy').onclick = copy;
   }
 
   function restore() {
+    var ids = added;
+    added = [];
+    if (ids.length) window.PaceLog.remove(ids).catch(function (e) { console.warn('MOVE: the added answers could not be taken out again', e); });
     Object.keys(before).forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(before).forEach(function (k) { if (before[k] != null) localStorage.setItem(k, before[k]); });
   }
@@ -55,6 +60,13 @@
       var have = {};
       im.forEach(function (x) { have[x.id] = 1; });
       if (inbox.images.some(function (x) { return !have[x.id]; })) throw new Error('some images are missing');
+      return window.PaceLog.all();
+    }).then(function (here) { // the history is only ever added to: an answer already here stays as it is
+      var have = {};
+      here.forEach(function (x) { have[x.id] = 1; });
+      var fresh = inbox.answers.filter(function (x) { return !have[x.id]; });
+      return window.PaceLog.write(fresh).then(function () { added = fresh.map(function (x) { return x.id; }); });
+    }).then(function () {
       tell('done');
       fetch('/_browser', { method: 'POST', body: /Edg\//.test(navigator.userAgent) ? 'edge' : 'chrome' }).catch(function () {}); // so start-pace.cmd opens this browser
       done(rows.filter(function (r) { return r.take; }).length);
@@ -79,7 +91,8 @@
     if (inbox || !window.opener || e.source !== window.opener || e.origin !== 'null' || !e.data || e.data.pace !== 'data') return;
     var saved = {};
     Object.keys(e.data.saved || {}).forEach(function (k) { if (M.ours(k) && typeof e.data.saved[k] === 'string') saved[k] = e.data.saved[k]; });
-    inbox = { saved: saved, imagesFailed: !!e.data.imagesFailed, images: (Array.isArray(e.data.images) ? e.data.images : []).filter(function (x) { return x && typeof x.id === 'string' && typeof x.url === 'string'; }) };
+    var logged = (Array.isArray(e.data.answers) ? e.data.answers : []).filter(function (x) { return x && typeof x.id === 'string' && typeof x.t === 'number' && window.PACE_LABS.some(function (l) { return l.id === x.lab; }); });
+    inbox = { saved: saved, answers: logged, answersFailed: !!e.data.answersFailed, imagesFailed: !!e.data.imagesFailed, images: (Array.isArray(e.data.images) ? e.data.images : []).filter(function (x) { return x && typeof x.id === 'string' && typeof x.url === 'string'; }) };
     show();
   });
   page('Bring your progress here', '<p>Open PACE the way you did before (as a file, <code>index.html</code> in the PACE folder) and press <b>MOVE MY PROGRESS</b> at the top of the hub.</p>');

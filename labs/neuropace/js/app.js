@@ -368,7 +368,7 @@
     });
 
     el.resetDataBtn.addEventListener("click", () => {
-      if (!window.confirm("Clear all locally saved NeuroPace session history?")) return;
+      if (!window.confirm("Clear all locally saved NeuroPace sessions and answers?")) return;
       Storage.clearAll();
       if (TransferStore) TransferStore.clear();
       renderDashboard();

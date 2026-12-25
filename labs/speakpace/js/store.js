@@ -55,6 +55,8 @@
       it.due = addDays(INTERVALS[it.box]);
       Store.rep(ok);
     },
+    // every single answer goes to the shared log (shared/pace-log.js)
+    answer(part, ok, ms, asked, answered) { return window.PaceLog.add('speakpace', part, ok, ms, asked, answered); },
     // one practice answer of any kind, for today's count and the streak
     rep(ok) {
       const a = (state.activity[dayKey()] = state.activity[dayKey()] || { reps: 0, ok: 0 });
@@ -72,7 +74,7 @@
       state = Object.assign(fresh(), d);
       Store.save();
     },
-    reset() { state = fresh(); Store.save(); }
+    reset() { state = fresh(); Store.save(); window.PaceLog.clear('speakpace'); }
   };
   window.SPStore = Store;
 })();

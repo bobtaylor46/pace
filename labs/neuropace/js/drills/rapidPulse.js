@@ -83,6 +83,7 @@
       if (trialIdx < 0 || trialIdx >= totalTrials) return;
       const prev = stream[trialIdx];
       if (!respondedThisTrial) {
+        global.NeuroPace.Storage.logAnswer(ctx, "pulse", !prev.isTarget, null, prev.glyph, "no strike");
         if (prev.isTarget) {
           misses += 1;
           currentTempo = Math.min(900, currentTempo + 25);
@@ -132,6 +133,7 @@
       respondedThisTrial = true;
       const item = stream[trialIdx];
       const rt = performance.now() - trialShownAt;
+      global.NeuroPace.Storage.logAnswer(ctx, "pulse", item.isTarget, rt, item.glyph, "strike");
 
       if (item.isTarget) {
         hits += 1;

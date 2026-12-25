@@ -3,7 +3,8 @@
  * Browsers keep a separate storage for each address, so the two pages talk to each other:
  *   hub opened as a file  → opens shared/move.html at the local address and hands it the data
  *   shared/move.html      → shows what is coming, and writes it only when the user presses the button
- * The file's own copy is never changed or deleted. DESIGNLAB's images (IndexedDB) go along.
+ * The file's own copy is never changed or deleted. DESIGNLAB's images and every lab's
+ * answer history (shared/pace-log.js), both in IndexedDB, go along.
  */
 (function () {
   'use strict';
@@ -92,6 +93,8 @@
       clearTimeout(link.timer);
       state = 'ready'; bar(link.hub);
       readImages().then(function (im) { return { images: im }; }, function () { return { images: [], imagesFailed: true }; }).then(function (x) {
+        return window.PaceLog.all().then(function (a) { x.answers = a; return x; }, function () { x.answersFailed = true; return x; });
+      }).then(function (x) {
         x.pace = 'data'; x.saved = readAll();
         e.source.postMessage(x, HOME);
       });

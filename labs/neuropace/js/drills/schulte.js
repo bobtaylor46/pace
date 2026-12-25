@@ -129,9 +129,11 @@
       const group = btn.dataset.group;
       const target = sequence[index];
       clicks += 1;
+      const now = performance.now();
+      const isTarget = val === target.value && group === target.group;
+      global.NeuroPace.Storage.logAnswer(ctx, "schulte", isTarget, now - lastHitTime, target.value, isTarget ? "" : val);
 
-      if (val === target.value && group === target.group) {
-        const now = performance.now();
+      if (isTarget) {
         hitIntervals.push(now - lastHitTime);
         lastHitTime = now;
         btn.classList.add("cleared");

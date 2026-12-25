@@ -54,6 +54,11 @@ audio to the browser's speech service. Without it, use SELF (say it aloud, then 
 `node labs/speakpace/tools/verify.js` checks that every answer uses its pattern and grades as correct,
 and that the vocabulary words and the sentences to arrange match the lab's own sentences.
 
+Answer history: the labs that ask questions (NEUROPACE, LOGICLAB, MATHLAB, CODEPACE, EXAMLAB, SPEAKPACE, TYPELAB, PIANOLAB) keep
+every answer with its date, the question, right or wrong and, where the lab times it, the time taken. It is in the browser's IndexedDB
+(`pace-log`), not localStorage, which all labs share and could fill. `shared/pace-log.js` describes a record; a lab's own reset clears its part.
+The labs' EXPORT files don't include it.
+
 LOGICLAB builder: each exercise has a ladder of levels in `labs/logiclab/js/builder.js`. Right within the target time moves
 up, right but slower stays, wrong moves down; the target follows your own pace and the level is saved.
 `node labs/logiclab/tools/check.js` checks the questions at every level and the moves.
@@ -95,7 +100,7 @@ Each lab has a small **◂ PACE** button in its bottom-left corner that goes bac
 
 Progress saved while PACE was opened as a file (a `file:///…` address) doesn't appear here on its own.
 With `start-pace.cmd` running, open `index.html` as a file in the browser you used before and press **MOVE MY PROGRESS**
-(`shared/move.js`, `shared/move.html`). It copies every lab, the settings and DESIGNLAB's images; the original stays.
+(`shared/move.js`, `shared/move.html`). It copies every lab, the settings, DESIGNLAB's images and the answer history; the original stays.
 The browser it was moved in is noted in `shared/.browser` (not in git), and `start-pace.cmd` opens that one.
 For a single lab, its own **export** and **import** still work.
 CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.

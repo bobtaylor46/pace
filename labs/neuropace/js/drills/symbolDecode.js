@@ -112,6 +112,7 @@
       if (chosenIdx < 0 || chosenIdx >= keyCount) return;
 
       const now = performance.now();
+      global.NeuroPace.Storage.logAnswer(ctx, "symbol", chosenIdx === currentIdx, now - itemShownAt, activeGlyphs[currentIdx], chosenIdx === currentIdx ? "" : activeGlyphs[chosenIdx]);
       if (chosenIdx === currentIdx) {
         rts.push(now - itemShownAt);
         if (shifting) {

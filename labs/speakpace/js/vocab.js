@@ -142,6 +142,8 @@
     s.n++; s.t = Date.now();
     if (ok) { s.ok++; s.streak++; } else s.streak = 0;
     S.rep(ok);
+    if (cur.rec) window.PaceLog.put([Object.assign(cur.rec, { ok, yourCall: true })]); // the miss was taken back: correct it
+    else cur.rec = S.answer(`vocab ${dir}`, ok, null, dir === 'en-zh' ? w.en : w.zh, cur.said || (cur.opts && cur.opts[cur.chosen] ? cur.opts[cur.chosen].zh : ''));
     cur.ok = ok;
     cur.news = ok && !was && s.streak >= NEED ? 'MASTERED' : !ok && was ? 'No longer mastered: get it right 3 times again' : '';
     cur.map = cur.news === 'MASTERED' ? window.SPMap.news(w, before) : '';

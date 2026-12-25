@@ -113,6 +113,7 @@
         const status = ctx.arena.querySelector("#span-status");
         if (expectedNum > span) {
           recallTimes.push(performance.now() - recallStartedAt);
+          global.NeuroPace.Storage.logAnswer(ctx, "trail", true, performance.now() - recallStartedAt, `${span} numbers`);
           roundsPassed += 1;
           peakSpan = Math.max(peakSpan, span);
           span = Math.min(9, span + 1);
@@ -136,6 +137,7 @@
     }
 
     function handleMistake(btn, val) {
+      global.NeuroPace.Storage.logAnswer(ctx, "trail", false, phase === "recall" ? performance.now() - recallStartedAt : null, `${span} numbers`, `${val} instead of ${expectedNum}`);
       phase = "feedback";
       ctx.audio.miss();
       ctx.flashArena(false);

@@ -266,7 +266,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
       const f = e.target.files[0]; if (!f) return;
       f.text().then((t) => { try { S.importJSON(t); toast('IMPORTED'); render(); } catch (err) { toast('IMPORT FAILED // ' + err.message.toUpperCase(), true); } });
     };
-    $('#reset-btn').onclick = () => { if (window.confirm('Erase all SPEAKPACE progress? Export first if you want a backup.')) { S.reset(); render(); toast('PROGRESS ERASED', true); } };
+    $('#reset-btn').onclick = () => { if (window.confirm('Erase all SPEAKPACE progress and answers? Export first if you want a backup (it leaves out the answers).')) { S.reset(); render(); toast('PROGRESS ERASED', true); } };
   }
 
   /* ───────────── Level shell ───────────── */
@@ -448,6 +448,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
     const it = s.items[s.i];
     const ok = k >= 0 && it.opts[k] === it.p;
     s.results.push(ok);
+    S.answer(`recognize ${s.lv.id}${s.listen ? ' by ear' : ''}`, ok, performance.now() - s.t0, it.zh, k < 0 ? '(too slow)' : it.opts[k].frame);
     s.state = 'result';
     $$('[data-opt]').forEach((b, j) => { b.disabled = true; if (it.opts[j] === it.p) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
     $('#cue').classList.remove('hidden-text');
@@ -582,6 +583,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
     stopTimer();
     s.spokeAt = s.spokeAt || performance.now();
     s.state = 'self';
+    s.said = ''; // nobody heard it
     const it = s.items[s.i];
     $('#answer-zone').innerHTML = '';
     $('#verdict').innerHTML = `${answerHTML(it)}
@@ -599,6 +601,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
   function showResult(ok, { said, reason, canOverride }) {
     const s = session, it = s.items[s.i];
     s.state = 'graded';
+    s.said = said;
     s.ok = ok;
     const ms = s.spokeAt ? s.spokeAt - s.t0 : null;
     $('#answer-zone').innerHTML = said != null ? `<div class="said"><span class="dim">YOU SAID</span> ${esc(said)}</div>` : '';
@@ -637,6 +640,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
     const it = s.items[s.i];
     const ms = s.spokeAt ? s.spokeAt - s.t0 : null;
     S.record(it.key, ok, ms);
+    S.answer(`${s.kind || 'produce'} ${(it.lv || s.lv).id}`, ok, ms, it.d[0], s.said);
     s.results.push(ok);
     if (ms != null && ok) s.lat.push(ms);
     S.save();

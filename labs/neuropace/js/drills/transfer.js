@@ -338,6 +338,7 @@
       tileTargets += answer.size;
       recallTimes.push(performance.now() - recallStartedAt);
       const ok = wrongThisRound === 0;
+      global.NeuroPace.Storage.logAnswer(ctx, "trail", ok, performance.now() - recallStartedAt, `${isBuilder ? `L${level}, ` : ""}${answer.size} tiles`, ok ? "" : `${wrongThisRound} wrong`);
       const missed = [...answer].filter((idx) => !correct.has(idx));
       missed.forEach((idx) => {
         const c = cellEl(idx);
@@ -567,6 +568,7 @@
     function judgePrevious() {
       if (trialIdx < N || trialIdx >= totalTrials) return;
       if (responded) return;
+      global.NeuroPace.Storage.logAnswer(ctx, "pulse", !seq[trialIdx].isTarget, null, `square ${seq[trialIdx].pos + 1}`, "no strike");
       if (seq[trialIdx].isTarget) {
         misses += 1;
         ctx.flashArena(false);
@@ -603,6 +605,7 @@
       if (ended || trialIdx < 0 || trialIdx >= totalTrials || responded) return;
       responded = true;
       const item = seq[trialIdx];
+      global.NeuroPace.Storage.logAnswer(ctx, "pulse", trialIdx >= N && item.isTarget, performance.now() - shownAt, `square ${item.pos + 1}`, "strike");
       if (trialIdx >= N && item.isTarget) {
         hits += 1;
         hitRts.push(performance.now() - shownAt);
@@ -829,6 +832,7 @@
       phase = "feedback";
       recallTimes.push(performance.now() - recallStartedAt);
       const ok = wrongThisRound === 0;
+      global.NeuroPace.Storage.logAnswer(ctx, "search", ok, performance.now() - recallStartedAt, `${targets.size} targets`, ok ? "" : `${wrongThisRound} wrong`);
       targets.forEach((idx) => {
         if (!picked.has(idx)) {
           const c = ctx.arena.querySelector(`.search-cell[data-idx="${idx}"]`);

@@ -121,6 +121,7 @@
       const now = performance.now();
       const rt = now - shownAt;
       const t = trials[index];
+      global.NeuroPace.Storage.logAnswer(ctx, "stroop", colorId === t.expectedId, rt, `${t.word}, answer ${t.expectedId}`, colorId === t.expectedId ? "" : colorId);
 
       if (colorId === t.expectedId) {
         correct += 1;

@@ -6,7 +6,7 @@
   <title>MATHLAB // MENTAL ARITHMETIC</title>
   <!-- MATHLAB: timed mental arithmetic for PACE (01 // MIND), 8 levels from easy to pro.
        Self-contained: all styles and logic live in this file. Shared PACE files only add the theme colors,
-       the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_mathlab_v1'. -->
+       the page wipe, background sound and the ◂ PACE button. Saves to localStorage 'pace_mathlab_v1', and every answer to shared/pace-log.js. -->
   <style>
     :root {
       /* Fallbacks; shared/pace-theme.js sets the live values on <html> from the chosen PACE theme. */
@@ -141,6 +141,7 @@
   </style>
   <script src="../../shared/labs.js?v=24"></script>
   <script src="../../shared/pace-theme.js?v=30"></script>
+  <script src="../../shared/pace-log.js?v=1"></script>
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
 </head>
 <body>
@@ -216,6 +217,42 @@
       D.runs = D.runs.slice(-300);
       D.stats = compute();
       try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* storage blocked */ }
+    }
+
+    /* ═══ Answer log (shared/pace-log.js): every answer ever given ═══ */
+    const PAUSE = { fast: 250, slow: 550, miss: 1400 }; // how long each verdict shows before the next question
+    const old = (t, lv, n, kind, ms, q, a) => Object.assign({ id: `mathlab-old-${Math.round(t)}`, lab: 'mathlab', t: Math.round(t), part: `L${lv}`, ok: kind !== 'miss', ms, q, a, n }, kind === 'slow' ? { slow: true } : {});
+    /* While the log is empty: answers from before it have no time. A run's level, counts and average time single out its
+     * 20 answers, and its end time dates them. Their question was never saved. Whatever fits no run is left out. */
+    function recover() {
+      const A = D.answers, found = [];
+      let end = A.length;
+      for (let k = D.runs.length - 1; k >= 0 && end >= PER_RUN; k--) {
+        const run = D.runs[k];
+        for (let e = end; e >= PER_RUN; e--) {
+          const part = A.slice(e - PER_RUN, e), ok = part.filter((a) => a.ok), avg = mean(ok.map((a) => a.ms));
+          if (part.some((a) => a.lv !== run.lv) || ok.length !== run.fast + run.slow || (avg == null ? run.avg != null : Math.abs(avg - run.avg) > 1)) continue;
+          let t = run.t;
+          for (let i = PER_RUN - 1; i >= 0; i--) {
+            const a = part[i], kind = !a.ok ? 'miss' : a.ms <= LEVELS[a.lv - 1].budget * 1000 ? 'fast' : 'slow';
+            t -= PAUSE[kind];
+            found.push(old(t, a.lv, i + 1, kind, a.ms, '', ''));
+            t -= a.ms;
+          }
+          end = e - PER_RUN;
+          break;
+        }
+      }
+      return found;
+    }
+    async function openLog() {
+      try {
+        const FIRST = 'pace_mathlab_log_v1', text = localStorage.getItem(FIRST); // for one day (25 Dec 2026) the log was text in localStorage
+        if (text) {
+          await PaceLog.write(text.split('\n').filter(Boolean).map((l) => { const [t, lv, n, r, ms, q, a] = l.split(','); return old(+t, lv, +n, { f: 'fast', s: 'slow', m: 'miss' }[r], +ms, q, a); }));
+          localStorage.removeItem(FIRST);
+        } else if (!(await PaceLog.count('mathlab'))) { const found = recover(); if (found.length) await PaceLog.put(found); }
+      } catch (e) { console.warn('MATHLAB: answer history not available', e); }
     }
 
     /* ═══ Bottom bar: progress through the 8 levels ═══
@@ -349,6 +386,7 @@
       const q = S.qs[S.i];
       S.res.push({ kind, ms, given });
       D.answers.push({ lv: S.lv + 1, ok: kind !== 'miss', ms: Math.round(ms) });
+      PaceLog.add('mathlab', `L${S.lv + 1}`, kind !== 'miss', ms, q.q, given === q.a ? '' : given, kind === 'slow' ? { n: S.i + 1, slow: true } : { n: S.i + 1 });
       const cell = document.querySelectorAll('#prog i')[S.i]; if (cell) cell.className = kind;
       const v = $('#verdict'), inp = $('#ans');
       inp.disabled = true;
@@ -360,7 +398,7 @@
         v.className = `verdict ${kind}`;
         v.textContent = `${kind === 'fast' ? 'IN TIME' : 'SLOW'} · ${sec(ms)} S`;
       }
-      setTimeout(() => { S.i++; if (S.i < PER_RUN) ask(); else finish(); }, kind === 'miss' ? 1400 : kind === 'slow' ? 550 : 250);
+      setTimeout(() => { S.i++; if (S.i < PER_RUN) ask(); else finish(); }, PAUSE[kind]);
     }
 
     function finish() {
@@ -426,7 +464,7 @@
       const lv = e.target.closest('[data-level]'); if (lv && !lv.disabled) { start(Number(lv.dataset.level)); return; }
       if (e.target.closest('[data-go="index"]') && view !== 'drill') { renderIndex(); return; }
       if (e.target.closest('[data-quit]')) { quit(); return; }
-      if (e.target.closest('#reset') && confirm('Delete every MATHLAB run and level saved in this browser? This cannot be undone.')) { D = blank(); save(); renderIndex(); }
+      if (e.target.closest('#reset') && confirm('Delete every MATHLAB run, level and answer saved in this browser? This cannot be undone.')) { D = blank(); save(); PaceLog.clear('mathlab'); renderIndex(); }
     });
     document.addEventListener('keydown', (e) => {
       if (view === 'drill') {
@@ -447,6 +485,7 @@
       }
     });
 
+    openLog();
     renderIndex();
   })();
   </script>

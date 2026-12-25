@@ -128,6 +128,7 @@
       if (ended) return;
       const rt = performance.now() - shownAt;
       const t = trials[index];
+      global.NeuroPace.Storage.logAnswer(ctx, "flanker", dirId === t.target.id, rt, `${t.flanker.glyph}${t.flanker.glyph}${t.target.glyph}${t.flanker.glyph}${t.flanker.glyph}`, dirId === t.target.id ? "" : dirId);
 
       if (dirId === t.target.id) {
         correct += 1;

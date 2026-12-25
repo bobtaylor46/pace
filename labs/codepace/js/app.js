@@ -435,8 +435,10 @@
       });
     };
     $('#reset-data-btn', root).onclick = () => {
-      if (!window.confirm('Erase all CODEPACE progress and saved code on this browser? Export first if you want a backup.')) return;
+      if (!window.confirm('Erase all CODEPACE progress, saved code and answers on this browser? Export first if you want a backup (it leaves out the answers).')) return;
       S.reset();
+      window.PaceLog.clear('codepace');
+      quizLogged = {};
       applyTrack(S.state.track);
       render();
       feedback('RESET // ALL PROGRESS CLEARED', true);
@@ -792,6 +794,12 @@
     $('#quiz-submit').onclick = () => {
       quizGraded = true;
       const allRight = qs.every((q, qi) => picks[qi] === q.a);
+      qs.forEach((q, qi) => {
+        const k = `${track.id} ${lv.id} ${qi}`;
+        if (quizLogged[k] === picks[qi]) return;
+        quizLogged[k] = picks[qi];
+        logAnswer(lv, 'checkpoint', picks[qi] === q.a, Object.assign(document.createElement('div'), { innerHTML: q.q }).textContent, q.opts[picks[qi]]);
+      });
       S.bump('checks');
       if (allRight) S.bump('passes');
       if (allRight && !s.quiz.passed) {
@@ -807,6 +815,10 @@
     };
     if ($('#quiz-go')) $('#quiz-go').onclick = () => go('level', { level: ui.level, phase: 'drill', item: 0 });
   }
+
+  /* Every single answer goes to the shared log (shared/pace-log.js). A check of your code counts as one answer. */
+  const logAnswer = (lv, what, ok, asked, answered) => window.PaceLog.add('codepace', `${track.id} ${lv.id} ${what}`, ok, null, asked, answered);
+  let quizLogged = {}; // on a retry, only answers that changed are new
 
   /* ───────────── Bench: drill ───────────── */
   function benchDrill(lv, i) {
@@ -854,6 +866,7 @@
       renderResults($('#drill-results'), res);
       const all = res.tests.length > 0 && res.tests.every((t) => t.pass) && !res.error;
       ds.attempts++;
+      logAnswer(lv, 'drill', all, d.title);
       S.bump('checks');
       if (all) S.bump('passes');
       if (all) {
@@ -990,6 +1003,7 @@
       ps.last = last;
       ps.best = last.map((ok, mi) => ok || !!(ps.best || [])[mi]);
       const all = last.every(Boolean) && !res.error;
+      logAnswer(lv, 'build', all, p.title, `${last.filter(Boolean).length}/${last.length} milestones`);
       S.bump('checks');
       if (all) S.bump('passes');
       if (all && !ps.passed) {
@@ -1071,6 +1085,7 @@
     $$('[data-pat]').forEach((b) => {
       b.onclick = () => {
         pst.picked = b.dataset.pat;
+        logAnswer(lv, 'pattern', pst.picked === pat.spec.id, lv.project.title, pat.lib[pst.picked].name);
         if (pst.picked === pat.spec.id) {
           pst.spotted = true;
           S.log({ kind: 'pattern', level: lv.id, label: pat.lib[pat.spec.id].name });

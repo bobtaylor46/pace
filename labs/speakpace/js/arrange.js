@@ -103,7 +103,7 @@
     const q = round.items[round.i];
     let bank;
     do { bank = K().shuffle(q.tiles); } while (q.answers.includes(bank.map((t) => t.zh).join('')));
-    Object.assign(round, { state: 'ask', bank, order: [], scored: false, good: 0 });
+    Object.assign(round, { state: 'ask', bank, order: [], scored: false, good: 0, t0: performance.now() });
     draw();
   }
   const text = () => round.order.map((k) => round.bank[k].zh).join('');
@@ -119,6 +119,7 @@
       x.n++; if (ok) x.ok++;
       x.last = ok; x.t = Date.now();
       S.rep(ok);
+      S.answer('arrange', ok, performance.now() - round.t0, q.en, said);
       S.save();
     }
     // how many tiles from the left could still be the start of a correct order

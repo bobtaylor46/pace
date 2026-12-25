@@ -285,8 +285,15 @@
 
   function clearAll() {
     const fresh = structuredClone(DEFAULT_DATA);
+    global.PaceLog.clear("neuropace");
     saveData(fresh);
     return fresh;
+  }
+
+  // Every single answer goes to the shared log (shared/pace-log.js); part is the drill, plus its Neural Transfer variant.
+  function logAnswer(ctx, drill, ok, ms, asked, answered) {
+    const sub = ctx.options.sub;
+    global.PaceLog.add("neuropace", sub && sub !== "standard" ? `${drill}/${sub}` : drill, ok, ms, asked, answered);
   }
 
   function getTodayCount(sessions) {
@@ -386,6 +393,7 @@
     validateAndImport,
     updateSettings,
     clearAll,
+    logAnswer,
     getTodayCount,
     getDomainSummaries
   };

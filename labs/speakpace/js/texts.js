@@ -388,6 +388,7 @@ ${text.trim() || '(paste the text here)'}`;
       r.result = { score: all ? ok / all : 0, list: x.missed };
       r.t.raw.read = { t: Date.now(), score: r.result.score, words: Array.from(new Set(x.missed.map((m) => m.w.zh).concat(owed(r.t)))) };
       S.rep(r.result.score >= 0.8);
+      S.answer('text read aloud', r.result.score >= 0.8, null, r.t.title, `${Math.round(r.result.score * 100)}%`);
       S.log('TEXT', 'READ', `${r.t.title} · ${Math.round(r.result.score * 100)}% · ${x.missed.length} missed`);
       S.save();
     } else r.result = { none: true };

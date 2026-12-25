@@ -109,6 +109,7 @@
 
       const idx = Number(cell.dataset.idx);
       clicks += 1;
+      global.NeuroPace.Storage.logAnswer(ctx, "search", idx === currentTargetIdx, performance.now() - roundStartedAt, `${size}×${size} ${mode}`);
 
       if (idx === currentTargetIdx) {
         roundRts.push(performance.now() - roundStartedAt);
