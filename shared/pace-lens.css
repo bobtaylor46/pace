@@ -1,0 +1,192 @@
+/* PACE // LENS theme (dark only). The barrel of a manual-focus lens: engraved scales on black metal, read at one line.
+ * The rules it keeps:
+ *   1. The barrel is the only picture, and every mark on it is a day (shared/pace-lens.js).
+ *   2. Everything else is flat black with engraved type and thin lines. No boxes.
+ *   3. Green enamel means here and now: the reading line, the lab in focus, today, and a lab's main button.
+ *   4. One typeface. Monospace only for code.
+ * Loaded by shared/pace-theme.js only when picked. The lab-page selectors follow shared/pace-written.css. */
+
+@font-face { font-family: "PACE DIN"; font-weight: 300 700; font-stretch: 75% 100%; src: local("Bahnschrift"); }
+
+html[data-pace-theme="lens"][data-pace-mode] {
+  --font-sans: "PACE DIN", Bahnschrift, "DIN Alternate", "Roboto", "Segoe UI", Arial, sans-serif;
+  --font-cond: var(--font-sans);
+  --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, monospace;
+  --yellow: #5fd39a; --on-yellow: #07120c; /* the enamel; the names are shared with NOTAN, hub.css and lockin.css use them */
+  /* the raised ground, for the break page: dark too */
+  --s-bg: #1b1f21; --s-raise: #2a2f32; --s-line: #414a4e; --s-line-hi: #7e898e; --s-text: #eff2f3; --s-muted: #c3cacd; --s-dim: #a3acb0;
+  --r-lg: 0px; --r-md: 0px; --rule: 1px solid var(--border-strong);
+}
+
+/* ══ Ground ══ */
+html[data-pace-theme="lens"][data-pace-mode], html[data-pace-theme="lens"][data-pace-mode][data-pace-lab], html[data-pace-theme="lens"][data-pace-mode][data-pace-lab]:has(.focus-mode) { background: var(--bg) !important; }
+html[data-pace-theme="lens"][data-pace-mode] body::before, html[data-pace-theme="lens"][data-pace-mode] body::after { display: none !important; }
+html[data-pace-theme="lens"][data-pace-mode] body { background: transparent !important; font-family: var(--font-sans); font-synthesis: none; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); --glass: transparent; --glass-hover: transparent; --glass-in: transparent; }
+html[data-pace-theme="lens"][data-pace-mode] .topbar { background: var(--bg) !important; border: 0 !important; border-bottom: 1px solid var(--border-strong) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.hero-card, .panel, .module-card, .lab-card, .status-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena, .grid, .labbar, .lx-stage, .cv-panel, .hm-panel, .hm-3d, .hm-grid-wrap, .side-settings, .theme-menu, .hub-toast, .sp-item,
+  .btn, .lab-btn, .lx-pill, .nav-pill, .theme-btn, .theme-opt, .view-tog, .view-tog button, .seg, .seg button, .sound-pick, .sound-btn, .rate-auto, .cv-close, .side-link, .side-cat, .side-lab, #pace-return, .ps-link, .ps-cat, .ps-lab, .brand-mark, .pulse-dot, .nav-dot) { border-radius: 0 !important; }
+
+/* ══ Blocks: a hairline, then space ══ */
+html[data-pace-theme="lens"][data-pace-mode] :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner),
+html[data-pace-theme="lens"][data-pace-mode]:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) .grid:not(.hero) {
+  background: transparent !important; border: 0 !important; border-top: var(--rule) !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html[data-pace-theme="lens"][data-pace-mode] :is(.module-card, .lab-card, .syllabus-card) { padding-left: 0 !important; padding-right: 0 !important; }
+html[data-pace-theme="lens"][data-pace-mode] .modules-grid { gap: 40px 28px !important; background: transparent !important; border: 0 !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.module-card, .lab-card):hover { background: transparent !important; transform: none; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.labbar, .hm-3d, .hm-grid-wrap, .hm-wrap) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.theme-menu, .modal-card, .hub-toast, .side-settings[open]) { background: var(--bg-elevated) !important; border: 0 !important; outline: 1px solid var(--border-strong); box-shadow: none !important; }
+html[data-pace-theme="lens"][data-pace-mode] .cv-panel { background: var(--bg) !important; border: 0 !important; border-top: 3px solid var(--yellow) !important; box-shadow: none !important; }
+html[data-pace-theme="lens"][data-pace-mode] .cv-panel .lab-card { overflow: visible; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.domain-bar-item, .ladder, .m-stat-cell, .meta-row, .phase-cell) { background: transparent !important; outline: 0; border: 0; border-bottom: 1px solid var(--border); padding-left: 0; padding-right: 0; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.meta-list, .domain-bars, .hm-stats) { border: 0 !important; background: transparent !important; }
+html[data-pace-theme="lens"][data-pace-mode] .domain-bars { column-gap: 24px; }
+html[data-pace-theme="lens"][data-pace-mode] .hm-stat { background: transparent; padding-left: 0; padding-right: 32px; }
+
+html[data-pace-theme="lens"][data-pace-mode] :is(.phase-strip, .matrix-stats) { background: transparent !important; border: 0 !important; column-gap: 20px; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.phase-cell, .phase-cell :is(span, strong), .m-stat-cell :is(span, strong), select) { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+html[data-pace-theme="lens"][data-pace-mode] select { background-color: var(--bg-inset); border-color: var(--bg-inset); color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] :is(.ct-score, .lx-nums) small { font-family: var(--font-sans); font-stretch: 100%; font-size: .9375rem; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab]:not([data-pace-lab="designlab"]) .panel { padding-left: 0; }
+html[data-pace-theme="lens"][data-pace-mode] .labbar { background: var(--bg) !important; border-top: 1px solid var(--border-strong) !important; }
+html[data-pace-theme="lens"][data-pace-mode] #pace-return { background: var(--bg-inset); border-color: var(--bg-inset); opacity: 1; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.panel, .hero-card) input[type="date"] { color-scheme: inherit; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.wm, .wm-legend, .wm-key) { --yolk: var(--yellow); }
+
+/* ══ Type ══ */
+html[data-pace-theme="lens"][data-pace-mode] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title, .ct-name, .cv-title h2, .level-head h2, .rs-slab h1),
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] h1 {
+  font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 400 !important; letter-spacing: -.025em !important; line-height: 1.04 !important;
+  color: var(--text); -webkit-text-fill-color: currentColor; background: none !important; text-shadow: none;
+}
+html[data-pace-theme="lens"][data-pace-mode] .rs-slab h1 { color: inherit; }
+html[data-pace-theme="lens"][data-pace-mode] .lx-title { font-size: clamp(2rem, 3.6vw, 3.4rem); max-width: 26ch; text-wrap: balance; }
+html[data-pace-theme="lens"][data-pace-mode] .lx-big { font-size: clamp(2.2rem, 4.4vw, 4rem); }
+html[data-pace-theme="lens"][data-pace-mode] .cat-head h2 { font-size: 2.25rem !important; }
+html[data-pace-theme="lens"][data-pace-mode] .ct-name { font-size: 2rem; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-copy h1, .grid.hero h1) { font-size: clamp(2.4rem, 4.4vw, 4rem) !important; line-height: 1.02 !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(h2, h3) { font-family: var(--font-cond); font-stretch: 100%; font-weight: 400; letter-spacing: .005em; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.section-head h2, .sec-head h2) { font-size: 2rem; line-height: 1; }
+html[data-pace-theme="lens"][data-pace-mode] .module-card h3 { font-size: 1.5rem; line-height: 1.12; letter-spacing: 0; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.section-head, .sec-head) { border: 0 !important; margin-top: 56px; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.lx-kicker, .lx-nums dt, .eyebrow, .module-tag, .module-best, .brand-name, .brand-sub, .side-link, .side-cat, .side-lab, .ps-link, .ps-cat, .ps-lab, .nav-pill, .icon-btn, .btn, .lab-btn, .lx-pill, #pace-return, .theme-btn, .theme-opt, .ss-row, .hud-label, .label, .phase-tab,
+  .hero-desc, .panel-sub, .section-hint, .empty-state, .module-card > p, .module-card p.tabular, .mini-select, .domain-bar-item span, .meta-row, .meta-row :is(span, strong), .kv :is(span, b), .sec-head span, .loop-hint, .self-hint, .hint, .index-header, .badge-subtle, .index-delta, .circuit-meta, .circuit-meta .tabular, .desc, .hm-stat :is(span, strong), .hm-legend, .hm-days, .hm-months, .sound-pick, .seg button, .rate-auto, .view-tog button, .lockin-tag, .lockin-hint) {
+  font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums;
+}
+html[data-pace-theme="lens"][data-pace-mode] :is(.eyebrow, .module-tag, .nav-pill, .btn, .lab-btn, .side-cat, .side-link, .side-lab, .ps-cat, .ps-lab, .ps-link, .mini-select, .meta-row, .module-best, .hud-label, .index-header, .index-delta, .badge-subtle, .circuit-meta) { letter-spacing: .03em !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.section-hint, .panel-sub, .sec-head span, .empty-state, .module-card > p, .module-card p.tabular) { font-size: .9375rem; line-height: 1.5; letter-spacing: 0; }
+html[data-pace-theme="lens"][data-pace-mode] .hero-desc { font-size: 1.0625rem; line-height: 1.5; letter-spacing: 0; }
+html[data-pace-theme="lens"][data-pace-mode] .eyebrow { color: var(--text-muted) !important; font-weight: 600; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.index-score, .score-big strong, .lx-nums dd, .ct-score, .el-big strong) { font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 400; letter-spacing: -.01em; color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] .index-score, html[data-pace-theme="lens"][data-pace-mode] .score-big strong { font-size: clamp(4rem, 7vw, 6.5rem); line-height: .9; }
+html[data-pace-theme="lens"][data-pace-mode] .lx-nums dd { font-size: 3.25rem; }
+html[data-pace-theme="lens"][data-pace-mode] .lx-nums dt { text-transform: none; font-size: .9375rem; letter-spacing: 0; }
+html[data-pace-theme="lens"][data-pace-mode] .ct-score { font-size: 2rem; }
+html[data-pace-theme="lens"][data-pace-mode] .index-delta { color: var(--text-muted); }
+
+/* small headings: condensed needs size to stay readable */
+html[data-pace-theme="lens"][data-pace-mode] :is(.panel h2, .panel h3, .stage-hud h2, .stage-hud h3, .level-head h3, .page-head h2) { font-size: 1.375rem; line-height: 1.1; letter-spacing: .01em; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab="designlab"] .panel :is(h2, h3) { font-size: 1.125rem; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.el-stat strong, .bp-stat strong, .bp-val strong, .sp-title strong) { font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 400; letter-spacing: -.01em; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.el-stat strong, .bp-stat strong) { font-size: 2.6rem; line-height: 1; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.bp-val strong) { font-size: 4.5rem; line-height: .9; color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] :is(.hud-value, .hud-val, .stat strong, .el-big span, .score-big span, .bp-val span, .el-stat span, .bp-stat span) { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+html[data-pace-theme="lens"][data-pace-mode] .spiral-view { background: var(--bg); }
+html[data-pace-theme="lens"][data-pace-mode] .theme-btn { letter-spacing: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+
+/* ══ Labs: the opening page. The lab's last 90 days across the top, then the text and your score ══ */
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; box-shadow: none !important; padding: 0; gap: 0; overflow: visible; }
+html[data-pace-theme="lens"][data-pace-mode] .hero-card::before { display: none; }
+html[data-pace-theme="lens"][data-pace-mode] .hero-copy { border: 0 !important; padding: 20px 28px 0 0; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] .grid.hero > .cell { background: transparent !important; outline: 0; border: 0 !important; padding: 20px 28px 0 0; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] .grid.hero > .cell:last-child { padding: 20px 0 0 28px; }
+html[data-pace-theme="lens"][data-pace-mode] .hero-index-card { background: transparent !important; border: 0 !important; padding: 20px 0 0 28px; }
+html[data-pace-theme="lens"][data-pace-mode] .index-header { border-color: var(--border-strong); }
+html[data-pace-theme="lens"][data-pace-mode] .badge-subtle { border: 0; padding: 0; }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { grid-column: 1 / -1; order: -1; position: relative; height: 270px; min-height: 0; background: none; border-bottom: 1px solid var(--border-strong); }
+@media (max-width: 820px) {
+  html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1fr); }
+  html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { height: 190px; }
+  html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.hero-copy, .hero-index-card, .grid.hero > .cell, .grid.hero > .cell:last-child):not(.cut) { padding-left: 0; padding-right: 0; }
+}
+/* ══ Buttons ══ */
+html[data-pace-theme="lens"][data-pace-mode] :is(.btn, .lab-btn, .lx-pill) { font-weight: 600; box-shadow: none !important; background-image: none; }
+html[data-pace-theme="lens"][data-pace-mode] .btn-primary, html[data-pace-theme="lens"][data-pace-mode][data-pace-lab] :is(.lab-btn, .btn).primary { background: var(--yellow) !important; color: var(--on-yellow) !important; border-color: var(--yellow) !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.btn-primary, .btn.primary):hover:not(:disabled) { background: var(--text) !important; color: var(--bg) !important; border-color: var(--text) !important; }
+html[data-pace-theme="lens"][data-pace-mode] .btn-secondary { background: var(--bg-inset); border: 1px solid var(--bg-inset); color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] .btn-secondary:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
+html[data-pace-theme="lens"][data-pace-mode] .lx-pill { height: 48px; padding: 0 22px; font-size: 1rem; background: var(--bg-inset); border-color: var(--bg-inset); }
+html[data-pace-theme="lens"][data-pace-mode] .lx-pill-solid, html[data-pace-theme="lens"][data-pace-mode] .lx-pill-solid:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] .lx-pill-solid i { display: none; }
+/* where you are: a green line under the tab */
+html[data-pace-theme="lens"][data-pace-mode] .topbar :is(.nav-pill, .icon-btn, .brand) { border-left: 0; border-right: 0; }
+html[data-pace-theme="lens"][data-pace-mode] .nav-pill.active { background: transparent; color: var(--text); box-shadow: inset 0 -3px 0 var(--yellow); }
+html[data-pace-theme="lens"][data-pace-mode] :focus-visible { outline: 3px solid var(--text) !important; outline-offset: 2px; }
+html[data-pace-theme="lens"][data-pace-mode] ::selection { background: var(--yellow); color: var(--on-yellow); }
+
+/* ══ Sidebar: a margin beside the page ══ */
+html[data-pace-theme="lens"][data-pace-mode] .brand-mark { border-color: transparent !important; background: var(--yellow); box-shadow: none; }
+html[data-pace-theme="lens"][data-pace-mode] .pulse-dot { background: var(--on-yellow); box-shadow: none; }
+html[data-pace-theme="lens"][data-pace-mode] .brand-name { font-weight: 700; letter-spacing: .02em !important; font-size: 1.05rem; }
+html[data-pace-theme="lens"][data-pace-mode] .hub-side { background: var(--bg) !important; border: 0 !important; border-right: 1px solid var(--border) !important; }
+html[data-pace-theme="lens"][data-pace-mode] .hub-side .brand { border: 0 !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.side-cat, .ps-cat) { color: var(--text) !important; font-weight: 700; }
+html[data-pace-theme="lens"][data-pace-mode] .side-lab { color: var(--text-muted); font-size: .875rem; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.side-lab, .ps-lab):hover { color: var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] :is(.side-lab .nav-dot, .ps-lab i) { background: var(--border-strong); opacity: 1; box-shadow: none !important; }
+html[data-pace-theme="lens"][data-pace-mode] :is(.side-lab.is-active .nav-dot, .ps-lab.is-here i) { background: var(--yellow); }
+html[data-pace-theme="lens"][data-pace-mode] .hub-shell .side-link.active { background: transparent; box-shadow: inset 3px 0 0 var(--yellow); }
+html[data-pace-theme="lens"][data-pace-mode] .side-settings { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+
+/* ══ The stage: the barrel (shared/pace-lens.js) ══ */
+html[data-pace-theme="lens"][data-pace-mode] .lx-stage { height: auto; min-height: 0; overflow: visible; background: transparent !important; border: 0 !important; }
+.ln { position: relative; font-variant-numeric: tabular-nums; }
+.ln > canvas { display: block; }
+.ln-top { position: absolute; left: 0; top: 0; width: calc(var(--left) - 20px); min-height: 58px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.ln-top b { font-size: 1.25rem; font-weight: 600; }
+.ln-top button { padding: 4px 0; border: 0; background: none; color: var(--signal); font: 500 .9375rem/1.2 var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ln-dial { position: absolute; top: 0; cursor: grab; touch-action: pan-y; }
+.ln-dial.held { cursor: grabbing; }
+.ln-row { position: absolute; left: 0; right: 0; pointer-events: none; }
+.ln-row > * { position: absolute; top: 0; bottom: 0; pointer-events: auto; }
+.ln-left { left: 0; width: var(--left); }
+.ln-right { left: calc(100% - var(--right)); right: 0; padding-left: 20px; display: flex; align-items: center; gap: 12px; white-space: nowrap; font-size: .9375rem; color: var(--text-muted); }
+.ln-days { min-width: 1.6em; font-size: 1.125rem; font-weight: 600; color: var(--text); }
+.ln-left button { display: flex; align-items: center; gap: 12px; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--text); font: 500 1.0625rem/1 var(--font-sans); text-align: left; cursor: pointer; }
+.ln-left button::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); } /* a leader from the name to its ring */
+.on .ln-left { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.ln h2 { margin: 0; font: 600 1.875rem/1 var(--font-sans) !important; letter-spacing: -.015em !important; color: var(--signal); }
+.on .ln-when { margin: 6px 0 12px; font-size: .9375rem; color: var(--text-muted); }
+.on a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; background: var(--yellow); color: var(--on-yellow); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.on .ln-right { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; }
+.on .ln-days { font-size: 3.25rem; line-height: 1; color: var(--signal); }
+.ln-key { margin-top: 24px; max-width: 80ch; font-size: .9375rem; line-height: 1.5; color: var(--text-muted); }
+.ln.small .ln-top { min-height: 48px; width: calc(var(--left) - 8px); } .ln.small .ln-top b { font-size: 1rem; } .ln.small .ln-top button { font-size: .8125rem; }
+.ln.small .ln-left button { font-size: .9375rem; } .ln.small .ln-left button::after { display: none; }
+.ln.small .ln-right { padding-left: 12px; } .ln.small .ln-row:not(.on) .ln-when { display: none; }
+.ln.small h2 { font-size: 1.125rem !important; } .ln.small .on .ln-when { font-size: .8125rem; line-height: 1.3; margin: 4px 0 8px; } .ln.small .on a { padding: 0 10px; font-size: .8125rem; }
+.ln.small .on .ln-days { font-size: 2rem; } .ln.small .on .ln-right span { font-size: .75rem; }
+.cut > canvas { display: block; }
+.cut > p { padding: 10px 0 14px; font: 400 .9375rem/1.45 var(--font-sans); color: var(--text-muted); }
+/* the lock-in wall is a rubber grip */
+html[data-pace-theme="lens"][data-pace-mode] .lockin > .li-wall { --hole: circle at 0 50%; background: repeating-linear-gradient(0deg, #050606 0 4px, transparent 4px 44px), repeating-linear-gradient(90deg, #050606 0 4px, #2b3033 4px 5px, #1c2022 5px 26px); -webkit-mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); }
+@media (max-aspect-ratio: 1/1) { html[data-pace-theme="lens"][data-pace-mode] .lockin > .li-wall { --hole: circle at 50% 0; } html[data-pace-theme="lens"][data-pace-mode] .lockin > .lockin-hint { color: var(--text); } }
+
+/* ══ Below the stage ══ */
+html[data-pace-theme="lens"][data-pace-mode] .lx-block { padding: 104px 0 96px; }
+html[data-pace-theme="lens"][data-pace-mode] .cat-head .desc { font-size: .9375rem; }
+html[data-pace-theme="lens"][data-pace-mode] .ct { border-top: 1px solid var(--text); }
+html[data-pace-theme="lens"][data-pace-mode] .ct-week i { border-radius: 50% !important; }
+html[data-pace-theme="lens"][data-pace-mode] .hm-cell.l4 { box-shadow: none; }
+
+/* ══ SpeakPace's drawings print in this theme's ink ══ */
+html[data-pace-theme="lens"][data-pace-mode] .talk-scene .yolk { fill: var(--yellow); }
+html[data-pace-theme="lens"][data-pace-mode] .talk-scene .chalk { stroke: var(--yellow); }
+
+@media (max-width: 760px) {
+  html[data-pace-theme="lens"][data-pace-mode] .hero-card { padding: 0; }
+}
+html[data-pace-theme="lens"][data-pace-mode] .lockin .lockin-title { font-family: var(--font-cond); font-stretch: 100%; font-weight: 400; font-size: calc(var(--d) * .27); letter-spacing: -.01em; }
