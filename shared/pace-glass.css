@@ -1,179 +1,151 @@
-/* PACE // GLASS theme (dark only). Solid glass standing on dark printed paper, lit by one lamp, after photographs of real glass.
+/* PACE // GLASS theme (dark only). The interface is made of clear glass, after photographs of real glass.
  * The rules it keeps:
- *   1. The glass is real optics (shared/pace-glass.js), and every piece is as tall as the days you trained.
- *   2. The page is the paper the glass stands on, so its shadows and the light it throws fall on the page's own colour.
- *   3. The glass has no colour of its own. Orange is ink: what is next, what is on, and a lab's main button.
- *   4. No frosted panels, blur or glow. One light typeface; monospace only for code.
- * Loaded by shared/pace-theme.js only when picked. The lab-page selectors follow shared/pace-lens.css. */
+ *   1. The page is dark, and its only pattern is light that came through a sheet of uneven glass (img/glass-field.webp: 130
+ *      million photons, refracted and counted where they landed). Its two colours are the theme's: blue, and orange for what matters.
+ *   2. A box is a clear slab lying on that page. It bends what is behind it at the edge (shared/pace-glass.js), catches a window
+ *      along the upper left, and throws a shadow with light in it. Nothing is frosted or blurred.
+ *   3. Large type and numbers are cut from the same glass; small text is plain, for reading.
+ *   4. In a graph, glass with light in it is something you did; clear glass is something you didn't.
+ * Loaded by shared/pace-theme.js only when picked. */
 
 html[data-pace-theme="glass"][data-pace-mode] {
   --font-sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-cond: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Cascadia Mono", "IBM Plex Mono", Consolas, monospace;
-  --yellow: #ff8a4c; --on-yellow: #1c0c03; /* the orange ink; the names are shared with NOTAN, hub.css and lockin.css use them */
-  /* the raised ground, for the break page: dark too */
-  --s-bg: #24282b; --s-raise: #2f3438; --s-line: #464d52; --s-line-hi: #838c92; --s-text: #f1f3f4; --s-muted: #ccd1d4; --s-dim: #adb4b8;
-  --r-lg: 0px; --r-md: 0px; --rule: 1px solid var(--border-strong);
+  --yellow: #ff9a52; --on-yellow: #1d0c02; /* the orange light; the names are shared with NOTAN, hub.css and lockin.css use them */
+  --s-bg: #10151f; --s-raise: #1b2331; --s-line: #36425a; --s-line-hi: #7d8ca8; --s-text: #f3f6fb; --s-muted: #cdd6e4; --s-dim: #b0bccf; /* the break page */
+  --r-lg: 22px; --r-md: 18px; --r-sm: 10px;
+  --tint: transparent;                            /* more colour in the slab; what it holds back is in pace-glass.js */
+  --cast: 0 22px 34px -14px rgb(0 2 8 / .75), 0 3px 6px rgb(0 2 8 / .5), 14px 30px 26px -20px rgb(120 180 255 / .22); /* its shadow, and the light that came through */
+  --lit: linear-gradient(90deg, #ffe9d6 0 9%, #ff9a52 22%, #f0742a 62%, #ffc08c 88%, #fff3e8 100%); /* glass with light in it */
+  --clear: linear-gradient(90deg, rgb(255 255 255 / .34) 0 10%, rgb(255 255 255 / .07) 26% 74%, rgb(255 255 255 / .2) 92%);
+  --bead: inset 0 1px 0 rgb(255 255 255 / .55), inset 1px 0 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 -6px 8px -5px rgb(0 0 0 / .5), 0 5px 10px -4px rgb(0 2 8 / .7);
 }
 
-/* ══ Ground ══ */
-html[data-pace-theme="glass"][data-pace-mode], html[data-pace-theme="glass"][data-pace-mode][data-pace-lab], html[data-pace-theme="glass"][data-pace-mode][data-pace-lab]:has(.focus-mode) { background: var(--bg) !important; }
-html[data-pace-theme="glass"][data-pace-mode] body::before, html[data-pace-theme="glass"][data-pace-mode] body::after { display: none !important; }
+/* ══ The page ══ The light repeats down it without a seam. pace-glass.js reads the same picture at the same place: change both */
+html[data-pace-theme="glass"][data-pace-mode], html[data-pace-theme="glass"][data-pace-mode][data-pace-lab], html[data-pace-theme="glass"][data-pace-mode][data-pace-lab]:has(.focus-mode) { background: var(--bg) url("img/glass-field.webp") 50% 0 / max(100%, 1600px) auto repeat-y scroll !important; }
+/* during a drill the light is turned right down: nothing bright behind a question */
+html[data-pace-theme="glass"][data-pace-mode][data-pace-lab]:has(.focus-mode) { background: linear-gradient(rgb(13 17 26 / .84), rgb(13 17 26 / .84)) fixed, var(--bg) url("img/glass-field.webp") 50% 0 / max(100%, 1600px) auto repeat-y !important; }
 html[data-pace-theme="glass"][data-pace-mode] body { background: transparent !important; font-family: var(--font-sans); font-synthesis: none; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); --glass: transparent; --glass-hover: transparent; --glass-in: transparent; }
-html[data-pace-theme="glass"][data-pace-mode] .topbar { background: var(--bg) !important; border: 0 !important; border-bottom: 1px solid var(--border-strong) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.hero-card, .panel, .module-card, .lab-card, .status-card, .syllabus-card, .ink-stack-box, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena, .grid, .labbar, .lx-stage, .cv-panel, .hm-panel, .hm-3d, .hm-grid-wrap, .side-settings, .theme-menu, .hub-toast, .sp-item,
-  .btn, .lab-btn, .lx-pill, .nav-pill, .theme-btn, .theme-opt, .view-tog, .view-tog button, .seg, .seg button, .sound-pick, .sound-btn, .rate-auto, .cv-close, .side-link, .side-cat, .side-lab, #pace-return, .ps-link, .ps-cat, .ps-lab, .brand-mark, .pulse-dot, .nav-dot) { border-radius: 0 !important; }
+html[data-pace-theme="glass"][data-pace-mode] body::before, html[data-pace-theme="glass"][data-pace-mode] body::after { display: none !important; }
+html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] { --lab-motion: linear-gradient(transparent, transparent); --glass: transparent; --glass-hover: transparent; --glass-in: rgb(255 255 255 / .04); }
 
-/* ══ Blocks: a hairline, then space ══ */
-html[data-pace-theme="glass"][data-pace-mode] :is(.panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner),
-html[data-pace-theme="glass"][data-pace-mode]:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) .grid:not(.hero) {
-  background: transparent !important; border: 0 !important; border-top: var(--rule) !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none;
+/* ══ Boxes ══ */
+html[data-pace-theme="glass"][data-pace-mode] [data-glass] { border-color: transparent !important; transition: none; }
+html[data-pace-theme="glass"][data-pace-mode] [data-glass="out"] { background: var(--gl-rim, linear-gradient(rgb(9 13 22 / .7), rgb(9 13 22 / .7))) 0 0 / 100% 100% no-repeat, var(--tint) !important; -webkit-backdrop-filter: var(--gl-bend, none) !important; backdrop-filter: var(--gl-bend, none) !important; box-shadow: var(--cast) !important; }
+html[data-pace-theme="glass"][data-pace-mode] [data-glass="in"] { background: var(--gl-rim, none) 0 0 / 100% 100% no-repeat, rgb(255 255 255 / .03) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 10px 18px -10px rgb(0 2 8 / .8) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.hero-card, .grid.hero, .panel, .move-bar, .ct, .lx-block, .hm-3d, .hm-grid-wrap, .cv-panel, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena)[data-glass] { border-radius: var(--r-lg) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.module-card, .status-card, .lab-card, .syllabus-card, .ink-stack-box, .theme-menu, .hub-toast)[data-glass] { border-radius: var(--r-md) !important; }
+html[data-pace-theme="glass"][data-pace-mode] .grid:not(.hero)[data-glass] { border-radius: var(--r-lg) !important; overflow: hidden; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.module-card, .lab-card):hover { transform: none; }
+html[data-pace-theme="glass"][data-pace-mode] .hero-card::before, html[data-pace-theme="glass"][data-pace-mode] .hero-card::after { display: none; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.hero-index-card, .hero-copy), html[data-pace-theme="glass"][data-pace-mode] :is(.grid, .grid.hero) > .cell { background: transparent !important; border-color: rgb(255 255 255 / .1) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.grid, .modules-grid) { background-color: transparent; }
+html[data-pace-theme="glass"][data-pace-mode] .theme-menu[data-glass="in"] { background: var(--gl-rim, none) 0 0 / 100% 100% no-repeat, #141b29 !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.domain-bar-item, .m-stat-cell, .meta-row, .phase-cell, .phase-strip, .matrix-stats, .domain-bars, .hm-stats, .hm-stat, .meta-list, .hm-wrap) { background: transparent !important; border-color: rgb(255 255 255 / .1) !important; }
+
+html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.grid, .grid.hero) > .cell { padding-left: 28px; padding-right: 28px; }
+
+/* ══ Type: large words and numbers are glass. The letter lets the page's own light through and its edge catches the lamp ══ */
+html[data-pace-theme="glass"][data-pace-mode] :is(.lx-title, .lx-big, .hero-copy h1, .grid.hero h1, .view-title, .page-title, .cv-title h2, .rs-slab h1, .gl-num, .index-score, .score-big strong, .lx-nums dd, .ct-score) {
+  font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 600 !important; letter-spacing: -.03em !important; text-shadow: none;
+  color: transparent !important; -webkit-text-fill-color: transparent; background: linear-gradient(176deg, #fff 8%, #cfdcf0 46%, #8fa6c8 54%, #dfe9f8 82%, #fff 100%) !important; -webkit-background-clip: text !important; background-clip: text !important;
+  filter: drop-shadow(0 1px 0 rgb(20 40 80 / .9)) drop-shadow(0 9px 9px rgb(0 2 8 / .6));
 }
-html[data-pace-theme="glass"][data-pace-mode] :is(.module-card, .lab-card, .syllabus-card) { padding-left: 0 !important; padding-right: 0 !important; }
-html[data-pace-theme="glass"][data-pace-mode] .modules-grid { gap: 40px 28px !important; background: transparent !important; border: 0 !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.module-card, .lab-card):hover { background: transparent !important; transform: none; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.labbar, .hm-3d, .hm-grid-wrap, .hm-wrap) { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.theme-menu, .modal-card, .hub-toast, .side-settings[open]) { background: var(--bg-elevated) !important; border: 0 !important; outline: 1px solid var(--border-strong); box-shadow: none !important; }
-html[data-pace-theme="glass"][data-pace-mode] .cv-panel { background: var(--bg) !important; border: 0 !important; border-top: 3px solid var(--yellow) !important; box-shadow: none !important; }
-html[data-pace-theme="glass"][data-pace-mode] .cv-panel .lab-card { overflow: visible; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.domain-bar-item, .ladder, .m-stat-cell, .meta-row, .phase-cell) { background: transparent !important; outline: 0; border: 0; border-bottom: 1px solid var(--border); padding-left: 0; padding-right: 0; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.meta-list, .domain-bars, .hm-stats) { border: 0 !important; background: transparent !important; }
-html[data-pace-theme="glass"][data-pace-mode] .domain-bars { column-gap: 24px; }
-html[data-pace-theme="glass"][data-pace-mode] .hm-stat { background: transparent; padding-left: 0; padding-right: 32px; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.lx-title, .hero-copy h1, .grid.hero h1) { line-height: 1.06 !important; padding-bottom: .08em; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.gl-num, .lx-nums dd, .ct-score, .index-score, .score-big) small { -webkit-text-fill-color: var(--text-muted); font: 400 .875rem/1.2 var(--font-sans); letter-spacing: 0; margin-left: 7px; }
+html[data-pace-theme="glass"][data-pace-mode] .lx-title { font-size: clamp(2.1rem, 3.8vw, 3.5rem); max-width: 24ch; text-wrap: balance; }
+html[data-pace-theme="glass"][data-pace-mode] :is(h2, h3, .ct-name) { font-family: var(--font-cond); font-stretch: 100%; font-weight: 600; letter-spacing: -.012em; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.eyebrow, .module-tag, .lx-kicker, .side-cat, .ps-cat) { color: var(--text-muted) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.section-hint, .panel-sub, .empty-state, .module-card > p, .hero-desc, .brand-sub, .side-link, .side-cat, .side-lab, .ps-link, .ps-cat, .ps-lab, .btn, .lab-btn, .nav-pill, .eyebrow, .module-tag, .meta-row, .index-header, .hud-label) { font-family: var(--font-sans) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.lx-nums dt) { text-transform: none; letter-spacing: 0; font-size: .875rem; color: var(--text-muted); }
 
-html[data-pace-theme="glass"][data-pace-mode] :is(.phase-strip, .matrix-stats) { background: transparent !important; border: 0 !important; column-gap: 20px; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.phase-cell, .phase-cell :is(span, strong), .m-stat-cell :is(span, strong), select) { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-html[data-pace-theme="glass"][data-pace-mode] select { background-color: var(--bg-inset); border-color: var(--bg-inset); color: var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] :is(.ct-score, .lx-nums) small { font-family: var(--font-sans); font-stretch: 100%; font-size: .9375rem; font-weight: 400; color: var(--text-muted); margin-left: 4px; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.lx-nums dd, .ct-score) { filter: none; }
 
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab]:not([data-pace-lab="designlab"]) .panel { padding-left: 0; }
-html[data-pace-theme="glass"][data-pace-mode] .labbar { background: var(--bg) !important; border-top: 1px solid var(--border-strong) !important; }
-html[data-pace-theme="glass"][data-pace-mode] #pace-return { background: var(--bg-inset); border-color: var(--bg-inset); opacity: 1; -webkit-backdrop-filter: none; backdrop-filter: none; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.panel, .hero-card) input[type="date"] { color-scheme: inherit; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.wm, .wm-legend, .wm-key) { --yolk: var(--yellow); }
+/* small text straight on the page keeps the page's dark around it, so a bright fold can't wash it out */
+html[data-pace-theme="glass"][data-pace-mode] :is(.lx-kicker, .cat-head, .section-head, .sec-head, .view-title, .page-head):not([data-glass] *) { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 12px var(--bg); }
 
-/* ══ Type ══ */
-html[data-pace-theme="glass"][data-pace-mode] :is(.lx-title, .lx-big, .cat-head h2, .hero-copy h1, .view-title, .page-title, .ct-name, .cv-title h2, .level-head h2, .rs-slab h1),
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] h1 {
-  font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 350 !important; letter-spacing: -.025em !important; line-height: 1.04 !important;
-  color: var(--text); -webkit-text-fill-color: currentColor; background: none !important; text-shadow: none;
+/* ══ Buttons: small glass. The main one has light in it ══ */
+html[data-pace-theme="glass"][data-pace-mode] :is(.btn, .lab-btn, .cv-close, .sound-btn, .rate-auto, .theme-btn, .side-close, .mini-select, select, .el-opt):not([data-glass]) { background-color: rgb(255 255 255 / .06) !important; border-color: transparent !important; box-shadow: var(--bead) !important; color: var(--text); }
+html[data-pace-theme="glass"][data-pace-mode] select option { background: #141b29; color: var(--text); }
+html[data-pace-theme="glass"][data-pace-mode] :is(.btn, .lab-btn):not([data-glass]):hover:not(:disabled) { background-color: rgb(255 255 255 / .14) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.btn-primary, .btn.primary, .lab-btn.primary):not([data-glass]), html[data-pace-theme="glass"][data-pace-mode] .btn-primary:not([data-glass]):hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffb67e, #ff9147 46%, #f57f33 54%, #ffa765) !important; color: var(--on-yellow) !important; -webkit-text-fill-color: currentColor;
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .75), inset 0 0 0 1px rgb(255 235 215 / .35), inset 0 -7px 9px -6px rgb(120 40 0 / .5), 0 10px 18px -8px rgb(0 2 8 / .8), 6px 16px 18px -10px rgb(255 140 70 / .45) !important;
 }
-html[data-pace-theme="glass"][data-pace-mode] .rs-slab h1 { color: inherit; }
-html[data-pace-theme="glass"][data-pace-mode] .lx-title { font-size: clamp(2rem, 3.6vw, 3.4rem); max-width: 26ch; text-wrap: balance; }
-html[data-pace-theme="glass"][data-pace-mode] .lx-big { font-size: clamp(2.2rem, 4.4vw, 4rem); }
-html[data-pace-theme="glass"][data-pace-mode] .cat-head h2 { font-size: 2.25rem !important; }
-html[data-pace-theme="glass"][data-pace-mode] .ct-name { font-size: 2rem; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-copy h1, .grid.hero h1) { font-size: clamp(2.4rem, 4.4vw, 4rem) !important; line-height: 1.02 !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(h2, h3) { font-family: var(--font-cond); font-stretch: 100%; font-weight: 400; letter-spacing: .005em; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.section-head h2, .sec-head h2) { font-size: 2rem; line-height: 1; }
-html[data-pace-theme="glass"][data-pace-mode] .module-card h3 { font-size: 1.5rem; line-height: 1.12; letter-spacing: 0; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.section-head, .sec-head) { border: 0 !important; margin-top: 56px; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.lx-kicker, .lx-nums dt, .eyebrow, .module-tag, .module-best, .brand-name, .brand-sub, .side-link, .side-cat, .side-lab, .ps-link, .ps-cat, .ps-lab, .nav-pill, .icon-btn, .btn, .lab-btn, .lx-pill, #pace-return, .theme-btn, .theme-opt, .ss-row, .hud-label, .label, .phase-tab,
-  .hero-desc, .panel-sub, .section-hint, .empty-state, .module-card > p, .module-card p.tabular, .mini-select, .domain-bar-item span, .meta-row, .meta-row :is(span, strong), .kv :is(span, b), .sec-head span, .loop-hint, .self-hint, .hint, .index-header, .badge-subtle, .index-delta, .circuit-meta, .circuit-meta .tabular, .desc, .hm-stat :is(span, strong), .hm-legend, .hm-days, .hm-months, .sound-pick, .seg button, .rate-auto, .view-tog button, .lockin-tag, .lockin-hint) {
-  font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums;
-}
-html[data-pace-theme="glass"][data-pace-mode] :is(.eyebrow, .module-tag, .nav-pill, .btn, .lab-btn, .side-cat, .side-link, .side-lab, .ps-cat, .ps-lab, .ps-link, .mini-select, .meta-row, .module-best, .hud-label, .index-header, .index-delta, .badge-subtle, .circuit-meta) { letter-spacing: .03em !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.section-hint, .panel-sub, .sec-head span, .empty-state, .module-card > p, .module-card p.tabular) { font-size: .9375rem; line-height: 1.5; letter-spacing: 0; }
-html[data-pace-theme="glass"][data-pace-mode] .hero-desc { font-size: 1.0625rem; line-height: 1.5; letter-spacing: 0; }
-html[data-pace-theme="glass"][data-pace-mode] .eyebrow { color: var(--text-muted) !important; font-weight: 600; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.index-score, .score-big strong, .lx-nums dd, .ct-score, .el-big strong) { font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 400; letter-spacing: -.01em; color: var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] .index-score, html[data-pace-theme="glass"][data-pace-mode] .score-big strong { font-size: clamp(4rem, 7vw, 6.5rem); line-height: .9; }
-html[data-pace-theme="glass"][data-pace-mode] .lx-nums dd { font-size: 3.25rem; }
-html[data-pace-theme="glass"][data-pace-mode] .lx-nums dt { text-transform: none; font-size: .9375rem; letter-spacing: 0; }
-html[data-pace-theme="glass"][data-pace-mode] .ct-score { font-size: 2rem; }
-html[data-pace-theme="glass"][data-pace-mode] .index-delta { color: var(--text-muted); }
-
-/* small headings: condensed needs size to stay readable */
-html[data-pace-theme="glass"][data-pace-mode] :is(.panel h2, .panel h3, .stage-hud h2, .stage-hud h3, .level-head h3, .page-head h2) { font-size: 1.375rem; line-height: 1.1; letter-spacing: .01em; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab="designlab"] .panel :is(h2, h3) { font-size: 1.125rem; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.el-stat strong, .bp-stat strong, .bp-val strong, .sp-title strong) { font-family: var(--font-cond) !important; font-stretch: 100%; font-weight: 400; letter-spacing: -.01em; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.el-stat strong, .bp-stat strong) { font-size: 2.6rem; line-height: 1; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.bp-val strong) { font-size: 4.5rem; line-height: .9; color: var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] :is(.hud-value, .hud-val, .stat strong, .el-big span, .score-big span, .bp-val span, .el-stat span, .bp-stat span) { font-family: var(--font-sans) !important; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-html[data-pace-theme="glass"][data-pace-mode] .spiral-view { background: var(--bg); }
-html[data-pace-theme="glass"][data-pace-mode] .theme-btn { letter-spacing: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-
-/* ══ Labs: the opening page. The lab's last 90 days across the top, then the text and your score ══ */
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) { background: transparent !important; border: 0 !important; border-top: 1px solid var(--text) !important; box-shadow: none !important; padding: 0; gap: 0; overflow: visible; }
-html[data-pace-theme="glass"][data-pace-mode] .hero-card::before { display: none; }
-html[data-pace-theme="glass"][data-pace-mode] .hero-copy { border: 0 !important; padding: 20px 28px 0 0; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] .grid.hero > .cell { background: transparent !important; outline: 0; border: 0 !important; padding: 20px 28px 0 0; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] .grid.hero > .cell:last-child { padding: 20px 0 0 28px; }
-html[data-pace-theme="glass"][data-pace-mode] .hero-index-card { background: transparent !important; border: 0 !important; padding: 20px 0 0 28px; }
-html[data-pace-theme="glass"][data-pace-mode] .index-header { border-color: var(--border-strong); }
-html[data-pace-theme="glass"][data-pace-mode] .badge-subtle { border: 0; padding: 0; }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
-html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { grid-column: 1 / -1; order: -1; position: relative; height: 270px; min-height: 0; background: none; border-bottom: 1px solid var(--border-strong); }
-@media (max-width: 820px) {
-  html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1fr); }
-  html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { height: 190px; }
-  html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-copy, .hero-index-card, .grid.hero > .cell, .grid.hero > .cell:last-child):not(.cut) { padding-left: 0; padding-right: 0; }
-}
-/* ══ Buttons ══ */
-html[data-pace-theme="glass"][data-pace-mode] :is(.btn, .lab-btn, .lx-pill) { font-weight: 600; box-shadow: none !important; background-image: none; }
-html[data-pace-theme="glass"][data-pace-mode] .btn-primary, html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.lab-btn, .btn).primary { background: var(--yellow) !important; color: var(--on-yellow) !important; border-color: var(--yellow) !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.btn-primary, .btn.primary):hover:not(:disabled) { background: var(--text) !important; color: var(--bg) !important; border-color: var(--text) !important; }
-html[data-pace-theme="glass"][data-pace-mode] .btn-secondary { background: var(--bg-inset); border: 1px solid var(--bg-inset); color: var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] .btn-secondary:hover:not(:disabled) { background: var(--text); border-color: var(--text); color: var(--bg); }
-html[data-pace-theme="glass"][data-pace-mode] .lx-pill { height: 48px; padding: 0 22px; font-size: 1rem; background: var(--bg-inset); border-color: var(--bg-inset); }
-html[data-pace-theme="glass"][data-pace-mode] .lx-pill-solid, html[data-pace-theme="glass"][data-pace-mode] .lx-pill-solid:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+html[data-pace-theme="glass"][data-pace-mode] .lx-pill { height: 50px; font-size: 1rem; border: 0; color: var(--text); }
+html[data-pace-theme="glass"][data-pace-mode] .lx-pill:hover { --tint: rgb(120 165 255 / .16); }
+html[data-pace-theme="glass"][data-pace-mode] .lx-pill-solid[data-glass="out"], html[data-pace-theme="glass"][data-pace-mode] .lx-pill-solid[data-glass="out"]:hover { background: linear-gradient(180deg, #ffb67e, #ff9147 46%, #f57f33 54%, #ffa765) !important; color: var(--on-yellow); font-weight: 600; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .75), inset 0 0 0 1px rgb(255 235 215 / .35), inset 0 -9px 11px -7px rgb(120 40 0 / .5), 0 14px 22px -10px rgb(0 2 8 / .8), 8px 22px 24px -12px rgb(255 140 70 / .5) !important; }
 html[data-pace-theme="glass"][data-pace-mode] .lx-pill-solid i { display: none; }
-/* where you are: a line under the tab */
-html[data-pace-theme="glass"][data-pace-mode] .topbar :is(.nav-pill, .icon-btn, .brand) { border-left: 0; border-right: 0; }
-html[data-pace-theme="glass"][data-pace-mode] .nav-pill.active { background: transparent; color: var(--text); box-shadow: inset 0 -3px 0 var(--yellow); }
-html[data-pace-theme="glass"][data-pace-mode] :focus-visible { outline: 3px solid var(--text) !important; outline-offset: 2px; }
+html[data-pace-theme="glass"][data-pace-mode] .topbar :is(.nav-pill, .icon-btn, .brand) { border-color: transparent !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.nav-pill.active, .hub-shell .side-link.active) { background: rgb(255 255 255 / .09) !important; color: var(--text); box-shadow: var(--bead) !important; }
+html[data-pace-theme="glass"][data-pace-mode] .brand-mark { border-color: transparent !important; background: var(--lit); border-radius: 6px !important; box-shadow: var(--bead); }
+html[data-pace-theme="glass"][data-pace-mode] .pulse-dot { background: transparent; box-shadow: none; animation: none; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.hub-side, .hub-side .brand) { border: 0 !important; }
+html[data-pace-theme="glass"][data-pace-mode] .side-settings { background: rgb(255 255 255 / .05) !important; border-color: transparent !important; box-shadow: var(--bead) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.nav-dot, .ps-lab i) { border-radius: 50% !important; background: rgb(255 255 255 / .2); box-shadow: inset 0 1px 0 rgb(255 255 255 / .5) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.side-lab.is-active .nav-dot, .ps-lab.is-here i) { background: var(--yellow); }
+html[data-pace-theme="glass"][data-pace-mode] :focus-visible { outline: 3px solid #fff !important; outline-offset: 2px; }
 html[data-pace-theme="glass"][data-pace-mode] ::selection { background: var(--yellow); color: var(--on-yellow); }
 
-/* ══ Sidebar: a margin beside the page ══ */
-html[data-pace-theme="glass"][data-pace-mode] .brand-mark { border-color: transparent !important; background: var(--yellow); box-shadow: none; }
-html[data-pace-theme="glass"][data-pace-mode] .pulse-dot { background: var(--on-yellow); box-shadow: none; }
-html[data-pace-theme="glass"][data-pace-mode] .brand-name { font-weight: 700; letter-spacing: .02em !important; font-size: 1.05rem; }
-html[data-pace-theme="glass"][data-pace-mode] .hub-side { background: var(--bg) !important; border: 0 !important; border-right: 1px solid var(--border) !important; }
-html[data-pace-theme="glass"][data-pace-mode] .hub-side .brand { border: 0 !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.side-cat, .ps-cat) { color: var(--text) !important; font-weight: 700; }
-html[data-pace-theme="glass"][data-pace-mode] .side-lab { color: var(--text-muted); font-size: .875rem; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.side-lab, .ps-lab):hover { color: var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] :is(.side-lab .nav-dot, .ps-lab i) { background: var(--border-strong); opacity: 1; box-shadow: none !important; }
-html[data-pace-theme="glass"][data-pace-mode] :is(.side-lab.is-active .nav-dot, .ps-lab.is-here i) { background: var(--yellow); }
-html[data-pace-theme="glass"][data-pace-mode] .hub-shell .side-link.active { background: transparent; box-shadow: inset 3px 0 0 var(--yellow); }
-html[data-pace-theme="glass"][data-pace-mode] .side-settings { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-
-/* ══ The stage: glass on a printed grid (shared/pace-glass.js) ══ */
-html[data-pace-theme="glass"][data-pace-mode] .lx-stage { height: auto; min-height: 0; overflow: visible; background: transparent !important; border: 0 !important; }
-.gl { position: relative; user-select: none; }
-.gl > canvas { display: block; }
-.gl-over { position: absolute; inset: 0; }
-.gl-lab { position: absolute; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 4px 10px; color: var(--text-muted); text-align: center; text-decoration: none; font-size: .875rem; line-height: 1.35; font-variant-numeric: tabular-nums; }
-.gl-name { display: flex; justify-content: center; align-items: baseline; gap: 7px; color: var(--text); }
-.gl-name b { font-size: 1.0625rem; font-weight: 600; letter-spacing: -.01em; }
-.gl-name i { font: 400 1.0625rem/1 var(--font-sans); color: var(--text-muted); }
-.gl-lab em { font-style: normal; font-weight: 600; color: var(--signal); }
-.gl.no-gl { height: auto !important; } .gl.no-gl > canvas { display: none; } .gl.no-gl > .gl-over { position: static; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 20px; } .gl.no-gl .gl-lab { position: static; width: auto !important; height: auto !important; }
-.gl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding-top: 8px; }
-.gl-bar p { flex: 1 1 360px; max-width: 74ch; font-size: .9375rem; line-height: 1.5; color: var(--text-muted); }
-.gl-light { display: flex; align-items: center; gap: 14px; color: var(--text); font: 500 .9375rem/1 var(--font-sans); white-space: nowrap; }
-.gl-light[hidden] { display: none; }
-.gl-light input { width: 200px; height: 44px; accent-color: var(--yellow); cursor: pointer; }
-@media (max-width: 760px) { .gl-lab { font-size: .8125rem; } .gl-name { gap: 5px; } .gl-name b, .gl-name i { font-size: .875rem; } .gl-light { width: 100%; } .gl-light input { flex: 1; min-width: 0; } }
-.cut > canvas { display: block; }
-.cut > p { max-width: none !important; padding: 10px 0 14px; font: 400 .9375rem/1.45 var(--font-sans); color: var(--text-muted); }
-/* the lock-in wall: the same dark printed paper */
-html[data-pace-theme="glass"][data-pace-mode] .lockin > .li-wall { --hole: circle at 0 50%; -webkit-mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); background: repeating-linear-gradient(90deg, #42494e 0 1px, transparent 1px 12px), repeating-linear-gradient(#42494e 0 1px, transparent 1px 12px), var(--s-bg); }
-@media (max-aspect-ratio: 1/1) { html[data-pace-theme="glass"][data-pace-mode] .lockin > .li-wall { --hole: circle at 50% 0; } html[data-pace-theme="glass"][data-pace-mode] .lockin > .lockin-hint { color: var(--text); } }
-
-/* ══ Below the stage ══ */
-html[data-pace-theme="glass"][data-pace-mode] .lx-block { padding: 104px 0 96px; }
-html[data-pace-theme="glass"][data-pace-mode] .cat-head .desc { font-size: .9375rem; }
-html[data-pace-theme="glass"][data-pace-mode] .ct { border-top: 1px solid var(--text); }
-html[data-pace-theme="glass"][data-pace-mode] .ct-week i { border-radius: 50% !important; }
-html[data-pace-theme="glass"][data-pace-mode] .hm-cell.l4 { box-shadow: none; }
-
-/* ══ SpeakPace's drawings print in this theme's ink ══ */
+/* ══ Graphs ══ */
+html[data-pace-theme="glass"][data-pace-mode] .lx-stage { height: auto; overflow: visible; background: none !important; border: 0 !important; border-radius: 0 !important; }
+.gl-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 172px; gap: 18px; }
+.gl-tile { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px 18px; border-radius: var(--r-md) !important; color: var(--text); text-decoration: none; min-width: 0; }
+.gl-tile.next { grid-column: span 2; grid-row: span 2; padding: 28px 30px 30px; border-radius: var(--r-lg) !important; }
+.gl-tile:hover { --tint: rgb(120 165 255 / .1); }
+.gl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .875rem; color: var(--text-muted); white-space: nowrap; }
+.gl-top b { font: 600 1.0625rem/1.2 var(--font-sans); color: var(--text); }
+.gl-top em { font-style: normal; font-weight: 600; color: var(--signal); }
+.gl-count { display: flex; align-items: baseline; gap: 9px; font-size: .875rem; color: var(--text-muted); }
+.gl-num { font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.gl-tile.next .gl-top b { font-size: 1.75rem; letter-spacing: -.015em; } .gl-tile.next .gl-top { font-size: 1rem; }
+.gl-tile.next .gl-count { font-size: 1.0625rem; gap: 14px; }
+.gl-tile.next .gl-num { font-size: 8.5rem; letter-spacing: -.05em !important; }
+.gl-days { display: flex; align-items: flex-end; gap: 2px; height: 26px; }
+.gl-days i { flex: 1; height: 100%; min-width: 0; border-radius: 2px; background: var(--clear); }
+.gl-days i.on { background: var(--lit); box-shadow: 1px 5px 6px -1px rgb(255 140 70 / .55); }
+.gl-tile.next .gl-days { height: 64px; gap: 4px; } .gl-tile.next .gl-days i { border-radius: 4px; }
+html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { grid-column: 1 / -1; order: -1; position: relative; height: auto; min-height: 0; padding: 24px 40px 26px; background: none; border: 0; border-bottom: 1px solid rgb(255 255 255 / .1); display: flex; flex-direction: column; gap: 14px; }
+.cut > p { max-width: none !important; margin: 0; font: 400 .9375rem/1.45 var(--font-sans); color: var(--text-muted); }
+.cut > .gl-days { height: 56px; gap: 3px; }
+html[data-pace-theme="glass"][data-pace-mode] .hm-cell { border-radius: 3px !important; background: linear-gradient(135deg, rgb(255 255 255 / .22) 0 14%, rgb(255 255 255 / .05) 30%); outline: 0; box-shadow: none; }
+html[data-pace-theme="glass"][data-pace-mode] .hm-cell:is(.l1, .l2, .l3, .l4) { background: linear-gradient(135deg, rgb(255 255 255 / .75) 0 12%, transparent 30%), color-mix(in srgb, var(--yellow) var(--fill), #1a2336); }
+html[data-pace-theme="glass"][data-pace-mode] .hm-cell.l1 { --fill: 34%; } html[data-pace-theme="glass"][data-pace-mode] .hm-cell.l2 { --fill: 56%; } html[data-pace-theme="glass"][data-pace-mode] .hm-cell.l3 { --fill: 78%; } html[data-pace-theme="glass"][data-pace-mode] .hm-cell.l4 { --fill: 100%; }
+html[data-pace-theme="glass"][data-pace-mode] .hm-cell.is-today { outline: 1.5px solid #fff; }
+/* a progress bar is a tube, filled with light as far as you got */
+html[data-pace-theme="glass"][data-pace-mode] :is(.bar-track, .meter, .build-track, .el-bar, .token-progress-track, .drill-progress-bar, .labbar .lb-seg) { height: 9px; border: 0 !important; border-radius: 9px !important; background: linear-gradient(180deg, rgb(255 255 255 / .34) 0 12%, rgb(255 255 255 / .07) 32% 70%, rgb(255 255 255 / .2)) !important; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.bar-track, .meter, .build-track, .el-bar, .token-progress-track, .drill-progress-bar) { overflow: hidden; }
+html[data-pace-theme="glass"][data-pace-mode] :is(.bar-fill, .meter i, .build-fill, .el-bar i, .token-progress-fill, .labbar .lb-seg i) { border-radius: 9px !important; background: linear-gradient(180deg, #ffe6d0 0 14%, #ff9a52 38%, #ee7328 70%, #ffc392) !important; }
+html[data-pace-theme="glass"][data-pace-mode] .ct { padding: 14px 30px 10px; border: 0; }
+html[data-pace-theme="glass"][data-pace-mode] .ct-row { border-color: rgb(255 255 255 / .1) !important; }
+html[data-pace-theme="glass"][data-pace-mode] .ct-week i { border: 0; border-radius: 5px !important; background: var(--clear); }
+html[data-pace-theme="glass"][data-pace-mode] .ct-week i.on { background: var(--lit); }
+html[data-pace-theme="glass"][data-pace-mode] .lx-block { margin: 56px 0 72px; padding: 44px 44px 40px; }
+html[data-pace-theme="glass"][data-pace-mode] .hm-panel { margin-top: 72px; background: none !important; border: 0 !important; }
+html[data-pace-theme="glass"][data-pace-mode] .move-bar { border: 0; }
 html[data-pace-theme="glass"][data-pace-mode] .talk-scene .yolk { fill: var(--yellow); }
 html[data-pace-theme="glass"][data-pace-mode] .talk-scene .chalk { stroke: var(--yellow); }
 
+/* ══ Lock in: a pane with the light behind it, and the disc a lens ══ */
+html[data-pace-theme="glass"][data-pace-mode] .lockin { background: var(--bg) url("img/glass-field.webp") center / cover no-repeat; }
+html[data-pace-theme="glass"][data-pace-mode] .lockin > .li-wall { --hole: circle at 0 50%; -webkit-mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); mask-image: radial-gradient(var(--hole), transparent var(--notch), #000 calc(var(--notch) + .75px)); background: radial-gradient(var(--hole), transparent var(--notch), rgb(255 255 255 / .9) calc(var(--notch) + 1px) calc(var(--notch) + 2.5px), rgb(0 0 0 / .4) calc(var(--notch) + 4px), rgb(255 255 255 / .16) calc(var(--notch) + 16px), transparent calc(var(--notch) + 34px)), rgb(150 185 240 / .15); }
+html[data-pace-theme="glass"][data-pace-mode] .lockin .lockin-btn { background: radial-gradient(circle at 50% 50%, transparent 62%, rgb(120 40 0 / .5) 67%, rgb(255 236 218 / .85) 69.6%, transparent 70.6%), linear-gradient(160deg, #ffc08c, #ff9147 48%, #f27a2c 56%, #ffab6b); box-shadow: 0 40px 60px -20px rgb(0 2 8 / .8), 30px 60px 70px -20px rgb(255 140 70 / .35); }
+html[data-pace-theme="glass"][data-pace-mode] .lockin .lockin-title { font-family: var(--font-cond); font-weight: 600; font-size: calc(var(--d) * .27); letter-spacing: -.03em; }
+@media (max-aspect-ratio: 1/1) { html[data-pace-theme="glass"][data-pace-mode] .lockin > .li-wall { --hole: circle at 50% 0; } html[data-pace-theme="glass"][data-pace-mode] .lockin > .lockin-hint { color: var(--text); } }
+
+@media (max-width: 1100px) { .gl-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  html[data-pace-theme="glass"][data-pace-mode] .hero-card { padding: 0; }
+  .gl-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 158px; gap: 12px; } .gl-tile { padding: 15px 15px 16px; } .gl-tile.next { padding: 20px; } .gl-top { flex-direction: column; gap: 2px; } .gl-tile.next .gl-count { display: flex; align-items: baseline; gap: 9px; font-size: .875rem; color: var(--text-muted); } .gl-tile.next .gl-num { font-size: 6rem; }
+  html[data-pace-theme="glass"][data-pace-mode] .lx-block { padding: 28px 22px; } html[data-pace-theme="glass"][data-pace-mode] .ct { padding: 10px 18px; }
+  html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero):has(> .cut) { grid-template-columns: minmax(0, 1fr); } html[data-pace-theme="glass"][data-pace-mode][data-pace-lab] :is(.hero-card, .grid.hero) > .cut { padding: 18px 20px; } .cut > .gl-days { gap: 1px; }
 }
-html[data-pace-theme="glass"][data-pace-mode] .lockin .lockin-title { font-family: var(--font-cond); font-stretch: 100%; font-weight: 400; font-size: calc(var(--d) * .27); letter-spacing: -.01em; }
+
+/* ══ The break page, and a few odd corners ══ */
+html[data-pace-theme="glass"][data-pace-mode] .rs-slab { background: rgb(10 14 22 / .78); box-shadow: inset -1px 0 0 rgb(255 255 255 / .28), inset -12px 0 14px -12px rgb(255 255 255 / .22), 24px 0 40px -20px rgb(0 2 8 / .8); }
+html[data-pace-theme="glass"][data-pace-mode] .rs-disc { background: radial-gradient(circle at 50% 50%, transparent 62%, rgb(120 40 0 / .5) 67%, rgb(255 236 218 / .85) 69.6%, transparent 70.6%), linear-gradient(160deg, #ffc08c, #ff9147 48%, #f27a2c 56%, #ffab6b); box-shadow: 0 40px 60px -20px rgb(0 2 8 / .8), 0 30px 60px -10px rgb(255 140 70 / .3); }
+html[data-pace-theme="glass"][data-pace-mode] :is(.rs-kinds, .rs-mins) :is(label > span, .rs-own) { border-radius: 12px !important; }
+html[data-pace-theme="glass"][data-pace-mode] .rs-note textarea { border-radius: 12px !important; }
+html[data-pace-theme="glass"][data-pace-mode] .side-close { border-radius: 50% !important; }
+html[data-pace-theme="glass"][data-pace-mode] .prob-list > li { padding-left: 16px; padding-right: 16px; }

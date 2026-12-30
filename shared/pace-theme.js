@@ -77,13 +77,13 @@
       border: '#2f3639', borderStrong: '#6d777c', text: '#eff2f3', muted: '#bec6c9', dim: '#a0a9ad',
       signal: '#5fd39a', ink: '#07120c', danger: '#ff8f85', h1: ['#eff2f3', '#eff2f3']
     },
-    // GLASS loads shared/pace-glass.css and shared/pace-glass.js: solid glass on printed paper, a piece for each lab as tall as the
-    // days you trained. Light is traced through it. The page colour is the lit paper, so shadows can be darker than it.
+    // GLASS loads shared/pace-glass.css and shared/pace-glass.js: boxes, type and graphs of clear glass that bend the light
+    // on the page behind them (img/glass-field.webp).
     glass: {
-      name: 'GLASS', mode: 'dark', sheet: 'pace-glass.css?v=2', field: 'pace-glass.js?v=2',
-      bg: '#1c2022', elevated: '#262b2e', card: '#1c2022', cardHover: '#30363a', inset: '#30363a',
-      border: '#3b4247', borderStrong: '#79838a', text: '#f1f3f4', muted: '#c6ccd0', dim: '#a9b1b6',
-      signal: '#ff8a4c', ink: '#1c0c03', danger: '#ff9a9a', h1: ['#f1f3f4', '#f1f3f4']
+      name: 'GLASS', mode: 'dark', sheet: 'pace-glass.css?v=3', field: 'pace-glass.js?v=3',
+      bg: '#0d111a', elevated: '#141b29', card: '#111723', cardHover: '#222c40', inset: '#19212f',
+      border: '#2c364a', borderStrong: '#7384a2', text: '#f3f6fb', muted: '#ccd5e3', dim: '#b3bfd1',
+      signal: '#ff9a52', ink: '#1d0c02', danger: '#ff9aa0', h1: ['#f3f6fb', '#f3f6fb']
     }
   };
   var id = 'notan'; // the default theme

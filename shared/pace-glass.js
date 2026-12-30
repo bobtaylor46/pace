@@ -1,268 +1,157 @@
-/* PACE // GLASS: solid glass rods standing on a printed grid, one for each lab, as tall as the days you trained there out
- * of the last 30. Nothing here is painted to look like glass: light is traced through it, after photographs of real glass.
- * - Refraction: a ray bends going in and coming out (Snell), so the grid behind a rod bows, flips and pinches at its sides.
- * - Dispersion: red, green and blue bend by slightly different amounts, so colour shows only where the bend is strongest.
- * - Reflection: 4% face on, rising to all of it at a grazing angle (Fresnel); inside, past the critical angle, all of it.
- *   What is reflected is a dark room with a window and a strip lamp in it, so highlights have hard edges.
- * - Transparency: clear; only a long way through is a little green, from the iron in it (Beer-Lambert).
- * - Shadow: a rod stops the direct light, and what it lets through lands somewhere else, bunched into bright lines
- *   (a caustic). Those are photons, each followed from the lamp through the glass to the paper.
- * The picture is averaged over FRAMES frames, then nothing runs until the lamp, the size or your data changes.
- * On the hub, shared/hub.js calls paceGlass(stage, groups) after each render. In a lab, the opening picture (.cut) is that
- * lab's last 13 weeks, a rod a week. Loaded by shared/pace-theme.js for the GLASS theme. */
+/* PACE // GLASS: makes the interface out of glass, after photographs of real glass. Every box is a clear slab with a rounded
+ * edge, and does to the page behind it what such a slab does:
+ * - Refraction: the flat middle shows the page straight; the edge bends it inward, more the steeper it gets (Snell's law).
+ *   The light lies on the page and scrolls with it, so what a box bends never changes: it is worked out once per box, from
+ *   the picture itself, and scrolling costs nothing. Only the top bar bends live (an SVG filter in backdrop-filter),
+ *   because the page really does pass under it.
+ * - Dispersion: red, green and blue bend by slightly different amounts, so colour splits at the edge and nowhere else.
+ * - Highlights: the edge mirrors a window up on the left with a hard outline, and light that went through the slab comes out
+ *   at the lower right. A dark line runs inside the rim, where the edge is too steep to see through.
+ * A box inside a box can't bend the page again, so it only gets the edge light. Shadows, type and graphs: shared/pace-glass.css.
+ * On the hub, shared/hub.js calls paceGlass(stage, groups) after each render, for the graph of the last 30 days; in a lab,
+ * the opening picture (.cut) is that graph for the lab's last 90. Loaded by shared/pace-theme.js for the GLASS theme. */
 (function () {
   'use strict';
-  const DAY = 864e5, SPAN = 30, FRAMES = 96, PHOTONS = 90000, MAX = 24, KEY = 'pace.glass.light', root = document.documentElement;
-  const PITCH = 29 * Math.PI / 180, SP = Math.sin(PITCH), CP = Math.cos(PITCH); // how far the camera looks down
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const HERE = document.currentScript.src, DAY = 864e5, SPAN = 30, root = document.documentElement, NS = 'http://www.w3.org/2000/svg';
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const dayNo = (t) => { const d = new Date(t); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY); };
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const daySet = (times) => new Set((times || []).map(Number).filter((t) => t > 0).map(dayNo));
-  const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
-  const linear = (h) => [1, 3, 5].map((i) => { const v = parseInt(h.substr(i, 2), 16) / 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); });
-  const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
-  let light = -.86; // where the lamp stands: -1 left, 0 in front, 1 right
-  try { const v = parseFloat(localStorage.getItem(KEY)); if (v >= -1 && v <= 1) light = v; } catch (e) { /* storage blocked */ }
 
-  /* ══ The optics, shared by the camera's rays and the lamp's photons. Lengths are CSS pixels; z is up, y goes away from you ══ */
-  const OPTICS = `#version 300 es
-  precision highp float; precision highp int;
-  uniform vec4 rods[${MAX}]; uniform int count; uniform vec3 lamp; uniform float bevel;
-  // the first rod a ray meets from outside
-  int meet(vec3 o, vec3 d, out float t, out vec3 n) {
-    int k = -1; t = 1e9; n = vec3(0, 0, 1); float a = dot(d.xy, d.xy);
-    for (int i = 0; i < count; i++) {
-      vec4 r = rods[i]; if (r.w <= 0.) continue;
-      vec2 q = o.xy - r.xy; float b = dot(q, d.xy), c = dot(q, q) - r.z * r.z, h = b * b - a * c; if (h < 0.) continue;
-      float s = (-b - sqrt(h)) / a, z = o.z + s * d.z;
-      if (s > .01 && s < t && z > 0. && z < r.w) { t = s; k = i; n = vec3((q + s * d.xy) / r.z, 0); n = normalize(mix(n, vec3(0, 0, 1), .62 * smoothstep(r.w - bevel, r.w, z))); }
-      if (d.z < 0.) { s = (r.w - o.z) / d.z; vec2 p = q + s * d.xy; float l = length(p); if (s > .01 && s < t && l < r.z) { t = s; k = i; n = normalize(mix(vec3(0, 0, 1), vec3(p / l, 0), .62 * smoothstep(r.z - bevel, r.z, l))); } }
+  /* ══ The slab ══ */
+  const BOXES = '.topbar, .hub-side, .pace-side, .labbar, .hero-card, .grid.hero, .panel, .module-card, .status-card, .lab-card, .syllabus-card, .prob-list, .ink-stack-box, .stage-hud, .circuit-banner, .stage-arena, .theme-menu, .modal-card, .hub-toast, .cv-panel, .move-bar, .gl-tile, .ct, .hm-3d, .hm-grid-wrap, .lx-pill, .lx-block, #pace-return, .side-open, html:is([data-pace-lab="typelab"], [data-pace-lab="mathlab"], [data-pace-lab="pianolab"]) .grid:not(.hero)';
+  const INDEX = 1.52, DEEP = 30, BIGGEST = 2600; // how thick the slab is under a 24px edge, and the tallest box that gets a map
+  const bends = window.CSS && CSS.supports('backdrop-filter', 'url(#a)') && !/Firefox|(?:Version\/[\d.]+ .*Safari)/.test(navigator.userAgent); // only Chromium draws an SVG filter there
+  const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+  // across the edge, t from 0 (outer rim) to 1 (flat): how steep it is, and how far a ray looking straight in is pushed inward
+  const EDGE = Array.from({ length: 129 }, (_, i) => { const u = 1 - Math.max(i / 128, .012), a = Math.atan(.95 * u / Math.sqrt(1 - u * u)); return { tilt: Math.sin(a), push: Math.tan(a - Math.asin(Math.sin(a) / INDEX)) }; });
+  const MOST = EDGE[0].push;
+  const CPU = { willReadFrequently: true }; // these are read back as pictures, so keep them off the graphics card
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  // one corner piece of an edge, worked out once and then stretched along the sides of any box with that edge
+  const corners = new Map();
+  function corner(r, edge, k, name, each) {
+    const key = [r, edge, k, name].join(); if (corners.has(key)) return corners.get(key);
+    const band = Math.ceil(Math.max(r, edge)) + 1, n = 2 * band + 2, N = Math.round(n * k), cv = canvas(N, N), c = cv.getContext('2d', CPU), im = c.createImageData(N, N), d = im.data;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const px = (x + .5) / k - n / 2, py = (y + .5) / k - n / 2, qx = Math.abs(px) - n / 2 + r, qy = Math.abs(py) - n / 2 + r; let nx = 0, ny = 0, dist;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; dist = r - l; } else if (qx > qy) { nx = 1; dist = r - qx; } else { ny = 1; dist = r - qy; }
+      each(d, (y * N + x) * 4, nx * (Math.sign(px) || 1), ny * (Math.sign(py) || 1), dist, EDGE[Math.min(128, Math.max(0, Math.round(dist / edge * 128)))], Math.min(1, Math.max(0, dist / edge)));
     }
-    return k;
+    c.putImageData(im, 0, 0); const out = { cv, b: band * k, N }; corners.set(key, out); return out;
   }
-  // from inside rod r, where a ray reaches its surface; n points out
-  float leave(vec3 o, vec3 d, vec4 r, out vec3 n) {
-    vec2 q = o.xy - r.xy; float a = max(dot(d.xy, d.xy), 1e-9), b = dot(q, d.xy), c = dot(q, q) - r.z * r.z, s = (-b + sqrt(max(b * b - a * c, 0.))) / a, u = d.z > 0. ? (r.w - o.z) / d.z : d.z < 0. ? -o.z / d.z : 1e9;
-    if (s < u) { float z = o.z + s * d.z; n = vec3((q + s * d.xy) / r.z, 0); n = normalize(mix(n, vec3(0, 0, 1), .62 * smoothstep(r.w - bevel, r.w, z))); return max(s, 0.); }
-    vec2 p = q + u * d.xy; float l = max(length(p), 1e-4); n = vec3(0, 0, sign(d.z)); if (d.z > 0.) n = normalize(mix(n, vec3(p / l, 0), .62 * smoothstep(r.z - bevel, r.z, l))); return max(u, 0.);
+  function stretch(c, p, x, y, w, h) {
+    const m = p.N - 2 * p.b, s = [0, p.b, p.b + m], sl = [p.b, m, p.b], bx = Math.min(p.b, w / 2), by = Math.min(p.b, h / 2), dx = [x, x + bx, x + w - bx], dw = [bx, w - 2 * bx, bx], dy = [y, y + by, y + h - by], dh = [by, h - 2 * by, by];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (dw[i] > 0 && dh[j] > 0) c.drawImage(p.cv, s[i], s[j], sl[i], sl[j], dx[i], dy[j], dw[i], dh[j]);
   }
-  // the share reflected, going from index a to index b; c is the cosine on the way in
-  float fresnel(float c, float a, float b) { float g = 1. - a * a / (b * b) * (1. - c * c); if (g <= 0.) return 1.; g = sqrt(g); float s = (a * c - b * g) / (a * c + b * g), p = (a * g - b * c) / (a * g + b * c); return .5 * (s * s + p * p); }
-  const vec3 IRON = vec3(.00115, .00034, .00062);
-  // the index of ordinary glass for red, green and blue, set a little further apart than in life so the fringes can be seen at this
-  // size; w spreads each over its own band so they are smooth
-  float index(int c, float w) { return 1.5 + (float(c) + w) * .0125; }
-  `;
-  const FULL = `#version 300 es
-  void main() { vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(p, 0, 1); }`;
-
-  /* Photons: each starts on a lamp-facing rectangle around a rod, and is followed to the paper */
-  const PHOTON = OPTICS + `
-  uniform int each; uniform float seed; uniform vec2 sheet; out vec3 power;
-  uint h(uint x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; return x ^ (x >> 16); }
-  float rnd(inout uint s) { s = h(s + 0x9e3779b9u); return float(s >> 8) / 16777216.; }
-  void main() {
-    gl_Position = vec4(9, 9, 0, 1); gl_PointSize = 1.; power = vec3(0);
-    int k = gl_VertexID / each; vec4 r = rods[k]; if (r.w <= 0.) return;
-    uint s = h(uint(gl_VertexID) + uint(seed) * 7919u);
-    vec3 d = normalize(-lamp + .012 * (vec3(rnd(s), rnd(s), rnd(s)) * 2. - 1.)), side = normalize(cross(d, vec3(0, 0, 1))), up = cross(side, d);
-    float tall = .5 * r.w * length(d.xy) + r.z * abs(d.z) + 1., wide = r.z + 1.;
-    vec3 o = vec3(r.xy, r.w * .5) + side * (rnd(s) * 2. - 1.) * wide + up * (rnd(s) * 2. - 1.) * tall - d * 900., n; float t;
-    if (meet(o, d, t, n) != k) return;
-    int c = gl_VertexID % 3; float ior = index(c, rnd(s)), w = 1., cs = -dot(d, n); if (cs <= 0.) return;
-    w *= 1. - fresnel(cs, 1., ior); o += d * t; d = refract(d, n, 1. / ior); bool inside = true;
-    for (int i = 0; i < 12; i++) {
-      if (inside) {
-        t = leave(o, d, rods[k], n); o += d * t; w *= exp(-IRON[c] * t); cs = max(dot(d, n), 0.); float f = fresnel(cs, ior, 1.);
-        if (rnd(s) < f) { d = reflect(d, n); o -= n * .02; continue; }
-        d = refract(d, -n, ior); o += n * .02; inside = false;
-        if (o.z <= .05 && d.z < 0.) break;
-      } else {
-        int j = meet(o, d, t, n); if (j < 0) break; k = j; cs = -dot(d, n); if (cs <= 0.) return;
-        w *= 1. - fresnel(cs, 1., ior); o += d * t; d = refract(d, n, 1. / ior); inside = true;
+  /* The light on the page (img/glass-field.webp), as pixels, and where the page puts it: the same sums as in pace-glass.css */
+  let field = null, ready = false; // ready: the picture is in (or could not be had), so each box is painted once, not twice
+  const spread_ = () => { const v = root.clientWidth, w = Math.max(v, 1600); return { x: (v - w) / 2, z: field.w / w }; };
+  // what the edge of a box at `at` on the page shows: the light from further in, each colour from its own spot
+  function bend(c, w, h, r, edge, k, at) {
+    const W = c.canvas.width, H = c.canvas.height, im = c.createImageData(W, H), d = im.data, f = field.d, fw = field.w, fh = field.h, { x: ox, z } = spread_(), reach = DEEP * edge / 24, band = Math.ceil(Math.max(edge, r) * k) + 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (x >= band && x < W - band && y >= band && y < H - band) { x = W - band - 1; continue; } // the flat middle: the page itself shows
+      const X = (x + .5) / k, Y = (y + .5) / k, px = X - w / 2, py = Y - h / 2, qx = Math.abs(px) - w / 2 + r, qy = Math.abs(py) - h / 2 + r; let nx = 0, ny = 0, dist;
+      if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = qx / l; ny = qy / l; dist = r - l; } else if (qx > qy) { nx = 1; dist = r - qx; } else { ny = 1; dist = r - qy; }
+      if (dist < 0 || dist >= edge) continue; if (px < 0) nx = -nx; if (py < 0) ny = -ny;
+      const p = EDGE[Math.round(dist / edge * 128)].push * reach, i = (y * W + x) * 4;
+      for (let j = 0; j < 3; j++) {
+        const q = p * (.88 + .12 * j), u = Math.max(0, Math.min(fw - 1.001, (at.x + X - nx * q - ox) * z)), v = (((at.y + Y - ny * q) * z) % fh + fh) % fh, u0 = u | 0, v0 = v | 0, v1 = (v0 + 1) % fh, a = u - u0, b = v - v0;
+        d[i + j] = 1.25 * ((f[(v0 * fw + u0) * 4 + j] * (1 - a) + f[(v0 * fw + u0 + 1) * 4 + j] * a) * (1 - b) + (f[(v1 * fw + u0) * 4 + j] * (1 - a) + f[(v1 * fw + u0 + 1) * 4 + j] * a) * b); // the edge gathers light
       }
+      d[i + 3] = 255 * Math.min(1, dist * k);
     }
-    if (inside || d.z >= -.02) return;
-    vec2 p = o.xy - d.xy * o.z / d.z; gl_Position = vec4(p / sheet * 2. - 1., 0, 1);
-    // light through 1px² of a tilted beam covers 1/|lamp.z| px² of paper, and that counts as 1
-    power[c] = w * 3. * 4. * wide * tall / float(each) / lamp.z;
-  }`;
-  const SPLAT = `#version 300 es
-  precision highp float; in vec3 power; uniform float texel; out vec4 col; void main() { col = vec4(power * texel, 1); }`;
-
-  /* The camera */
-  const CAMERA = OPTICS + `
-  uniform vec2 size, sheet, jitter; uniform float ratio, wave, pick, shots, next; uniform vec3 ground, accent, wander; uniform vec4 plates[8]; uniform int plateCount, chan; uniform sampler2D caustic; out vec4 col;
-  float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-  float rule(float v, float w) { return step(abs(fract(v + .5) - .5), w); }
-  // the printed paper: its ink, then the light on it
-  float paper(vec3 p, int c) {
-    float ink = ground[c];
-    for (int i = 0; i < plateCount; i++) { vec4 q = plates[i]; if (p.x < q.x || p.x > q.z || p.y < q.y || p.y > q.w) continue; vec2 g = (p.xy - q.xy) / 12.; ink = max(ink, .046 * max(rule(g.x, .046), rule(g.y, .046 / ${SP.toFixed(4)} * .8))); }
-    for (int i = 0; i < count; i++) { vec4 r = rods[i]; float l = length(p.xy - r.xy); bool up = float(i) == next; if (up && abs(l - r.z - 9.) < 2.6) ink = accent[c]; else if (r.w <= 0. && !up && abs(l - r.z) < .9) ink = .16; }
-    float t; vec3 n; float sun = meet(p + vec3(0, 0, .02), normalize(lamp + wander), t, n) < 0 ? 1. : 0.;
-    float near = 0.; for (int i = 0; i < count; i++) if (rods[i].w > 0.) { float l = max(length(p.xy - rods[i].xy) - rods[i].z, 0.); near += .5 * exp(-l / 5.) * min(rods[i].w / 30., 1.); }
-    return ink * (.3 * max(1. - near, 0.) + .7 * sun + 2.4 * textureLod(caustic, p.xy / sheet, 0.)[c] / shots);
+    c.putImageData(im, 0, 0);
   }
-  // the room: dark, a window beside the lamp and a thin strip lamp across from it
-  float room(vec3 d) {
-    vec2 a = normalize(d.xy + 1e-6), w = normalize(lamp.xy); float x = atan(a.x * w.y - a.y * w.x, dot(a, w)), e = d.z;
-    float v = .008 + .05 * smoothstep(-.1, 1., e) + .045 * pow(max(dot(a, normalize(vec2(w.x, .7))), 0.), 5.); // light falling off along the back wall
-    if (abs(x) < .3 && e > -.62 && e < .8) v = (abs(x + .04) < .022 || abs(e - .3) < .02) ? .5 : 15.;
-    vec2 s = vec2(-w.x, .42); s = normalize(s); float y = atan(a.x * s.y - a.y * s.x, dot(a, s)); if (abs(y) < .085 && e > -.62 && e < .7) v = 9.;
-    return v;
+  // hold: how much light the flat face keeps back (text sits on it); off: sides that run off the screen, so have no edge
+  function slab(w, h, r, edge, hold, off, at) {
+    const k = Math.min(1.5, window.devicePixelRatio || 1), over = 40, box = (z) => { const l = off.includes('l') ? over : 0, t = off.includes('t') ? over : 0; return [-l * z, -t * z, (w + l + (off.includes('r') ? over : 0)) * z, (h + t + (off.includes('b') ? over : 0)) * z]; };
+    const cv = canvas(w * k, h * k), c = cv.getContext('2d', CPU); c.imageSmoothingEnabled = false;
+    if (at && field) bend(c, w, h, r, edge, k, at);
+    // the slab itself: darker across the face, clear at the edge, a fine bright line around it and a dark one inside where it is steepest
+    stretch(c, corner(r, edge, k, 'body' + hold, (d, i, nx, ny, dist, e, t) => {
+      if (dist < 0) return; const cover = Math.min(1, dist * k), line = 1 - smooth(.6, 1.7, dist), dark = smooth(1, 2.4, dist) * smooth(.66, .95, e.tilt) * .5, face = hold * (.22 + .78 * smooth(.25, 1, t)), lit = Math.abs(nx * .56 + ny * .83), a = Math.max(face, dark), w_ = line * (.2 + .34 * lit);
+      const A = w_ + a * (1 - w_); d[i] = (255 * w_ + 9 * a * (1 - w_)) / A; d[i + 1] = (255 * w_ + 13 * a * (1 - w_)) / A; d[i + 2] = (255 * w_ + 22 * a * (1 - w_)) / A; d[i + 3] = A * 255 * cover;
+    }), ...box(k));
+    // the window it mirrors, up on the left: hard outline, one glazing bar, and it ends. Then what came through, at the lower right
+    const side = (name, each, stops, a, b) => { const v = canvas(cv.width, cv.height), x = v.getContext('2d', CPU); x.imageSmoothingEnabled = false; stretch(x, corner(r, edge, k, name, each), ...box(k)); const g = x.createLinearGradient(...a, ...b); stops.forEach(([p, o]) => g.addColorStop(p, `rgba(0,0,0,${o})`)); x.globalCompositeOperation = 'destination-in'; x.fillStyle = g; x.fillRect(0, 0, v.width, v.height); c.drawImage(v, 0, 0); };
+    const W = cv.width, H = cv.height, q = Math.min(W, H * 3), f = Math.min(H, W * 3);
+    side('window', (d, i, nx, ny, dist, e) => { if (dist < 0) return; const lit = -nx * .56 - ny * .83, a = smooth(.62, .82, lit) * smooth(.52, .74, e.tilt) * (1 - smooth(.80, .85, e.tilt)); d[i] = 244; d[i + 1] = 249; d[i + 2] = 255; d[i + 3] = a * 190; }, [[0, 1], [.26, .85], [.264, 0], [.276, 0], [.28, .8], [.42, .5], [.424, 0], [1, 0]], [0, 0], [q, f * .35]);
+    side('through', (d, i, nx, ny, dist, e) => { if (dist < 0) return; const lit = nx * .56 + ny * .83, a = smooth(.6, .9, lit) * smooth(.40, .72, e.tilt) * (1 - smooth(.76, .9, e.tilt)); d[i] = 255; d[i + 1] = 226; d[i + 2] = 200; d[i + 3] = a * 105; }, [[0, 1], [.25, .7], [.6, 0], [1, 0]], [W, H], [W - q, H - f * .35]);
+    return cv;
   }
-  float look(vec3 o, vec3 d, int c, float ior) {
-    float T = 1., L = 0., t; vec3 n; int k = -1, turns = 0; bool inside = false;
-    for (int i = 0; i < 14; i++) {
-      if (!inside) {
-        int j = meet(o, d, t, n);
-        if (j < 0) { float side = abs(d.x) / length(d.xy); if (d.z < -.001 && (k < 0 || side < .9 || o.z < 12.)) L += T * paper(o - d * o.z / d.z, c); else L += T * room(d) * (d.z < 0. ? .22 : .5); return L; }
-        o += d * t; float cs = -dot(d, n); if (cs <= 0.) { n = normalize(n - d * (dot(n, d) + .02)); cs = -dot(d, n); }
-        float f = fresnel(cs, 1., ior); vec3 m = reflect(d, n);
-        // seen in the outside of the glass: the room, or low down the paper in front
-        L += T * f * (m.z < 0. && o.z < 13. ? ground[c] : room(m) * mix(.3, 1., o.z / rods[j].w)); T *= 1. - f;
-        d = refract(d, n, 1. / ior); o += d * .01; k = j; inside = true;
-      } else {
-        t = leave(o, d, rods[k], n); o += d * t; T *= exp(-IRON[c] * t); float cs = max(dot(d, n), 0.), f = fresnel(cs, ior, 1.);
-        // the far wall reflects a little too: some frames follow that ray instead, weighted so the average is right
-        if (f < .999) { bool back = turns == 0 && pick < .25; if (turns == 0) { T *= back ? f / .25 : (1. - f) / .75; } else T *= 1. - f; turns++; if (!back) { d = refract(d, -n, ior); o += n * .02; inside = false; if (o.z <= .05 && d.z < 0.) o.z = .001; continue; } }
-        d = reflect(d, n); o -= n * .02;
-      }
-      if (T < .004) break;
-    }
-    return L;
+  // the top bar: the same edge as a filter over whatever passes under it
+  let defs = null;
+  function live(w, h, r, edge, off) {
+    if (!bends) return 'none'; const reach = MOST * DEEP * edge / 24, over = 40, id = 'gl-live', box = () => [off.includes('l') ? -over : 0, off.includes('t') ? -over : 0, w + (off.includes('l') ? over : 0) + (off.includes('r') ? over : 0), h + (off.includes('t') ? over : 0) + (off.includes('b') ? over : 0)];
+      const mv = canvas(w, h), m = mv.getContext('2d', CPU); m.imageSmoothingEnabled = false; m.fillStyle = 'rgb(128,128,128)'; m.fillRect(0, 0, w, h);
+    stretch(m, corner(r, edge, 1, 'map', (d, i, nx, ny, dist, e) => { const p = dist >= edge ? 0 : e.push / MOST; d[i] = 127.5 - nx * p * 127.5 + .5; d[i + 1] = 127.5 - ny * p * 127.5 + .5; d[i + 2] = 128; d[i + 3] = 255; }), ...box());
+    if (!defs) { defs = document.createElementNS(NS, 'svg'); defs.setAttribute('aria-hidden', 'true'); defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; document.body.append(defs); }
+    const only = (j) => [0, 1, 2].map((y) => [0, 1, 2].map((x) => x === j && y === j ? 1 : 0).join(' ') + ' 0 0').join(' ') + ' 0 0 0 1 0';
+    const el = document.createElementNS(NS, 'filter'); el.id = id; el.setAttribute('x', '0'); el.setAttribute('y', '0'); el.setAttribute('width', '100%'); el.setAttribute('height', '100%'); el.setAttribute('color-interpolation-filters', 'sRGB');
+    const move = (z, to) => `<feDisplacementMap in="SourceGraphic" in2="m" scale="${(2 * reach * z).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="${to}"/>`;
+    el.innerHTML = `<feImage href="${mv.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="m"/>` + ([.88, 1, 1.12].map((z, j) => move(z, 'd' + j) + `<feColorMatrix in="d${j}" values="${only(j)}" result="c${j}"/>`).join('') + '<feBlend in="c0" in2="c1" mode="screen" result="a"/><feBlend in="a" in2="c2" mode="screen"/>');
+    defs.replaceChildren(el); return `url(#${id})`;
   }
-  void main() {
-    vec2 px = (gl_FragCoord.xy + jitter) / ratio; vec3 d = vec3(0, ${CP.toFixed(6)}, ${(-SP).toFixed(6)});
-    vec3 o = vec3(px.x, px.y / ${SP.toFixed(6)}, 0) - d * 1600.;
-    col = vec4(vec3(min(look(o, d, chan, index(chan, wave)), 6.)), 1); // one colour a pass: a shader a third the size, much quicker to build
-  }`;
-  const PRINT = `#version 300 es
-  precision highp float; uniform sampler2D sum; out vec4 col;
-  void main() { vec3 v = texelFetch(sum, ivec2(gl_FragCoord.xy), 0).rgb; v = mix(v, 1. - .3 * exp(-(v - .7) / .3), step(.7, v)); v = mix(v * 12.92, 1.055 * pow(max(v, 1e-5), vec3(1. / 2.4)) - .055, step(.0031308, v));
-    col = vec4(v + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255., 1); }`;
-
-  /* ══ A picture on one canvas. set({ w, h, rods, plates, next }): rods are [x, y on screen of the foot, radius, height] ══ */
-  function Picture(cv) {
-    const gl = cv.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
-    if (!gl || !gl.getExtension('EXT_color_buffer_float')) return null;
-    let scene = null, P = null, tex = null, n = 0, raf = 0, seen = true, W = 0, H = 0, ratio = 1, deep = 0;
-    const program = (vs, fs) => {
-      const p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); });
-      gl.linkProgram(p); const at = {}; return { p, u: (k) => k in at ? at[k] : (at[k] = gl.getUniformLocation(p, k)) };
-    };
-    const target = (w, h, filter) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA16F, w, h); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, filter)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f, w, h }; };
-    // the shaders take a few seconds to build the first time: that runs beside the page, which stays usable, and the glass appears after
-    const slow = gl.getExtension('KHR_parallel_shader_compile'); let built = false;
-    const ready = () => { if (built) return true; const all = Object.values(P); if (slow && !all.every((x) => gl.getProgramParameter(x.p, slow.COMPLETION_STATUS_KHR))) return false; all.forEach((x) => { if (!gl.getProgramParameter(x.p, gl.LINK_STATUS) && !gl.isContextLost()) console.error('GLASS', gl.getProgramInfoLog(x.p), gl.getAttachedShaders(x.p).map((y) => gl.getShaderInfoLog(y)).join('')); }); performance.mark('pace-glass-built'); return built = true; };
-    const make = () => { built = false; const g = linear(css('--bg')).map((v) => v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055); gl.clearColor(g[0], g[1], g[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); P = { photon: program(PHOTON, SPLAT), camera: program(FULL, CAMERA), print: program(FULL, PRINT) }; gl.bindVertexArray(gl.createVertexArray()); tex = null; };
-    function size() {
-      if (tex) [tex.sum, tex.caustic].forEach((x) => { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
-      ratio = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.7e6 / (W * H))); cv.width = Math.round(W * ratio); cv.height = Math.round(H * ratio); cv.style.width = W + 'px'; cv.style.height = H + 'px'; deep = H / SP;
-      tex = { sum: target(cv.width, cv.height, gl.NEAREST), caustic: target(Math.min(2048, Math.round(W)), Math.min(2048, Math.round(deep * .75)), gl.LINEAR) };
-    }
-    function optics(q, lamp) { gl.useProgram(q.p); gl.uniform4fv(q.u('rods'), scene.flat); gl.uniform1i(q.u('count'), scene.rods.length); gl.uniform3fv(q.u('lamp'), lamp); gl.uniform1f(q.u('bevel'), scene.bevel); gl.uniform2f(q.u('sheet'), W, deep); }
-    function frame() {
-      raf = 0; if (!scene || !seen || gl.isContextLost()) return;
-      if (!ready()) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clear(gl.COLOR_BUFFER_BIT); go(); return; } // still building: the page's own colour
-      const az = light * 1.5, el = .69, lamp = [Math.sin(az) * Math.cos(el), -Math.cos(az) * Math.cos(el), Math.sin(el)], c = tex.caustic, i = n + 1;
-      // photons
-      gl.enable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, c.f); gl.viewport(0, 0, c.w, c.h); if (!n) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); }
-      gl.blendFunc(gl.ONE, gl.ONE); optics(P.photon, lamp); const each = 3 * Math.floor(PHOTONS / scene.rods.length / 3), rounds = n < 4 ? 4 : 2;
-      gl.uniform1i(P.photon.u('each'), each); gl.uniform1f(P.photon.u('texel'), c.w * c.h / (W * deep));
-      for (let r = 0; r < rounds; r++) { gl.uniform1f(P.photon.u('seed'), ++shot); gl.drawArrays(gl.POINTS, 0, each * scene.rods.length); } shots = n ? shots + rounds : rounds;
-      // one more look through the camera, averaged in
-      const q = P.camera; gl.bindFramebuffer(gl.FRAMEBUFFER, tex.sum.f); gl.viewport(0, 0, cv.width, cv.height); gl.blendColor(0, 0, 0, 1 / i); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); optics(q, lamp);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, c.t); gl.uniform1i(q.u('caustic'), 0); gl.uniform1f(q.u('shots'), shots);
-      gl.uniform2f(q.u('jitter'), halton(i, 2) - .5, halton(i, 3) - .5); gl.uniform1f(q.u('ratio'), ratio); gl.uniform1f(q.u('wave'), halton(i, 5)); gl.uniform1f(q.u('pick'), halton(i, 7)); gl.uniform1f(q.u('next'), scene.next);
-      const a = halton(i, 11) * 6.283, b = .035 * Math.sqrt(halton(i, 13)); gl.uniform3f(q.u('wander'), Math.cos(a) * b, Math.sin(a) * b, 0);
-      gl.uniform3fv(q.u('ground'), linear(css('--bg'))); gl.uniform3fv(q.u('accent'), linear(css('--signal'))); gl.uniform4fv(q.u('plates'), scene.plateFlat); gl.uniform1i(q.u('plateCount'), scene.plates.length);
-      for (let c = 0; c < 3; c++) { gl.colorMask(c === 0, c === 1, c === 2, false); gl.uniform1i(q.u('chan'), c); gl.drawArrays(gl.TRIANGLES, 0, 3); } gl.colorMask(true, true, true, true);
-      // print it
-      gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(P.print.p); gl.bindTexture(gl.TEXTURE_2D, tex.sum.t); gl.uniform1i(P.print.u('sum'), 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (++n < FRAMES) go();
-    }
-    let shot = 0, shots = 0;
-    const go = () => { if (!raf) raf = requestAnimationFrame(frame); }, again = () => { n = 0; go(); };
-    cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; });
-    cv.addEventListener('webglcontextrestored', () => { gl.getExtension('EXT_color_buffer_float'); make(); if (W) { size(); again(); } });
-    new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen && n < FRAMES) go(); }).observe(cv);
-    make();
-    return {
-      again,
-      set(s) {
-        const up = (y) => (s.h - y) / SP; // a line on the screen, as a place on the paper
-        scene = { rods: s.rods, plates: s.plates, next: s.next == null ? -1 : s.next, bevel: s.bevel || 3, flat: new Float32Array(MAX * 4), plateFlat: new Float32Array(32) };
-        s.rods.forEach((r, i) => scene.flat.set([r[0], up(r[1]), r[2], r[3]], i * 4)); s.plates.forEach((p, i) => scene.plateFlat.set([p[0], up(p[3]), p[2], up(p[1])], i * 4));
-        if (s.w !== W || s.h !== H || !tex) { W = s.w; H = s.h; size(); } again();
-      }
-    };
+  const made = new Map(), late = new Set(); let due = 0; // made: what each box was last painted for, and its picture's address
+  const floats = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
+  function fit(el, seen) { // seen: it is on screen, so don't wait for the browser to be idle before saving its picture
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight); if (!w || !h || h > BIGGEST) return;
+    const inside = el.dataset.glass === 'in', off = el.matches('.topbar') ? 'tlr' : el.matches('.labbar') ? 'blr' : el.matches('.hub-side, .pace-side') ? 'tlb' : '', was = made.get(el) || {}, loose = inside || (was.w === w ? was.loose : floats(el));
+    const b = el.getBoundingClientRect(), at = loose ? null : { x: Math.round(b.left + scrollX), y: Math.round(b.top + scrollY) }, key = [w, h, at && at.x, at && at.y, at && root.clientWidth, !!field].join(); if (was.key === key) return;
+    const r = off ? 0 : Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2)), edge = Math.min(inside ? 10 : h < 70 ? 14 : h < 260 ? 20 : 26, h / 2, w / 2);
+    const hold = el.matches('.cv-panel') ? .92 : el.matches('.theme-menu, .modal-card, .hub-toast, .topbar, .labbar, #pace-return, .side-open') ? .82 : inside ? .22 : .6, now = { key, w, loose, url: was.url }; made.set(el, now);
+    if (el.matches('.topbar')) el.style.setProperty('--gl-bend', live(w, h, r, edge, off));
+    const pic = slab(w, h, r, edge, hold, off, at); if (seen) { el.style.setProperty('--gl-rim', `url(${pic.toDataURL()})`); now.url = 'data:'; return; }
+    pic.toBlob((blob) => { if (!blob || made.get(el) !== now) return; const url = URL.createObjectURL(blob), img = new Image(); img.src = url; const put = () => { if (made.get(el) !== now) { URL.revokeObjectURL(url); return; } el.style.setProperty('--gl-rim', `url(${url})`); if (now.url) setTimeout(URL.revokeObjectURL, 1000, now.url); now.url = url; }; img.decode().then(put, put); });
+  }
+  // boxes on screen first, then the rest a few at a time, so the page stays quick
+  const soon = (list) => { list.forEach((e) => late.add(e)); if (!due && ready) due = setTimeout(work, 0); };
+  function work() {
+    const t = performance.now(); due = 0;
+    const near = (e) => { const b = e.getBoundingClientRect(); return b.bottom < 0 ? -b.bottom : Math.max(0, b.top - innerHeight); }, order = [...late].map((e) => [near(e), e]).sort((a, b) => a[0] - b[0]);
+    for (const [far, el] of order) { late.delete(el); if (el.isConnected) fit(el, !far); if (performance.now() - t > 24) break; }
+    if (late.size) due = setTimeout(work, 16);
+  }
+  const all = () => document.querySelectorAll('[data-glass]'), tidy = () => made.forEach((v, el) => { if (!el.isConnected) { if (v.url) URL.revokeObjectURL(v.url); made.delete(el); grown.unobserve(el); } });
+  let settle = 0; const moved = () => { clearTimeout(settle); settle = setTimeout(() => { tidy(); soon([...all()]); }, 80); }; // something changed size: the boxes below it have moved
+  const grown = new ResizeObserver(moved);
+  function dress() {
+    document.querySelectorAll(BOXES).forEach((el) => {
+      const kind = el.parentElement && el.parentElement.closest('[data-glass]') ? 'in' : 'out'; if (el.dataset.glass === kind) { if (made.has(el) && made.get(el).url && !el.style.getPropertyValue('--gl-rim')) { made.delete(el); soon([el]); } return; }
+      el.dataset.glass = kind; made.delete(el); soon([el]); grown.observe(el);
+    });
+    document.querySelectorAll('.cut:not([data-days])').forEach(picture);
   }
 
-  /* ══ The hub's stage ══ */
-  let el = null, labs = [], W = 0, G = null, pic = null, sig = '', now = 0;
-  function geometry() {
-    const cols = W < 420 ? 3 : W < 640 ? 4 : W < 900 ? 5 : 7, rows = Math.ceil(labs.length / cols), cw = W / cols, R = clamp(cw * .23, 17, 36), tall = W < 640 ? 128 : 190; // tall: a rod's full height
-    const top = tall * CP + 26, foot = R * SP + 20, label = 66; return { cols, rows, cw, R, tall, top, foot, label, row: top + foot + label, height: rows * (top + foot + label) };
-  }
-  function lay() {
-    G = geometry(); const most = Math.max(10, ...labs.map((l) => l.n)), h = Math.ceil(G.height), at = (i) => [(i % G.cols + .5) * G.cw, Math.floor(i / G.cols) * G.row + G.top];
-    el.box.style.height = h + 'px';
-    if (pic) pic.set({ w: W, h, next: labs.findIndex((l) => l.next), bevel: G.R > 24 ? 3.4 : 2.4, rods: labs.map((l, i) => [...at(i), G.R, l.n / most * G.tall]), plates: Array.from({ length: G.rows }, (_, r) => [0, r * G.row + 8, W, r * G.row + G.top + G.foot]) });
-    el.over.innerHTML = labs.map((l, i) => {
-      const [x, y] = at(i);
-      return `<a class="gl-lab${l.next ? ' next' : ''}" href="${esc(l.href)}" style="left:${(x - G.cw / 2).toFixed(1)}px;top:${(y - G.top + 8).toFixed(1)}px;width:${G.cw.toFixed(1)}px;height:${(G.row - 14).toFixed(1)}px" aria-label="${esc(l.name)}${l.next ? ', up next' : ''}. Trained on ${plural(l.n, 'day')} of the last ${SPAN}. ${esc(l.when)}.${l.score != null ? ` Score ${l.score}.` : ''}"><span class="gl-name"><b>${esc(l.name)}</b><i>${l.n}</i></span><span>${l.next ? '<em>Up next</em>' : esc(l.when)}</span></a>`;
-    }).join('');
-  }
-  function setLight(v) { light = clamp(v, -1, 1); el.range.value = light; el.range.setAttribute('aria-valuetext', light < -.2 ? 'From the left' : light > .2 ? 'From the right' : 'From the front'); try { localStorage.setItem(KEY, light.toFixed(2)); } catch (e) { /* storage blocked */ } if (pic) pic.again(); }
-  function build() {
-    el = { box: document.createElement('div'), bar: document.createElement('div') }; el.box.className = 'gl'; el.bar.className = 'gl-bar';
-    el.box.innerHTML = '<canvas aria-hidden="true"></canvas><div class="gl-over"></div>';
-    el.bar.innerHTML = `<label class="gl-light"><span>Move the light</span><input type="range" min="-1" max="1" step="0.01"></label><p>The taller the glass, the more of the last ${SPAN} days you trained there. A ring with no glass is a lab with none.</p>`;
-    el.over = el.box.querySelector('.gl-over'); el.range = el.bar.querySelector('input'); el.range.value = light;
-    pic = Picture(el.box.querySelector('canvas')); if (!pic) { el.box.classList.add('no-gl'); el.bar.querySelector('label').hidden = true; el.bar.querySelector('p').textContent = `This browser can't draw the glass. The number beside each lab is the days you trained there, out of the last ${SPAN}.`; }
-    el.range.addEventListener('input', () => setLight(+el.range.value));
-    // with a mouse, drag across the glass to move the light; a press without a drag still opens the lab
-    let grab = null, moved = false;
-    el.box.addEventListener('dragstart', (e) => e.preventDefault());
-    el.box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button) return; grab = [e.clientX, light]; moved = false; });
-    window.addEventListener('pointermove', (e) => { if (!grab) return; const d = e.clientX - grab[0]; if (Math.abs(d) > 4) moved = true; if (moved) setLight(grab[1] + d / W * 2.4); });
-    window.addEventListener('pointerup', () => { grab = null; });
-    el.box.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
-    new ResizeObserver(() => { const w = el.box.clientWidth; if (!w || w === W || !labs.length) return; W = w; lay(); }).observe(el.box);
-  }
+  /* ══ The hub's graph: a box for each lab, with its last 30 days ══ */
+  const strip = (set, now, span) => { let s = ''; for (let i = span - 1; i >= 0; i--) s += set.has(now - i) ? '<i class="on"></i>' : '<i></i>'; return s; };
+  let sig = '', box = null;
   window.paceGlass = function (stage, groups) {
-    if (!stage) return;
-    if (!el) build();
-    now = dayNo(Date.now());
-    labs = groups.flatMap((g) => g.items.map((l) => { const set = daySet(l.days); let n = 0; for (let i = 0; i < SPAN; i++) if (set.has(now - i)) n++; return Object.assign({}, l, { n }); })).slice(0, MAX);
-    if (!labs.length) return;
-    stage.replaceChildren(el.box); stage.insertAdjacentElement('afterend', el.bar);
-    const s = JSON.stringify([now, labs.map((l) => [l.id, l.n, l.score, l.when, l.next])]), w = el.box.clientWidth; if (!w || (s === sig && w === W)) return; // the hub drew itself again and nothing here changed
-    sig = s; W = w; lay();
+    if (!stage) return; const now = dayNo(Date.now());
+    const labs = groups.flatMap((g) => g.items.map((l) => { const set = daySet(l.days); let n = 0; for (let i = 0; i < SPAN; i++) if (set.has(now - i)) n++; return Object.assign({}, l, { set, n, group: g.name }); })); if (!labs.length) return;
+    labs.sort((a, b) => (b.next ? 1 : 0) - (a.next ? 1 : 0)); // the one up next is the large box
+    const s = JSON.stringify([now, labs.map((l) => [l.id, l.n, l.score, l.when, l.next])]);
+    if (s !== sig || !box) { sig = s; box = document.createElement('div'); box.className = 'gl-tiles';
+      box.innerHTML = labs.map((l) => `<a class="gl-tile${l.next ? ' next' : ''}" href="${esc(l.href)}" aria-label="${esc(l.name)}${l.next ? ', up next' : ''}. Trained on ${plural(l.n, 'day')} of the last ${SPAN}. ${esc(l.when)}.${l.score != null ? ` Score ${l.score}.` : ''}"><span class="gl-top"><b>${esc(l.name)}</b><span>${l.next ? '<em>Up next</em>' : esc(l.when)}</span></span><span class="gl-count"><span class="gl-num">${l.n}</span>${l.n === 1 ? 'day' : 'days'} of ${SPAN}</span><span class="gl-days" aria-hidden="true">${strip(l.set, now, SPAN)}</span></a>`).join(''); }
+    stage.replaceChildren(box); dress();
   };
-
-  /* ══ A lab's opening picture: its last 13 weeks, a rod a week as tall as the days trained in it, this week at the right ══ */
-  const WEEKS = 13;
   function picture(cut) {
-    const lab = (window.PACE_LABS || []).find((l) => l.id === root.getAttribute('data-pace-lab')); if (!lab) return;
-    cut.dataset.glass = '1'; cut.removeAttribute('aria-hidden');
+    const lab = (window.PACE_LABS || []).find((l) => l.id === root.getAttribute('data-pace-lab')); cut.dataset.days = '1'; if (!lab) return; cut.removeAttribute('aria-hidden');
     let s = null; try { s = lab.summarize(JSON.parse(localStorage.getItem(lab.key)) || {}); } catch (e) { /* nothing saved yet */ }
-    const set = daySet(s ? (s.days || []).concat(s.last || []) : []), t = dayNo(Date.now()), weeks = Array(WEEKS).fill(0); for (let i = 0; i < WEEKS * 7; i++) if (set.has(t - i)) weeks[WEEKS - 1 - Math.floor(i / 7)]++;
-    cut.innerHTML = '<canvas aria-hidden="true"></canvas><p></p>'; const [cv, note] = cut.children, n = weeks.reduce((a, b) => a + b, 0);
-    note.textContent = n ? `Your last ${WEEKS} weeks, this one at the right. The taller the glass, the more days you trained: ${plural(n, 'day')} in all.` : `Your last ${WEEKS} weeks, all empty so far. Your first session puts a piece of glass on the last ring.`;
-    const p = Picture(cv); if (!p) { cv.remove(); return; }
-    const draw = () => {
-      const w = cut.clientWidth, h = cut.clientHeight - note.offsetHeight; if (!w || h < 60) return;
-      const cw = w / WEEKS, R = Math.min(cw * .3, h * .13, 30), base = h - R * SP - 16;
-      p.set({ w, h, bevel: R > 20 ? 3 : 1.8, rods: weeks.map((d, i) => [(i + .5) * cw, base, R, d / 7 * (base - R * SP - 12) / CP]), plates: [[0, 0, w, h]] });
-    };
-    draw(); let was = cut.clientWidth; new ResizeObserver(() => { if (cut.clientWidth !== was) { was = cut.clientWidth; draw(); } }).observe(cut);
+    const set = daySet(s ? (s.days || []).concat(s.last || []) : []), now = dayNo(Date.now()); let n = 0; for (let i = 0; i < 90; i++) if (set.has(now - i)) n++;
+    cut.innerHTML = `<p>${n ? `Your last 90 days, today at the right. You trained on ${n} of them.` : 'Your last 90 days, all clear so far. Each day you train lights one up.'}</p><span class="gl-days" aria-hidden="true">${strip(set, now, 90)}</span>`;
   }
-  if (root.hasAttribute('data-pace-lab')) document.addEventListener('DOMContentLoaded', () => {
-    const all = () => document.querySelectorAll('.cut:not([data-glass])').forEach(picture); all(); let due = 0;
-    new MutationObserver(() => { if (!due) due = requestAnimationFrame(() => { due = 0; all(); }); }).observe(document.body, { childList: true, subtree: true }); // labs draw this page again when you return to it
+
+  document.addEventListener('DOMContentLoaded', () => {
+    dress(); grown.observe(document.body); let wait = 0;
+    ['animationend', 'transitionend'].forEach((k) => document.addEventListener(k, moved)); // a box that slid in is only now where it stays
+    const load = document.createElement('script'); load.src = new URL('pace-glass-field.js?v=1', HERE).href;
+    const get = async () => { const img = new Image(); img.src = window.PACE_GLASS_FIELD; await img.decode(); const c = canvas(img.width, img.height), x = c.getContext('2d', CPU); x.drawImage(img, 0, 0); field = { w: c.width, h: c.height, d: x.getImageData(0, 0, c.width, c.height).data }; delete window.PACE_GLASS_FIELD; };
+    const go = () => { ready = true; soon([...all()]); };
+    load.onload = () => get().then(go, go); load.onerror = go; document.head.append(load);
+    // the hub and the labs draw their pages again as you go
+    new MutationObserver(() => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; dress(); moved(); }); }).observe(document.body, { childList: true, subtree: true });
   });
 })();
