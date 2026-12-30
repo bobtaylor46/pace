@@ -30,7 +30,7 @@
     const toRgb = (s) => { if (s.startsWith('#')) return hex(s); const m = s.match(/(\d+)\D+(\d+)\D+(\d+)/); return m ? [+m[1], +m[2], +m[3]] : [60, 60, 60]; };
     css = {
       light: document.documentElement.getAttribute('data-pace-mode') === 'light',
-      glass: document.documentElement.getAttribute('data-pace-theme') === 'glass', // see-through columns with bright edges
+      glass: ['glass', 'contour'].includes(document.documentElement.getAttribute('data-pace-theme')), // see-through columns with bright edges
       floor: toRgb(v('--bg-card-hover', '#1c1c20')), text: v('--text', '#f5f5f2'), dim: v('--text-dim', '#71717a'),
       font: v('--font-mono', 'monospace')
     };
@@ -44,7 +44,7 @@
         i, c, r, n, d, today: d.t === data.today,
         x: (c - (cols - 1) / 2) * P, z: (r - 3) * P,
         h: n ? 0.5 + Math.min(n, 6) * 1.2 : 0.07,
-        col: n ? mixW(hex(d.color), Math.min(n, 4) * 0.06) : null
+        col: n ? mixW(hex(document.documentElement.getAttribute('data-pace-theme') === 'contour' ? '#8fb4ee' : d.color), Math.min(n, 4) * 0.06) : null
       };
     });
   }
