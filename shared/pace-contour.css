@@ -1,6 +1,7 @@
 /* PACE // CONTOUR theme (dark only). The page is one sheet of clear glass and the labs are the hills in it, drawn as a survey map.
  *   1. The light on the page is made by shared/pace-contour.js from what is raised in the sheet: hills, boxes, buttons.
- *   2. A box has a thin bright edge and is a little darker than the page, for reading. Nothing is frosted or blurred.
+ *   2. A box has a thin bright edge and is a little darker than the page, for reading. It stands above the page, so what is
+ *      under it is out of focus: the light is blurred there as it is made; only the bars, which the page passes under, blur live.
  *   3. In a graph, glass with light in it is something you did; clear glass is something you didn't.
  *   4. Lime (--signal) is what to do next. On the hub it is not used for what is already done; in a lab it is the one accent.
  * Loaded by shared/pace-theme.js only when picked. Grew out of pace-glass.css, but shares nothing with it. */
@@ -14,7 +15,8 @@ html[data-pace-theme="contour"][data-pace-mode] {
   --r-lg: 22px; --r-md: 18px; --r-sm: 10px;
  --lit: linear-gradient(90deg, #fff 0 8%, #8fb4ee 30%, #b8cdf0 74%, #ffe2c8 100%); /* glass with light in it */
   --clear: linear-gradient(90deg, rgb(255 255 255 / .2) 0 10%, rgb(255 255 255 / .06) 26% 74%, rgb(255 255 255 / .13) 92%);
-  --face: rgb(12 16 22 / .5);
+  --face: rgb(22 29 40 / .46);
+  --drop: 0 2px 5px rgb(0 2 8 / .5), 0 26px 44px -14px rgb(0 2 8 / .85); /* a box stands above the page */
   --edge: inset 0 1px 0 rgb(214 228 246 / .62), inset 1px 0 0 rgb(170 196 230 / .3), inset -1px 0 0 rgb(170 196 230 / .24), inset 0 -1px 0 rgb(214 176 146 / .5), inset 0 -10px 14px -12px rgb(255 206 164 / .5), inset 10px 0 14px -12px rgb(160 200 255 / .42);
   --go: linear-gradient(172deg, #efffa6, #d3f04b 44%, #b7d42b 55%, #dff86a); --go-edge: inset 0 1.5px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(249 255 223 / .45), inset 0 -8px 10px -7px rgb(60 80 0 / .5), 0 12px 20px -10px rgb(0 2 8 / .8);
   --bead: inset 0 1px 0 rgb(255 255 255 / .55), inset 1px 0 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .1), inset 0 -6px 8px -5px rgb(0 0 0 / .5), 0 5px 10px -4px rgb(0 2 8 / .7);
@@ -34,9 +36,9 @@ html[data-pace-theme="contour"][data-pace-mode][data-pace-lab] { --lab-motion: l
 
 /* ══ Boxes ══ */
 html[data-pace-theme="contour"][data-pace-mode] [data-glass] { border-color: transparent !important; transition: none; }
-html[data-pace-theme="contour"][data-pace-mode] [data-glass="out"] { background: var(--face) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--edge) !important; }
+html[data-pace-theme="contour"][data-pace-mode] [data-glass="out"] { background: var(--face) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--edge), var(--drop) !important; }
 html[data-pace-theme="contour"][data-pace-mode] [data-glass="in"] { background: rgb(255 255 255 / .035) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: inset 0 0 0 1px rgb(180 204 236 / .17), inset 0 1px 0 rgb(214 228 246 / .3) !important; }
-html[data-pace-theme="contour"][data-pace-mode] :is(.topbar, .labbar, .hub-side, .pace-side)[data-glass] { background: rgb(12 16 22 / .97) !important; }
+html[data-pace-theme="contour"][data-pace-mode] :is(.topbar, .labbar, .hub-side, .pace-side)[data-glass] { background: rgb(12 16 22 / .66) !important; -webkit-backdrop-filter: blur(20px) !important; backdrop-filter: blur(20px) !important; }
 html[data-pace-theme="contour"][data-pace-mode] :is(.theme-menu, .modal-card, .hub-toast, .cv-panel, #pace-return, .side-open)[data-glass] { background: rgb(15 20 28 / .97) !important; }
 html[data-pace-theme="contour"][data-pace-mode] :is(.hero-card, .grid.hero, .panel, .move-bar, .cn-box, .ct, .lx-block, .hm-3d, .hm-grid-wrap, .cv-panel, .modal-card, .prob-list, .stage-hud, .circuit-banner, .stage-arena)[data-glass] { border-radius: var(--r-lg) !important; }
 html[data-pace-theme="contour"][data-pace-mode] :is(.module-card, .status-card, .lab-card, .syllabus-card, .ink-stack-box, .theme-menu, .hub-toast)[data-glass] { border-radius: var(--r-md) !important; }
@@ -162,3 +164,5 @@ html[data-pace-theme="contour"][data-pace-mode] .prob-list > li { padding-left: 
 html[data-pace-theme="contour"][data-pace-mode] .lx-big { font-size: clamp(2.1rem, 3.9vw, 3.5rem); }
 /* in the category and matrix panels colour means done, so it is the light's blue */
 html[data-pace-theme="contour"][data-pace-mode] .cv-panel, html[data-pace-theme="contour"][data-pace-mode] .cv-panel [style*="--accent"] { --accent: var(--ray) !important; --signal: var(--ray); }
+/* the light already has every box in it, so none of them waits to fade in */
+html[data-pace-theme="contour"][data-pace-mode] .reveal { opacity: 1 !important; transform: none !important; }

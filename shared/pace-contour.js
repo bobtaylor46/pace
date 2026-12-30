@@ -25,8 +25,8 @@
     return f;
   }
   /* ══ The light ══ One strip of the page, in page pixels. */
-  function strip(job, ground) { // res: how fine, 1 for a dot per page pixel
-    const { x: x0, y: y0, w: pw, h: ph, maps, boxes, bg, res } = job, w = Math.ceil(pw * res), h = Math.ceil(ph * res), sm = (t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, S = 1.7;
+  function strip(job, ground) { // res: how fine, 1 for a dot per page pixel. PAD: a little more above and below, so the blur meets at the seams
+    const PAD = 48, { x: x0, w: pw, maps, boxes, bg, res } = job, y0 = job.y - PAD, ph = job.h + 2 * PAD, pad = PAD * res, w = Math.ceil(pw * res), h = Math.ceil(job.h * res) + 2 * pad, sm = (t) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }, S = 1.7;
     const tone = Array.from({ length: 1024 }, (_, i) => (1 - Math.exp(-Math.max(0, i / 32 - 1.06) * .32)) * .8), M = maps.map((m) => ({ ...m, f: ground(m.hills) })), n = res < 1 ? 5 : 3, O = 130, gw = Math.ceil((pw + 2 * O) / n) + 3, gh = Math.ceil((ph + 2 * O) / n) + 3, F = new Float32Array(gw * gh);
     for (let j = 0; j < gh; j++) { const y = y0 - O + j * n, near = boxes.filter((b) => y > b[1] - 2 && y < b[1] + b[3] + 2);
       for (let i = 0; i < gw; i++) { const x = x0 - O + i * n; let z = 0, out = 1, q = 0;
@@ -41,11 +41,18 @@
         let X = sx + dx * k0, Y = sy + dy * k0; if (X >= 0 && Y >= 0 && X < w && Y < h) R[(Y | 0) * w + (X | 0)]++;
         X = sx + dx * k1; Y = sy + dy * k1; if (X >= 0 && Y >= 0 && X < w && Y < h) Q[(Y | 0) * w + (X | 0)]++;
         X = sx + dx * k2; Y = sy + dy * k2; if (X >= 0 && Y >= 0 && X < w && Y < h) U[(Y | 0) * w + (X | 0)]++; } }
-    const px = new Uint8ClampedArray(w * h * 4), per = 4, T = new Float32Array(w * h);
+    const px = new Uint8ClampedArray(w * (h - 2 * pad) * 4).fill(255), per = 4, T = new Float32Array(w * h), N = new Float32Array(w * h), cover = new Float32Array(w * h);
+    // how much of each dot is behind a box
+    for (const b of boxes) { const l = (b[0] - x0) * res, t = (b[1] - y0) * res, bw = b[2] * res, bh = b[3] * res, rr = b[4] * res; for (let y = Math.max(0, Math.floor(t)); y < Math.min(h, t + bh); y++) for (let x = Math.max(0, Math.floor(l)); x < Math.min(w, l + bw); x++) { const ax = Math.abs(x + .5 - l - bw / 2) - bw / 2 + rr, ay = Math.abs(y + .5 - t - bh / 2) - bh / 2 + rr, d = rr - (ax > 0 && ay > 0 ? Math.sqrt(ax * ax + ay * ay) : ax > ay ? ax : ay), k = d < 0 ? 0 : d > 1 ? 1 : d; if (k > cover[y * w + x]) cover[y * w + x] = k; } }
+    // a running average along rows (or columns), which done three times is a smooth blur
+    const rad = Math.max(1, Math.round(13 * res)), run = (src, dst, len, lines, step, jump) => { const m = 1 / (2 * rad + 1); for (let q = 0; q < lines; q++) { const o = q * jump, end = o + (len - 1) * step; let sum = src[o] * (rad + 1); for (let i = 1; i <= rad; i++) sum += src[Math.min(end, o + i * step)]; for (let i = 0; i < len; i++) { dst[o + i * step] = sum * m; sum += src[Math.min(end, o + (i + rad + 1) * step)] - src[Math.max(o, o + (i - rad) * step)]; } } };
     for (let c = 0; c < 3; c++) { const d = D[c]; // a small blur takes the grain of the ray grid out
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * w + x; T[o] = (d[x ? o - 1 : o] + 2 * d[o] + d[x < w - 1 ? o + 1 : o]) / 4; }
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * w + x, l = (T[y ? o - w : o] + 2 * T[o] + T[y < h - 1 ? o + w : o]) / 4 / per, t = .5 + .5 * Math.sin((x / res + x0) / 215 - (y / res + y0) / 170 + .6), tint = c === 0 ? 95 + 150 * t : c === 1 ? 150 - 12 * t : 245 - 165 * t; px[o * 4 + c] = bg[c] + (tint * .85 + 30) * tone[l < 31.9 ? (l * 32) | 0 : 1023]; } }
-    for (let i = 3; i < px.length; i += 4) px[i] = 255;
+      const L = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * w + x, l = (T[y ? o - w : o] + 2 * T[o] + T[y < h - 1 ? o + w : o]) / 4 / per, t = .5 + .5 * Math.sin((x / res + x0) / 215 - (y / res + y0) / 170 + .6), tint = c === 0 ? 95 + 150 * t : c === 1 ? 150 - 12 * t : 245 - 165 * t; L[o] = (tint * .85 + 30) * tone[l < 31.9 ? (l * 32) | 0 : 1023]; }
+      // a box stands above the page: what is under it is out of focus
+      if (boxes.length) { run(L, T, w, h, 1, w); run(T, N, h, w, w, 1); run(N, T, w, h, 1, w); run(T, N, h, w, w, 1); run(N, T, w, h, 1, w); run(T, N, h, w, w, 1); }
+      for (let y = pad; y < h - pad; y++) for (let x = 0; x < w; x++) { const o = y * w + x, k = cover[o]; px[((y - pad) * w + x) * 4 + c] = bg[c] + (k ? L[o] * (1 - k) + N[o] * 1.7 * k : L[o]); } }
     return px;
   }
   const crew = []; // up to three workers, each { w, job }
@@ -67,7 +74,7 @@
     const want = []; for (let i = Math.max(0, Math.floor((top - 700) / TALLNESS)); i * TALLNESS < Math.min(H, top + innerHeight + 700); i++) want.push(i);
     strips.forEach((s, i) => { if (Math.abs(i * TALLNESS - top) > 6000) { s.cv.remove(); strips.delete(i); } });
     const todo = [];
-    for (const i of want) { const y = i * TALLNESS, hit = (a, b) => b > y - 150 && a < y + TALLNESS + 150, job = { x: 0, y, w, h: Math.min(TALLNESS, H - y), bg: BG, boxes: land.boxes.filter((b) => hit(b[1], b[1] + b[3])), maps: land.maps.filter((m) => hit(m.y - 140 * m.k, m.y + (m.h + 140) * m.k)) }; if (job.h < 1) continue;
+    for (const i of want) { const y = i * TALLNESS, hit = (a, b) => b > y - 200 && a < y + TALLNESS + 200, job = { x: 0, y, w, h: Math.min(TALLNESS, H - y), bg: BG, boxes: land.boxes.filter((b) => hit(b[1], b[1] + b[3])), maps: land.maps.filter((m) => hit(m.y - 140 * m.k, m.y + (m.h + 140) * m.k)) }; if (job.h < 1) continue;
       const sig = JSON.stringify([w, job.boxes, job.maps, job.h]), s = strips.get(i); if (s && s.sig === sig && s.res === 1 || crew.some((c) => c.job && c.job.i === i)) continue; job.res = s ? 1 : .5; /* a strip seen for the first time comes quick and coarse, then again in full */ todo.push({ i, sig, job, far: Math.abs(y + TALLNESS / 2 - top - innerHeight / 2) }); }
     todo.sort((a, b) => a.job.res - b.job.res || a.far - b.far).forEach((t) => { const c = crew.find((c) => !c.job); if (c) run(c, t); });
   }

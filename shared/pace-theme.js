@@ -88,7 +88,7 @@
     // CONTOUR loads shared/pace-contour.css and shared/pace-contour.js: the page as a sheet of glass, the labs as hills in it on a
     // survey map, and light that gathers between whatever is raised.
     contour: {
-      name: 'CONTOUR', mode: 'dark', sheet: 'pace-contour.css?v=1', field: 'pace-contour.js?v=1',
+      name: 'CONTOUR', mode: 'dark', sheet: 'pace-contour.css?v=2', field: 'pace-contour.js?v=2',
       bg: '#0c1016', elevated: '#141b25', card: '#10151d', cardHover: '#212b39', inset: '#18202b',
       border: '#2b3644', borderStrong: '#71829a', text: '#f1f5fa', muted: '#cad4e0', dim: '#b0bccb',
       signal: '#d3f04b', ink: '#1a2200', danger: '#ff9aa0', h1: ['#f1f5fa', '#f1f5fa']
