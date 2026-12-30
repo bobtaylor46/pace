@@ -490,8 +490,8 @@
 
       ${heatmap(m)}`;
 
-    // The theme draws the stage: a composition of all the labs (shared/pace-notan.js) a chart (shared/pace-timetable.js), names written by your answers (shared/pace-written.js) or a lens barrel (shared/pace-lens.js)
-    const drawStage = window.paceNotan || window.paceTimetable || window.paceWritten || window.paceLens;
+    // The theme draws the stage: a composition of all the labs (shared/pace-notan.js) a chart (shared/pace-timetable.js), names written by your answers (shared/pace-written.js), a lens barrel (shared/pace-lens.js) or solid glass (shared/pace-glass.js)
+    const drawStage = window.paceNotan || window.paceTimetable || window.paceWritten || window.paceLens || window.paceGlass;
     if (drawStage) {
       const up = next && next.row.lab.id;
       drawStage($('.lx-stage'), tiles.map((c) => ({ name: sentence(c.name), items: m.inCat(c.id).map(([r]) => ({

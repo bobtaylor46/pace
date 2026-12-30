@@ -1,6 +1,6 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: whole-site themes, all but the last in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
- *   TIMETABLE (light) and TIMETABLE NIGHT, WRITTEN (light) and WRITTEN NIGHT, LENS (dark only). The choice is stored in
+ * - THEMES: whole-site themes, all but the last two in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
+ *   TIMETABLE (light) and TIMETABLE NIGHT, WRITTEN (light) and WRITTEN NIGHT, LENS and GLASS (dark only). The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
  *   Each uses one accent everywhere: a lab or category has no colour of its own.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
@@ -76,6 +76,14 @@
       bg: '#0c0e0f', elevated: '#171a1c', card: '#0c0e0f', cardHover: '#212628', inset: '#212628',
       border: '#2f3639', borderStrong: '#6d777c', text: '#eff2f3', muted: '#bec6c9', dim: '#a0a9ad',
       signal: '#5fd39a', ink: '#07120c', danger: '#ff8f85', h1: ['#eff2f3', '#eff2f3']
+    },
+    // GLASS loads shared/pace-glass.css and shared/pace-glass.js: solid glass on printed paper, a piece for each lab as tall as the
+    // days you trained. Light is traced through it. The page colour is the lit paper, so shadows can be darker than it.
+    glass: {
+      name: 'GLASS', mode: 'dark', sheet: 'pace-glass.css?v=2', field: 'pace-glass.js?v=2',
+      bg: '#1c2022', elevated: '#262b2e', card: '#1c2022', cardHover: '#30363a', inset: '#30363a',
+      border: '#3b4247', borderStrong: '#79838a', text: '#f1f3f4', muted: '#c6ccd0', dim: '#a9b1b6',
+      signal: '#ff8a4c', ink: '#1c0c03', danger: '#ff9a9a', h1: ['#f1f3f4', '#f1f3f4']
     }
   };
   var id = 'notan'; // the default theme
