@@ -6,6 +6,9 @@
  * Grammar: structures the lab already teaches are linked; new ones become the extra level "TX" (learn, recognize,
  * produce, sprint), rebuilt from all saved texts by sync().
  *
+ * Readings that come with the lab (js/content-readings3.js, one story per lesson of Book 3) have a shelf of their own on the same page.
+ * Only your progress on them is saved (texts.shelf), and they can't be deleted.
+ *
  * Answer format (one item per line, fields separated by |):
  *   TITLE: …        TEXT: (the whole text, any number of lines)
  *   WORDS:          zh | pinyin | meaning; other meaning; …
@@ -33,9 +36,17 @@
     if (!Array.isArray(t.list)) t.list = [];
     return t;
   }
+  // A reading of the lab: what is saved of it (prog, read), on top of the story itself.
+  const SHELF = new Map((window.SP_READINGS || []).map((r) => [r.id, r]));
+  function shelved(id) {
+    if (!SHELF.has(id)) return null;
+    const kept = root().shelf = root().shelf || {}, s = (kept[id] = kept[id] || {});
+    if (Object.getPrototypeOf(s) !== SHELF.get(id)) Object.setPrototypeOf(s, SHELF.get(id));
+    return s;
+  }
   let cache = new Map(); // id → text with word objects, as the vocabulary builder wants them
   function get(id) {
-    const raw = root().list.find((t) => t.id === id);
+    const raw = root().list.find((t) => t.id === id) || shelved(id);
     if (!raw) return null;
     const hit = cache.get(id);
     if (hit && hit.raw === raw) return hit;
@@ -48,7 +59,10 @@
     cache.set(id, t);
     return t;
   }
-  const all = () => root().list.map((t) => get(t.id));
+  const own = () => root().list.map((t) => get(t.id));
+  const shelf = () => Array.from(SHELF.keys(), get);
+  const begun = ({ raw }) => !!raw.read || Object.values(raw.prog || {}).some((p) => p.go || p.active.length || p.todo.length);
+  const all = () => own().concat(shelf().filter(begun)); // yours, and the lab's once you start them
 
   // The TX level: every new structure of every text, once each.
   function sync() {
@@ -203,19 +217,23 @@ ${text.trim() || '(paste the text here)'}`;
     S.save(); sync(); K().renderNav(); render();
   }
 
-  function listHTML() {
+  const grid = (ts) => {
     const { esc } = K();
-    const ts = all();
+    return `<div class="modules-grid practice-grid">${ts.map((t) => {
+      const c = counts(t), r = Math.round(readiness(t) * 100);
+      return `<article class="module-card"><div class="module-top"><span class="module-tag">${t.raw.lesson ? `LESSON ${t.raw.lesson} · ` : ''}${t.words.length} WORDS · ${t.raw.grammar.length} STRUCTURES</span><span class="module-best tabular">${r}% READY</span></div>
+        <h3>${esc(t.title)}</h3><p class="zh text-peek">${esc(t.raw.body.replace(/\s+/g, ' ').slice(0, 48))}…</p>
+        <div class="phase-strip"><div class="phase-cell"><span>KNOWN</span><strong class="tabular">${c.known}</strong></div><div class="phase-cell"><span>LEARNING</span><strong class="tabular">${c.learn}</strong></div><div class="phase-cell"><span>NOT CHECKED</span><strong class="tabular">${c.new}</strong></div></div>
+        <div class="action-row"><button class="btn btn-primary" data-learn="${t.id}">LEARN WORDS</button><button class="btn btn-secondary" data-mode="${t.id}">READ ALOUD</button></div>${owed(t).length ? `<button class="btn btn-ghost btn-full" data-again="${t.id}">PRACTISE THE ${owed(t).length} MISSED</button>` : ''}</article>`;
+    }).join('')}</div>`;
+  };
+  function listHTML() {
+    const ts = own();
     return `${shell('Paste a text · Learn its words · Read it', 'TEXTS', '<button class="btn btn-primary" data-mode="add">+ ADD A TEXT</button>')}
-      ${ts.length ? `<div class="modules-grid practice-grid">${ts.map((t) => {
-        const c = counts(t), r = Math.round(readiness(t) * 100);
-        return `<article class="module-card"><div class="module-top"><span class="module-tag">${t.words.length} WORDS · ${t.raw.grammar.length} STRUCTURES</span><span class="module-best tabular">${r}% READY</span></div>
-          <h3>${esc(t.title)}</h3><p class="zh text-peek">${esc(t.raw.body.replace(/\s+/g, ' ').slice(0, 48))}…</p>
-          <div class="phase-strip"><div class="phase-cell"><span>KNOWN</span><strong class="tabular">${c.known}</strong></div><div class="phase-cell"><span>LEARNING</span><strong class="tabular">${c.learn}</strong></div><div class="phase-cell"><span>NOT CHECKED</span><strong class="tabular">${c.new}</strong></div></div>
-          <div class="action-row"><button class="btn btn-primary" data-learn="${t.id}">LEARN WORDS</button><button class="btn btn-secondary" data-mode="${t.id}">READ ALOUD</button></div>${owed(t).length ? `<button class="btn btn-ghost btn-full" data-again="${t.id}">PRACTISE THE ${owed(t).length} MISSED</button>` : ''}</article>`;
-      }).join('')}</div>`
+      ${ts.length ? grid(ts)
         : `<section class="panel drill-card"><p class="prose">Pick something you want to read: a page of a book, a news item, a message. Any AI turns it into a word list, you learn the words you don't know, then you read it.</p>
-          <div class="action-row"><button class="btn btn-primary btn-lg" data-mode="add">ADD YOUR FIRST TEXT</button></div></section>`}`;
+          <div class="action-row"><button class="btn btn-primary btn-lg" data-mode="add">ADD YOUR FIRST TEXT</button></div></section>`}
+      ${SHELF.size ? `<div class="section-head"><h2>BOOK 3 // ONE STORY PER LESSON</h2><span class="section-hint">Written for this lab with the words and structures of 實用視聽華語 3</span></div>${grid(shelf())}` : ''}`;
   }
 
   function addHTML() {
@@ -302,7 +320,7 @@ ${text.trim() || '(paste the text here)'}`;
         <div class="text-gloss" id="gloss" role="status"></div>
       </section>
       ${gram ? `<div class="section-head"><h2>GRAMMAR IN THIS TEXT</h2></div><div class="modules-grid pattern-grid">${gram}</div>` : ''}
-      <div class="action-row"><button class="btn btn-ghost btn-sm text-danger" data-delete="${t.id}">DELETE THIS TEXT</button></div>`;
+      ${SHELF.has(t.id) ? '' : `<div class="action-row"><button class="btn btn-ghost btn-sm text-danger" data-delete="${t.id}">DELETE THIS TEXT</button></div>`}`;
   }
   /* ───────────── Reading aloud ───────────── */
   // The paragraphs cut into words, and the same as one list with a line break after each paragraph.
@@ -448,7 +466,7 @@ ${text.trim() || '(paste the text here)'}`;
     const gloss = () => {
       $$('[data-tok]').forEach((b) => b.classList.toggle('open', b.dataset.tok === picked));
       const w = picked && t.by.get(picked);
-      $('#gloss').innerHTML = w ? `<div class="answer">${sayBtn(w.zh) || '<span></span>'}<div><span class="zh">${esc(w.zh)}</span> <span class="py">${esc(w.py)}</span><div class="vocab-en">${esc(w.also.length ? w.also.join('; ') : w.en)}</div></div></div>` : '<span class="loop-hint">Click any word</span>';
+      $('#gloss').innerHTML = w ? `<div class="answer">${sayBtn(w.zh) || '<span></span>'}<div><span class="zh">${esc(w.zh)}</span> <span class="py">${esc(w.py)}</span><div class="vocab-en">${esc(w.also.length && !SHELF.has(t.id) ? w.also.join('; ') : w.en)}</div></div></div>` : '<span class="loop-hint">Click any word</span>';
       bindSay();
     };
     if (run && run.t !== t) endRun();
@@ -470,13 +488,13 @@ ${text.trim() || '(paste the text here)'}`;
   }
 
   function card() {
-    const ts = all(), best = ts[0];
+    const ts = own(), best = ts[0] || shelf().find((t) => !t.raw.read) || shelf()[0];
     return `<article class="module-card">
-      <div class="module-top"><span class="module-tag">TEXTS // ${ts.length} SAVED</span></div>
+      <div class="module-top"><span class="module-tag">TEXTS // ${ts.length} SAVED${SHELF.size ? ` · ${SHELF.size} FROM BOOK 3` : ''}</span></div>
       <h3>READ A TEXT</h3>
-      <p>Paste any Chinese text, learn the words you don't know, then read it.</p>
+      <p>Paste any Chinese text or pick a Book 3 story, learn the words you don't know, then read it.</p>
       <div class="phase-strip two">
-        <div class="phase-cell"><span>LATEST</span><strong class="text-clip">${best ? K().esc(best.title) : '—'}</strong></div>
+        <div class="phase-cell"><span>${ts.length ? 'LATEST' : 'NEXT STORY'}</span><strong class="text-clip">${best ? K().esc(best.title) : '—'}</strong></div>
         <div class="phase-cell"><span>READY TO READ</span><strong class="tabular">${best ? Math.round(readiness(best) * 100) + '%' : '—'}</strong><div class="bar-track"><div class="bar-fill" style="width:${best ? readiness(best) * 100 : 0}%"></div></div></div>
       </div>
       <button class="btn btn-secondary btn-full" data-go="texts">OPEN TEXTS</button>

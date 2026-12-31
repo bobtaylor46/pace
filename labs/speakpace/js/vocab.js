@@ -337,7 +337,7 @@
     </div>`;
   }
 
-  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">${levelName(+n)}</button>`).join('')}${window.SPTexts.all().map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
+  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">${levelName(+n)}</button>`).join('')}${window.SPTexts.all().concat(textOf(dir) || []).filter((t, i, a) => a.indexOf(t) === i).map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
 
   function lists(dir) {
     const { $, $$, esc } = K();

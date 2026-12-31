@@ -90,7 +90,8 @@ After adding a sentence or word, run `pip install edge-tts` once, then `python l
 makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.
 
 SPEAKPACE TEXTS: paste a Chinese text, copy the prompt into any AI, paste its answer back. The answer format is at the
-top of `labs/speakpace/js/texts.js`.
+top of `labs/speakpace/js/texts.js`. The page also has 14 stories, one per lesson of Book 3 (`js/content-readings3.js`). They are the lab's own,
+not the book's. `verify.js` checks their words.
 
 A category with no labs yet shows on the hub as a dimmed PLANNED section.
 

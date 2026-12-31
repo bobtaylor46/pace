@@ -340,3 +340,6 @@ html[data-pace-mode="light"] .wm { --yolk-edge: var(--text); }
 .level-grid .opt-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .wm-books { margin-bottom: 10px; }
 @media (max-width: 900px) { .book-head { scroll-margin-top: 216px; } }
+
+/* TEXTS: the Book 3 shelf under your own texts */
+.drill-card + .section-head, .practice-grid + .section-head { margin-top: 40px; }
