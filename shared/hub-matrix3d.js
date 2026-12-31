@@ -18,7 +18,7 @@
   function readCss() {
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
-    css = { signal: hex(v('--signal', '#ff3b1d')), text: hex(v('--text', '#f5f5f2')), dim: v('--text-dim', '#71717a'), font: v('--font-mono', 'monospace') };
+    css = { ray: v('--ray', ''), /* CONTOUR: the colour of what is done */ signal: hex(v('--ray', '') || v('--signal', '#ff3b1d')), text: hex(v('--text', '#f5f5f2')), dim: v('--text-dim', '#71717a'), font: v('--font-mono', 'monospace') };
   }
 
   function mount(el, d) {
@@ -104,7 +104,7 @@
     layers.sort((a, b) => a.zc - b.zc);
 
     const rails = () => data.axes.forEach((a, i) => {
-      const c = hex(a.accent);
+      const c = hex(css.ray || a.accent);
       const ps = [];
       for (let w = 7; w >= 0; w--) { const L = layers.find((x) => x.kind === 'week' && x.w === w); ps.push(pt(i, L.vs[i], L.z)); }
       g.beginPath(); ps.forEach((p, j) => (j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
@@ -122,7 +122,7 @@
         const o = pt(i, 0, L.z), e = pt(i, 1, L.z);
         g.beginPath(); g.moveTo(o[0], o[1]); g.lineTo(e[0], e[1]); g.strokeStyle = rgba(css.text, 0.12); g.stroke();
         const lp = pt(i, 1.2, L.z);
-        g.fillStyle = a.accent; g.font = `700 12px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = css.ray || a.accent; g.font = `700 12px ${css.font}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(a.name, lp[0], lp[1]);
       });
       const ps = poly(L.vs, L.z);
@@ -131,7 +131,7 @@
       g.strokeStyle = rgba(css.signal, ghost ? 0.4 : 1); g.lineWidth = ghost ? 1 : 2;
       if (ghost) g.setLineDash([2, 4]);
       g.stroke(); g.setLineDash([]);
-      if (!ghost) data.axes.forEach((a, i) => { const p = ps[i]; g.fillStyle = a.accent; g.fillRect(p[0] - 3.5, p[1] - 3.5, 7, 7); });
+      if (!ghost) data.axes.forEach((a, i) => { const p = ps[i]; g.fillStyle = css.ray || a.accent; g.fillRect(p[0] - 3.5, p[1] - 3.5, 7, 7); });
     };
     let railsDone = false;
     layers.forEach((L) => {

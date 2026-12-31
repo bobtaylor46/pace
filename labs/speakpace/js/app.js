@@ -711,7 +711,7 @@ ${Object.entries(BOOKS).map(([n, b]) => { const ls = L.filter((lv) => lv.book ==
 
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA' || (e.target.tagName === 'INPUT' && e.target.id !== 'typed')) return;
-    if (e.key === 'Escape') { go('index'); return; }
+    if (e.key === 'Escape') { const v = VIEWS[st().ui.view]; if (!(v && v.esc && v.esc())) go('index'); return; }
     if (VIEWS[st().ui.view]) { if (!e.ctrlKey && !e.metaKey && !e.altKey) VIEWS[st().ui.view].key(e); return; }
     if (VIEWS.arrange.busy()) { if (!e.ctrlKey && !e.metaKey && !e.altKey) VIEWS.arrange.key(e); return; } // step 03 of a lesson
     const s = session;

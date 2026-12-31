@@ -30,6 +30,7 @@
     const toRgb = (s) => { if (s.startsWith('#')) return hex(s); const m = s.match(/(\d+)\D+(\d+)\D+(\d+)/); return m ? [+m[1], +m[2], +m[3]] : [60, 60, 60]; };
     css = {
       light: document.documentElement.getAttribute('data-pace-mode') === 'light',
+      glass: ['glass', 'contour'].includes(document.documentElement.getAttribute('data-pace-theme')), // see-through columns with bright edges
       floor: toRgb(v('--bg-card-hover', '#1c1c20')), text: v('--text', '#f5f5f2'), dim: v('--text-dim', '#71717a'),
       font: v('--font-mono', 'monospace')
     };
@@ -43,7 +44,7 @@
         i, c, r, n, d, today: d.t === data.today,
         x: (c - (cols - 1) / 2) * P, z: (r - 3) * P,
         h: n ? 0.5 + Math.min(n, 6) * 1.2 : 0.07,
-        col: n ? mixW(hex(d.color), Math.min(n, 4) * 0.06) : null
+        col: n ? mixW(hex(document.documentElement.getAttribute('data-pace-theme') === 'contour' ? '#8fb4ee' : d.color), Math.min(n, 4) * 0.06) : null
       };
     });
   }
@@ -146,14 +147,15 @@
         g.fillStyle = fill; g.fill();
         if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
       };
+      const side = css.glass ? 0.34 : 1, edge = css.glass ? 'rgba(255,226,200,.34)' : null;
       const shade = b.col ? 1 : (css.light ? 0.92 : 1);
       if (hh > 0.08) {
-        if (camWorld[0] < b.x - half) face([0, 3, 7, 4], rgb(c, 0.55 * shade));
-        if (camWorld[0] > b.x + half) face([1, 2, 6, 5], rgb(c, 0.55 * shade));
-        if (camWorld[2] > b.z + half) face([3, 2, 6, 7], rgb(c, 0.75 * shade));
-        if (camWorld[2] < b.z - half) face([0, 1, 5, 4], rgb(c, 0.75 * shade));
+        if (camWorld[0] < b.x - half) face([0, 3, 7, 4], rgb(c, 0.55 * shade, side), edge);
+        if (camWorld[0] > b.x + half) face([1, 2, 6, 5], rgb(c, 0.55 * shade, side), edge);
+        if (camWorld[2] > b.z + half) face([3, 2, 6, 7], rgb(c, 0.75 * shade, side), edge);
+        if (camWorld[2] < b.z - half) face([0, 1, 5, 4], rgb(c, 0.75 * shade, side), edge);
       }
-      face([4, 5, 6, 7], hov ? rgb(mixW(c, 0.35), 1) : rgb(c, b.col ? 1.05 : 1), b.today || hov ? css.text : null);
+      face([4, 5, 6, 7], hov ? rgb(mixW(c, 0.35), 1) : rgb(c, b.col ? 1.05 : 1, css.glass ? (b.col ? 0.72 : 0.4) : 1), b.today || hov ? css.text : css.glass && b.col ? 'rgba(255,240,226,.85)' : null);
       tops[idx] = [P8[4], P8[5], P8[6], P8[7]];
     });
     // month labels along the front edge, weekday labels down the left

@@ -1,6 +1,6 @@
 /* PACE // THEME: runs in <head> of the hub and every lab, right after shared/labs.js.
- * - THEMES: three whole-site themes, each in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
- *   TIMETABLE (light) and TIMETABLE NIGHT, WRITTEN (light) and WRITTEN NIGHT. The choice is stored in
+ * - THEMES: whole-site themes, all but the last two in a light and a dark version: NOTAN (dark, the default) and NOTAN LIGHT,
+ *   TIMETABLE (light) and TIMETABLE NIGHT, WRITTEN (light) and WRITTEN NIGHT, LENS, GLASS and CONTOUR (dark only). The choice is stored in
  *   localStorage 'pace.theme' and picked on the hub; every lab reads it here, before it paints.
  *   Each uses one accent everywhere: a lab or category has no colour of its own.
  * - Plays the "arrival" half of the page wipe when the previous PACE page left with one
@@ -68,6 +68,30 @@
       bg: '#0e1114', elevated: '#171b1f', card: '#0e1114', cardHover: '#1f252a', inset: '#1f252a',
       border: '#323a40', borderStrong: '#6b757e', text: '#eef1f3', muted: '#c0c7cd', dim: '#a4adb5',
       signal: '#8096ff', ink: '#0b0d10', danger: '#ff8f85', h1: ['#eef1f3', '#eef1f3']
+    },
+    // LENS loads shared/pace-lens.css and shared/pace-lens.js: the barrel of a manual-focus lens, a ring for each lab, all read at
+    // one green line; turning the silver date ring takes them back in time.
+    lens: {
+      name: 'LENS', mode: 'dark', sheet: 'pace-lens.css?v=1', field: 'pace-lens.js?v=1',
+      bg: '#0c0e0f', elevated: '#171a1c', card: '#0c0e0f', cardHover: '#212628', inset: '#212628',
+      border: '#2f3639', borderStrong: '#6d777c', text: '#eff2f3', muted: '#bec6c9', dim: '#a0a9ad',
+      signal: '#5fd39a', ink: '#07120c', danger: '#ff8f85', h1: ['#eff2f3', '#eff2f3']
+    },
+    // GLASS loads shared/pace-glass.css and shared/pace-glass.js: boxes, type and graphs of clear glass that bend the light
+    // on the page behind them (img/glass-field.webp).
+    glass: {
+      name: 'GLASS', mode: 'dark', sheet: 'pace-glass.css?v=3', field: 'pace-glass.js?v=3',
+      bg: '#0d111a', elevated: '#141b29', card: '#111723', cardHover: '#222c40', inset: '#19212f',
+      border: '#2c364a', borderStrong: '#7384a2', text: '#f3f6fb', muted: '#ccd5e3', dim: '#b3bfd1',
+      signal: '#ff9a52', ink: '#1d0c02', danger: '#ff9aa0', h1: ['#f3f6fb', '#f3f6fb']
+    },
+    // CONTOUR loads shared/pace-contour.css and shared/pace-contour.js: the page as a sheet of glass, the labs as hills in it on a
+    // survey map, and light that gathers between whatever is raised.
+    contour: {
+      name: 'CONTOUR', mode: 'dark', sheet: 'pace-contour.css?v=2', field: 'pace-contour.js?v=2',
+      bg: '#0c1016', elevated: '#141b25', card: '#10151d', cardHover: '#212b39', inset: '#18202b',
+      border: '#2b3644', borderStrong: '#71829a', text: '#f1f5fa', muted: '#cad4e0', dim: '#b0bccb',
+      signal: '#d3f04b', ink: '#1a2200', danger: '#ff9aa0', h1: ['#f1f5fa', '#f1f5fa']
     }
   };
   var id = 'notan'; // the default theme

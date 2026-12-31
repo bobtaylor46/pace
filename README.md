@@ -90,7 +90,8 @@ After adding a sentence or word, run `pip install edge-tts` once, then `python l
 makes what is missing. It sends those texts to Microsoft. `verify.js` lists anything without a recording.
 
 SPEAKPACE TEXTS: paste a Chinese text, copy the prompt into any AI, paste its answer back. The answer format is at the
-top of `labs/speakpace/js/texts.js`.
+top of `labs/speakpace/js/texts.js`. The page also has 14 stories, one per lesson of Book 3 (`js/content-readings3.js`). They are the lab's own,
+not the book's. `verify.js` checks their words.
 
 A category with no labs yet shows on the hub as a dimmed PLANNED section.
 
@@ -118,7 +119,7 @@ CODEPACE progress made at http://127.0.0.1:8765 carries over automatically.
    <link rel="stylesheet" href="../../shared/pace-skin.css" />
    <link rel="stylesheet" href="../../shared/pace-nav.css" />
    ```
-   `pace-theme.js` sets the theme (NOTAN, TIMETABLE or WRITTEN, each in light and dark) and the page wipe;
+   `pace-theme.js` sets the theme (NOTAN, TIMETABLE or WRITTEN, each in light and dark, or LENS and GLASS, dark only) and the page wipe;
    `pace-skin.css` adds the depth, accent and motion; `pace-nav.css` styles the wipe and the ◂ PACE button.
    A lab with its own theme can skip `pace-skin.css`. Add `focus-mode` to `.app-shell` during
    timed drills and the background grid and grain switch off.

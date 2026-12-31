@@ -135,6 +135,26 @@ const Reading = require('../js/reading.js');
     ['wrong word', ['今天我坐捷運去學校車上有很多人她把椅子讓給小明'], '位子'], ['corrected', ['今天我坐去學校', '坐捷運去學校'], ''], ['second sentence only', ['車上有很多人'], ''], ['noise', ['謝謝大家'], '']
   ].forEach(([name, heard, want]) => { const f = Reading.follow(toks); heard.forEach((h) => f.hear([h])); const got = f.result().missed.map((m) => m.w.zh).join(); check(got === want, `reading aloud, ${name}: missed "${got}", not "${want}"`); });
 }
+// Readings (js/content-readings*.js): every word needs pinyin and a meaning, the reader must cut the text into the words meant,
+// and each structure listed must be in the story.
+new Function('window', fs.readFileSync(path.join(__dirname, '../js/content-readings3.js'), 'utf8'))(global.window);
+const cutter = new Function(`${fs.readFileSync(path.join(__dirname, '../js/texts.js'), 'utf8').match(/  function tokens\(text, by\) \{[\s\S]*?\n  \}/)[0]}; return tokens;`)();
+const usedInStories = new Set(), readingIds = new Set();
+for (const r of window.SP_READINGS) {
+  check(!readingIds.has(r.id), `reading ${r.id} is there twice`); readingIds.add(r.id);
+  const means = new Map();
+  r.words.forEach(([zh, py, en]) => {
+    usedInStories.add(zh);
+    check(py && en, `${r.id}: no pinyin or meaning for ${zh}`);
+    check(!means.has(en), `${r.id}: ${zh} and ${means.get(en)} have the same meaning`); means.set(en, zh);
+  });
+  const by = new Map(r.words.map((w) => [w[0], w]));
+  r.cut.forEach((line) => { const got = cutter(line.join(''), by).filter((t) => t.w).map((t) => t.text), want = line.filter((w) => by.has(w)); check(got.join(' ') === want.join(' '), `${r.id} is cut differently:\n  ${got.join(' ')}\n  ${want.join(' ')}`); });
+  r.grammar.forEach((g) => check(patterns.has(g.ref) && g.from, `${r.id}: ${g.ref} is not in the story`));
+}
+for (const lv of window.SP_LEVELS.filter((x) => x.book === 3)) lv.patterns.forEach((p) => check(window.SP_READINGS.some((r) => r.grammar.some((g) => g.ref === p.id)), `no Book 3 story uses ${p.id}`));
+window.SP_READINGS.own.forEach((w, zh) => { check(usedInStories.has(zh), `${zh} has a meaning but is in no story`); check(!window.SP_WORDS.some((x) => x[1] === zh), `${zh} is already in the word lists`); });
+console.log(`${window.SP_READINGS.length} readings`);
 console.log(`${window.SP_WORDS.length} words, ${window.SP_ORDER.length} sentences to arrange`);
 console.log(`${checks - bad}/${checks} checks ok`);
 process.exitCode = bad ? 1 : 0;

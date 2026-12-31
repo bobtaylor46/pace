@@ -8,6 +8,7 @@
  * mastered is asked first, and the unknown ones join 3 at a time, then one by one. Answer by choosing (1–4) or typing (characters or pinyin, tones optional; or the English meaning),
  * or ALOUD: a voice asks (中文 → EN: "捷運是什麼意思？", EN → 中文: "How do you say this in Chinese? MRT"), the word stays hidden,
  * and you say the answer. The microphone checks it; without one you reveal the answer and mark yourself.
+ * While you memorize, the randomizer is the only thing on the screen (words-only); Esc brings the levels and lists back.
  */
 (function () {
   'use strict';
@@ -29,7 +30,17 @@
   let logged = null;  // this visit's log entry
   let advance = null; // auto-next timer
   let micChoice = null; // ALOUD, this visit: true = microphone, false = check yourself, null = as the ANSWER MODE of the index says
+  let whole = false;  // the learner left words-only to see the whole page
   const K = () => window.SP_KIT;
+
+  /* ───────────── Words only ───────────── */
+  const shell = () => K().$('#app').classList;
+  const isAlone = () => shell().contains('words-only');
+  function alone(on) {
+    if (on && !isAlone()) window.scrollTo(0, 0);
+    ['focus-mode', 'words-only'].forEach((c) => shell().toggle(c, on)); // focus-mode also calms the theme's background
+  }
+  function showWhole(on) { whole = on; if (cur) draw(); }
 
   /* ───────────── Model ───────────── */
   function root() {
@@ -271,6 +282,7 @@
   function setLevel(n) {
     const dir = root().dir;
     clearTimeout(advance);
+    whole = false;
     data(dir).level = n;
     last = prev = logged = null;
     keepGoing = false;
@@ -337,7 +349,7 @@
     </div>`;
   }
 
-  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">${levelName(+n)}</button>`).join('')}${window.SPTexts.all().map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
+  const levelTabs = (dir) => `<div class="chips vocab-levels" role="group" aria-label="Level">${Object.entries(LEVELS).map(([n, name]) => `<button class="chip ${data(dir).level === +n ? 'active' : ''}" aria-pressed="${data(dir).level === +n}" data-set-level="${n}">${levelName(+n)}</button>`).join('')}${window.SPTexts.all().concat(textOf(dir) || []).filter((t, i, a) => a.indexOf(t) === i).map((t) => `<button class="chip text-clip ${data(dir).level === t.id ? 'active' : ''}" aria-pressed="${data(dir).level === t.id}" data-set-level="${t.id}">TEXT · ${K().esc(t.title)}</button>`).join('')}</div>`;
 
   function lists(dir) {
     const { $, $$, esc } = K();
@@ -351,6 +363,7 @@
   }
 
   function render() {
+    alone(false); // draw() turns it on
     if (window.SPTalk.on()) { window.SPTalk.render(); return; }
     if (window.SPMap.on()) { window.SPMap.render(); return; }
     const { $, $$ } = K();
@@ -365,9 +378,12 @@
       <div id="vocab-stats"></div>
       <p class="prose vocab-rule"><strong>MASTERED = ${NEED} right in a row.</strong> A miss puts that word back to 0. When every active word is mastered, one word you don't know yet joins.
         Mastered words keep coming back. Each level and direction has its own words and progress.</p>
+      <div class="words-bar"><button class="btn btn-ghost btn-sm" id="words-exit">✕ LEVELS & LISTS [ESC]</button><button class="btn btn-ghost btn-sm" id="words-enter">WORDS ONLY [F]</button></div>
       <div id="bench"></div>
       <details class="vocab-list"><summary>MY ACTIVE WORDS (<span id="active-n"></span>)</summary><div id="vocab-words"></div></details>
       <details class="vocab-list"><summary>WORDS I KNOW (<span id="known-n"></span>)</summary><div id="vocab-known"></div></details>`;
+    $('#words-exit').onclick = () => showWhole(true);
+    $('#words-enter').onclick = () => showWhole(false);
     $('#to-map').onclick = () => window.SPMap.open();
     $$('[data-dir]').forEach((b) => { b.onclick = (e) => {
       if (b.dataset.dir === root().dir) return;
@@ -383,6 +399,9 @@
   function draw() {
     const { $, $$, esc, bindSay } = K();
     const { dir } = cur;
+    const memorizing = ['intro', 'ask', 'result'].includes(cur.state);
+    alone(!whole && (memorizing || (cur.state === 'check' && isAlone()))); // a check between two words doesn't bring the page back
+    $('#words-enter').hidden = !memorizing || !whole;
     $('#vocab-stats').innerHTML = statsHTML(dir);
     const pickLevel = cur.state === 'level';
     $('#vocab-levels').innerHTML = pickLevel ? '' : levelTabs(dir);
@@ -552,7 +571,10 @@
 
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-aloud-open]')) { root().style = 'aloud'; K().go('vocab'); } });
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-map-open]')) window.SPMap.open(); });
-  function stop() { window.SPTalk.stop(); quietDown(); clearTimeout(advance); cur = null; last = null; prev = null; logged = null; keepGoing = false; }
+  function stop() { whole = false; alone(false); window.SPTalk.stop(); quietDown(); clearTimeout(advance); cur = null; last = null; prev = null; logged = null; keepGoing = false; }
+
+  // Esc first leaves words-only; app.js goes to the index when this returns false.
+  function esc() { if (!cur || !isAlone()) return false; showWhole(true); return true; }
 
   function key(e) {
     if (window.SPTalk.on()) { window.SPTalk.key(e); return; }
@@ -561,7 +583,8 @@
       if (e.target.closest && e.target.closest('button, a, summary')) return; // a focused control handles its own Enter
       e.preventDefault();
       if (cur.state === 'intro') introDone(); else if (cur.state === 'result') next();
-    } else if (cur.state === 'level') { if (LEVELS[e.key]) setLevel(+e.key); }
+    } else if ((e.key === 'f' || e.key === 'F') && !K().$('#words-enter').hidden) showWhole(false);
+    else if (cur.state === 'level') { if (LEVELS[e.key]) setLevel(+e.key); }
     else if (cur.state === 'check' && (e.key === '1' || e.key === '2')) checkAnswer(e.key === '1');
     else if (cur.state === 'check' && (e.key === 'z' || e.key === 'Z')) undoCheck();
     else if (cur.state === 'ask' && cur.opts && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
@@ -646,5 +669,5 @@
     },
     useText(id) { root().dir = 'zh-en'; data('zh-en').level = id; S.save(); }
   };
-  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { vocab: { label: 'VOCAB', card, render, stop, key, voices } });
+  window.SP_VIEWS = Object.assign(window.SP_VIEWS || {}, { vocab: { label: 'VOCAB', card, render, stop, key, esc, voices } });
 })();

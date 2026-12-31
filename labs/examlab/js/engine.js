@@ -104,7 +104,7 @@
   let view = 'subjects', drill = null, mock = null;
 
   function nav() {
-    const items = [['subjects', 'SUBJECTS'], ['home', pack ? pack.short || pack.name : 'OVERVIEW'], ['learn', 'LEARN'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']];
+    const items = [['subjects', 'SUBJECTS']].concat(pack ? [['home', pack.short || pack.name], ['learn', 'LEARN'], ['drill', 'DRILL'], ['mock', 'MOCK EXAM']] : []); // no subjects yet: only this screen
     $('#topbar-nav').innerHTML = items.map(([id, label]) => `<button class="nav-pill${view === id ? ' active' : ''}" data-nav="${id}">${label}</button>`).join('');
   }
   function go(v) { stopAllAnims(); stopDemos(); view = v; nav(); render(); window.scrollTo(0, 0); }
@@ -151,7 +151,7 @@
         <div class="panel el-stat"><strong class="tabular">${cov.score == null ? '—' : cov.score}</strong><span>EXAM READINESS · ALL SUBJECTS</span></div>
         <div class="panel el-stat"><strong class="tabular">${PACKS.length}</strong><span>MINILAB${PACKS.length === 1 ? '' : 'S'} BUILT</span></div>
       </div>
-      <div class="el-subjects">${cards.join('')}</div>
+      ${cards.length ? `<div class="el-subjects">${cards.join('')}</div>` : '<div class="empty-state">NO SUBJECTS YET // SEND CLAUDE WHAT YOU ARE LEARNING TO ADD THE FIRST ONE</div>'}
     </section>`;
   }
 
