@@ -18,9 +18,12 @@
    * was never drilled, so the KNOWLEDGE axis grows with how many subjects you drill AND how well you know each one. */
   const norm = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const claims = (aliases, name) => { const n = norm(name); return arr(aliases).some((a) => { const x = norm(a); return x && (n === x || (x.length >= 4 && n.includes(x))); }); };
+  // Subjects taken out of EXAMLAB on 31 Dec 2026. Their saved progress stays in the browser and their practice days still count, but
+  // they no longer count toward readiness. Give a new subject another id, or take its id off this list.
+  const RETIRED = ['ds', 'eec', 'dm', 'dld'];
   const coverage = (d) => {
     const packs = (d && d.packs) || {};
-    const rows = Object.keys(packs).map((id) => { const p = packs[id] || {}; return { name: p.name || id, ready: num(p.ready) || 0, drilled: arr(p.log).length > 0 }; });
+    const rows = Object.keys(packs).filter((id) => !RETIRED.includes(id)).map((id) => { const p = packs[id] || {}; return { name: p.name || id, ready: num(p.ready) || 0, drilled: arr(p.log).length > 0 }; });
     return { rows, total: rows.length, drilled: rows.filter((r) => r.drilled).length, score: rows.length ? Math.round(rows.reduce((t, r) => t + r.ready, 0) / rows.length) : null };
   };
   window.PACE_EXAM = { norm, claims, coverage };
