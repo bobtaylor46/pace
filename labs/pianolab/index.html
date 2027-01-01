@@ -11,8 +11,8 @@
        unsure, and a note doubled by another's overtone, e.g. a right-hand note an octave or twelfth above the bass,
        can't be told apart), or NO CABLE (press SPACE when played, the answer appears, you mark yourself).
        A level clears at 90 % first try with a median time at or under the level's goal. Notes you miss or read
-       slowly come back more often. Self-contained: all styles and logic live in this file; shared PACE files only add
-       the theme colors, background sound and the ◂ PACE button. Saves to localStorage 'pace_pianolab_v1' (v: 2). -->
+       slowly come back more often. MOVING SCORE, the game where the sheet music slides past, is in js/game.js and listens
+       with this file's pitch tracking. Shared PACE files add the theme colors, background sound and the ◂ PACE button. Saves to localStorage 'pace_pianolab_v1' (v: 2). -->
   <style>
     :root {
       --bg: #0a0f1e; --bg-elevated: #0f162a; --bg-card: #131b32; --bg-card-hover: #1a2440; --bg-inset: #0c1224;
@@ -159,8 +159,45 @@
       .inputs { display: none; }
     }
     @media (max-width: 560px) { .brand-sub, .labbar .lb-seg span { display: none; } .labbar .lb-label { display: none; } .levels, .modes { grid-template-columns: 1fr; } }
+    /* Moving score (js/game.js) */
+    .ms-card { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); margin-top: 24px; }
+    .ms-card h3 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; margin-bottom: 8px; }
+    .ms-ladder { display: flex; gap: 3px; flex: 1; max-width: 340px; }
+    .ms-ladder i { flex: 1; height: 8px; border: 1px solid var(--border-strong); background: linear-gradient(90deg, var(--text) var(--f), transparent var(--f)); }
+    .score-only .topbar, .score-only .labbar, html:has(.score-only) #pace-return { display: none !important; }
+    .score-only main { max-width: none; min-height: 100vh; min-height: 100dvh; padding: 20px 24px; display: grid; }
+    .ms { display: grid; grid-template-rows: auto 1fr auto auto minmax(96px, auto); gap: 14px; min-width: 0; }
+    .ms-bar, .ms-bar > span { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+    .ms-bar { justify-content: space-between; font-family: var(--font-mono); font-size: .777rem; letter-spacing: .06em; color: var(--text-muted); }
+    .ms-bar b { color: var(--text); font-variant-numeric: tabular-nums; }
+    .ms-bar #ms-ladder { display: block; width: 220px; }
+    .ms-bar small { font-size: .777rem; letter-spacing: 0; }
+    .ms-stage { align-self: center; min-width: 0; overflow: hidden; }
+    .ms-svg .ms-line { stroke: var(--accent); stroke-width: 2; }
+    .ms-svg .ms-tick { fill: var(--accent); }
+    .ms-svg .ok .ms-line { stroke: var(--ok); stroke-width: 5; } .ms-svg .no .ms-line { stroke: var(--danger); stroke-width: 5; }
+    .ms-svg .ms-open { fill: none; stroke: currentColor; stroke-width: 2.6; }
+    .ms-svg .it { color: var(--text); } .ms-svg .it.done { color: var(--ok); } .ms-svg .it.bad { color: var(--danger); }
+    .ms-svg .it.todo, .ms-svg .it.ms-missed { color: var(--text-dim); fill: var(--text-dim); }
+    .ms-svg .it .ms-stem { stroke: currentColor; stroke-width: 1.8; }
+    .ms-left { height: 3px; background: var(--border); } .ms-left i { display: block; height: 100%; width: 0; background: var(--text-muted); }
+    .ms-say { font-size: 1.15rem; font-weight: 700; text-align: center; min-height: 1.5em; }
+    .ms-say.good { color: var(--ok); } .ms-say.bad { color: var(--danger); }
+    .ms-foot { text-align: center; color: var(--text-muted); font-size: .9rem; line-height: 1.5; } .ms-foot .row { justify-content: center; margin-top: 10px; }
+    .ms-gate, .ms-result { align-self: center; justify-self: center; width: 100%; max-width: 620px; display: grid; gap: 18px; }
+    .ms-gate h2, .ms-result h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.05; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
+    .ms-gate p, .ms-result p { color: var(--text-muted); line-height: 1.55; } .ms-gate .ms-note, .ms-result .ms-note { font-size: .868rem; }
+    .ms-result .ms-ladder { max-width: none; flex: none; } .ms-note .chip { margin: 4px 0 0 6px; }
+    .ms-result dl { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 12px 20px; }
+    .ms-result dt { color: var(--text-muted); font-size: .832rem; } .ms-result dd { font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    @media (max-width: 700px) {
+      .ms-card { grid-template-columns: 1fr; }
+      .score-only main { padding: 12px 14px; }
+      .ms-bar .btn .kbd { display: none; } .ms-bar > span { gap: 8px 14px; } .ms-bar #ms-ladder { width: 150px; } .ms-bar small { flex-basis: 100%; }
+      .ms-result dl { grid-template-columns: repeat(3, auto); }
+    }
   </style>
-  <script src="../../shared/labs.js?v=25"></script>
+  <script src="../../shared/labs.js?v=26"></script>
   <script src="../../shared/pace-theme.js?v=38"></script>
   <script src="../../shared/pace-log.js?v=1"></script>
   <link rel="stylesheet" href="../../shared/pace-nav.css?v=16" />
@@ -178,6 +215,7 @@
     <footer class="labbar" id="labbar" aria-label="Lab progress"></footer>
   </div>
 
+  <script src="js/game.js?v=1"></script>
   <script>
   (function () {
     'use strict';
@@ -346,7 +384,7 @@
     function midiIn(m, on) {
       if (!on) { held.delete(m); fresh.delete(m); renderHeld(); return; }
       held.add(m); fresh.add(m);
-      judge(m);
+      judge(m); GAME.midi(m);
       renderHeld();
     }
     function connectMidi() {
@@ -393,9 +431,10 @@
       micGraph(); MIC.state = 'asking'; refreshChrome();
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then((st) => {
         MIC.stream = st; MIC.ctx.createMediaStreamSource(st).connect(MIC.input); MIC.state = 'ok'; refreshChrome();
-      }, () => { MIC.state = 'blocked'; refreshChrome(); });
+        st.getAudioTracks()[0].addEventListener('ended', () => { MIC.state = 'off'; refreshChrome(); }); // unplugged, or no longer allowed
+      }, (e) => { MIC.state = e && e.name === 'NotFoundError' ? 'missing' : 'blocked'; refreshChrome(); });
     }
-    const micText = () => ({ off: 'OFF', asking: 'ASKING THE BROWSER…', ok: 'LISTENING', blocked: 'BLOCKED BY THE BROWSER', unsupported: 'No microphone access in this browser' }[MIC.state]);
+    const micText = () => ({ off: 'OFF', asking: 'ASKING THE BROWSER…', ok: 'LISTENING', blocked: 'BLOCKED BY THE BROWSER', missing: 'NOT FOUND', unsupported: 'No microphone access in this browser' }[MIC.state]);
     /* YIN over the whole piano, A0 (27.5 Hz) to C8 (4186 Hz), on the newest ~43 ms of sound. The difference function
        d(τ) = Σ(xᵢ − xᵢ₊τ)² is built from energies and one FFT cross-correlation, so searching 1800 lags stays cheap. */
     function yin(buf, sr) { // ap = aperiodicity (low = clear pitch)
@@ -466,6 +505,17 @@
       }
       return f;
     }
+    /* A strong new spectral peak that none of the notes fs explains → the key it belongs to, or null. */
+    function strange(nw, ref, fs, hz) {
+      const lo = Math.floor(60 / hz), hi = Math.min(NB - 2, Math.ceil(2100 / hz)), strong = ref * Math.pow(10, -9 / 20);
+      for (let k = lo; k <= hi; k++) {
+        const v = nw[k]; if (v < strong || v < nw[k - 1] || v < nw[k + 1]) continue;
+        const a = Math.log(nw[k - 1] + 1e-12), b = Math.log(v), c = Math.log(nw[k + 1] + 1e-12), den = a - 2 * b + c, f = (k + (den ? (0.5 * (a - c)) / den : 0)) * hz;
+        const explained = fs.some((f0) => { for (let h = 1; h <= 12; h++) { const fh = h * f0; if (fh > f * 1.1) break; if (Math.abs(1200 * Math.log2(f / fh)) < (h < 4 ? 40 : 55)) return true; } return false; });
+        if (!explained) return Math.round(mOf(f));
+      }
+      return null;
+    }
     function micTick() {
       const now = performance.now(), sr = MIC.ctx.sampleRate;
       MIC.small.getFloatTimeDomainData(MIC.td);
@@ -476,11 +526,13 @@
       const lin = new Float32Array(NB); for (let k = 0; k < NB; k++) lin[k] = Math.pow(10, MIC.fd[k] / 20);
       MIC.ring.push({ t: now, lin }); if (MIC.ring.length > 16) MIC.ring.shift();
       if (db > thrDb() && db - prevMin > 7 && now - MIC.lastOnset > 150) { MIC.lastOnset = now; micOnset(now, (MIC.ring.find((f) => f.t >= now - 90) || MIC.ring[0]).lin); }
+      let heard = null;
       if (db > thrDb()) { // the shown note changes only after the same new reading repeats: twice just after a key strike, 5× on a ringing note (its fading tail drowns in room noise)
-        const p = yin(MIC.td, sr);
+        const p = heard = yin(MIC.td, sr);
         if (p.ap < 0.2) { const m = Math.round(mOf(trueF(p.f, lin, sr / FFT))), need = now - MIC.lastOnset < 400 ? 2 : 5; if (m === MIC.hear) MIC.cand = null; else { MIC.candN = m === MIC.cand ? MIC.candN + 1 : 1; MIC.cand = m; if (MIC.candN >= need) { MIC.hear = m; MIC.cand = null; } } }
       } else if (db < thrDb() - 8) { MIC.hear = null; MIC.cand = null; }
       micListen(now, lin, sr);
+      if (GAME.on) GAME.mic({ now, td: MIC.td, lin, level: db, low: prevMin, loud: db > thrDb(), floor: thrDb(), p: heard, hz: sr / FFT, old: (MIC.ring.find((f) => f.t >= now - 90) || MIC.ring[0]).lin });
       const el = $('#miclive');
       if (el) el.innerHTML = `<span>MIC</span><span class="meter"><i style="width:${Math.max(0, Math.min(100, (db + 80) * 1.4))}%"></i></span><span>HEARING <b>${MIC.hear != null ? plainName(MIC.hear) : '—'}</b></span>`;
     }
@@ -513,14 +565,8 @@
       }
       let ref = 0; for (let k = Math.floor(60 / hz); k < NB; k++) if (nw[k] > ref) ref = nw[k];
       if (!(ref > 0)) return;
-      const fs = it.ms.map(fOf), lo = Math.floor(60 / hz), hi = Math.min(NB - 2, Math.ceil(2100 / hz)), strong = ref * Math.pow(10, -9 / 20);
-      let wrong = null;
-      for (let k = lo; k <= hi && wrong == null; k++) {
-        const v = nw[k]; if (v < strong || v < nw[k - 1] || v < nw[k + 1]) continue;
-        const a = Math.log(nw[k - 1] + 1e-12), b = Math.log(v), c = Math.log(nw[k + 1] + 1e-12), den = a - 2 * b + c, f = (k + (den ? (0.5 * (a - c)) / den : 0)) * hz;
-        const explained = fs.some((f0) => { for (let h = 1; h <= 12; h++) { const fh = h * f0; if (fh > f * 1.1) break; if (Math.abs(1200 * Math.log2(f / fh)) < (h < 4 ? 40 : 55)) return true; } return false; });
-        if (!explained) wrong = Math.round(mOf(f));
-      }
+      const fs = it.ms.map(fOf);
+      const wrong = strange(nw, ref, fs, hz);
       if (wrong != null) { st.prev = new Set(); if (++st.streak >= 3) micWrong(wrong); return; }
       st.streak = 0;
       // A target counts as heard when a real spectral peak sits on its fundamental, within 26 dB of the loudest new sound.
@@ -547,7 +593,7 @@
     function renderInputs() {
       $('#inputs').innerHTML = `<span><span class="dot ${midiState === 'ok' ? 'on' : ''}"></span><b>MIDI</b> ${esc(midiText())}</span><span><span class="dot ${MIC.state === 'ok' ? 'on' : ''}"></span><b>MIC</b> ${esc(micText())}</span><span><b>CHECK</b> ${({ midi: 'BY MIDI', mic: 'BY MICROPHONE', self: 'SELF (NO CABLE)' })[D.mode]}</span>`;
     }
-    function refreshChrome() { renderInputs(); if (view === 'index') renderIndex(); else if (view === 'drill') draw(); }
+    function refreshChrome() { renderInputs(); if (GAME.on) { GAME.chrome(); return; } if (view === 'index') renderIndex(); else if (view === 'drill') draw(); }
     function renderHeld() { const el = $('#held'); if (el) el.innerHTML = held.size ? `HOLDING <b>${[...held].sort((a, b) => a - b).map(plainName).join(' ')}</b>` : 'HOLDING —'; }
 
     /* ═══ A run ═══ */
@@ -735,6 +781,8 @@
           </div>
         </section>
 
+        ${GAME.card()}
+
         <div class="sec-head"><h2>YOUR KEYBOARD</h2><span>How the lab knows what you played</span></div>
         <section class="grid setup">
           <div class="cell">
@@ -806,6 +854,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key;
+      if (GAME.on) { GAME.key(e); return; }
       if (view === 'drill') {
         if (k === 'Escape') { renderIndex(); return; }
         if (S && S.mode === 'mic') {
@@ -824,19 +873,34 @@
       if (view === 'index' && k === 'Enter' && !(e.target && e.target.closest && e.target.closest('button, input'))) { e.preventDefault(); start(Math.min(D.cleared, LV.length - 1)); }
     });
 
+    /* ═══ Moving score: js/game.js ═══ */
+    const GAME = window.PLGame.mount({
+      data: () => D, save, MIC, micStart, connectMidi, eq, isDead, weak, plainName, fftK, fOf, bandMax, peakAt, strange,
+      midiState: () => midiState,
+      key: (f, sp, hz) => Math.round(mOf(trueF(f, sp, hz))),
+      view: (html) => { view = 'game'; S = null; $('#view').innerHTML = html; },
+      home: () => { renderIndex(); window.scrollTo(0, 0); },
+      self: () => { D.mode = 'self'; save(); renderInputs(); start(Math.min(D.cleared, LV.length - 1)); },
+      answer: (nm, state, heard, part) => { // one played note: the answer history, and how often the note comes back
+        PaceLog.add('pianolab', part, state === 'hit', null, nm, state === 'missed' ? 'missed' : heard);
+        D.w[nm] = Math.max(0, Math.min(4, (D.w[nm] || 0) * 0.8 + ({ wrong: 1, missed: 0.5 }[state] || 0))); if (D.w[nm] < 0.05) delete D.w[nm];
+      }
+    });
+
     renderInputs();
     renderIndex();
     // Reconnect the MIDI keyboard silently when the browser already allows it; otherwise wait for CONNECT MIDI.
     if (navigator.permissions && navigator.requestMIDIAccess) navigator.permissions.query({ name: 'midi' }).then((p) => { if (p.state === 'granted') connectMidi(); }).catch(() => {});
     if (D.mode === 'mic' && navigator.permissions) navigator.permissions.query({ name: 'microphone' }).then((p) => { if (p.state === 'granted') micStart(); }).catch(() => {});
-    window.PIANOLAB = { LV, staffSvg, genItem, midiOf, nameOf, namesOf, midi: midiIn, labScore, get S() { return S; },
+    window.PIANOLAB = { LV, GAME, MIC, staffSvg, genItem, midiOf, nameOf, namesOf, midi: midiIn, labScore, get S() { return S; },
       // tests: run the listening chain on synthesized piano-like notes instead of the microphone
       micTest() { micGraph(); MIC.state = 'ok'; const c = MIC.ctx, nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.0015; const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true; ns.connect(MIC.input); ns.start(); refreshChrome(); },
-      micPlay(ms, amp) { const c = MIC.ctx, t = c.currentTime + 0.01; ms.forEach((m) => { const f = fOf(m); for (let h = 1; h <= 10; h++) { const fh = h * f * Math.sqrt(1 + 0.0004 * h * h); if (fh > 7000) break; const o = c.createOscillator(), g = c.createGain(), a = (amp || 0.12) / Math.pow(h, 1.1); o.frequency.value = fh; g.gain.setValueAtTime(0.00001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006); g.gain.exponentialRampToValueAtTime(a * 0.03, t + 1.4 + 0.0 / h); o.connect(g).connect(MIC.input); o.start(t); o.stop(t + 1.5); } }); }
+      micPlay(ms, amp, len) { // len: seconds until the key is let go
+         const c = MIC.ctx, t = c.currentTime + 0.01; ms.forEach((m) => { const f = fOf(m); for (let h = 1; h <= 10; h++) { const fh = h * f * Math.sqrt(1 + 0.0004 * h * h); if (fh > 7000) break; const o = c.createOscillator(), g = c.createGain(), a = (amp || 0.12) / Math.pow(h, 1.1); o.frequency.value = fh; g.gain.setValueAtTime(0.00001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.006); g.gain.exponentialRampToValueAtTime(a * 0.03, t + 1.4); if (len) { g.gain.cancelAndHoldAtTime(t + len); g.gain.setTargetAtTime(0, t + len, 0.04); } o.connect(g).connect(MIC.input); o.start(t); o.stop(t + 1.5); } }); }
     }; // for tests
   })();
   </script>
-  <script defer src="../../shared/pace-ambient.js?v=4"></script>
+  <script defer src="../../shared/pace-ambient.js?v=5"></script>
   <script defer src="../../shared/pace-return.js?v=7"></script>
 </body>
 </html>

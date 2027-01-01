@@ -254,7 +254,7 @@
         // Same formula as labs/pianolab/index.html → labScore(): 70% levels cleared (of 12), 30% speed quality of the last 5 runs.
         const runs = d && d.v === 2 ? arr(d.runs) : [], cleared = d && d.v === 2 ? num(d.cleared) || 0 : 0;
         const last = runs.slice(-5), q = last.length ? last.reduce((t, r) => t + (num(r && r.q) || 0), 0) / last.length : 0;
-        const lr = runs[runs.length - 1], t = runs.map((r) => num(r && r.t)).filter((x) => x);
+        const lr = runs[runs.length - 1], t = runs.concat(arr(d && d.game && d.game.rounds)).map((r) => num(r && r.t)).filter((x) => x); // rounds of MOVING SCORE count as practice days
         return {
           score: runs.length ? Math.round(70 * (cleared / 12) + 30 * q) : null,
           stats: [['LEVELS', `${cleared}/12`], ['LAST MEDIAN', lr && num(lr.med) != null ? `${num(lr.med).toFixed(1)}s` : '—'], ['RUNS', runs.length]],
