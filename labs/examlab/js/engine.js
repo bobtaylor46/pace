@@ -207,6 +207,11 @@
       </section>`;
   }
 
+  /* A lesson may carry its code line by line: lesson.code = [[lines, what they do (HTML)] …]. */
+  const walkHtml = (t) => (t.lesson.code ? `<div class="el-walk"><div class="hud-label">THE CODE, LINE BY LINE</div>${t.lesson.code.map(([src, what]) => `<div class="el-walk-row"><pre>${esc(src)}</pre><p>${what}</p></div>`).join('')}</div>` : '');
+  /* A unit may end with something to do away from the lab: unit.task = { q, a, label? } (HTML). Not marked. */
+  const taskHtml = (u) => (u.task ? `<article class="panel el-lcard el-task"><div class="hud-label">${esc(u.task.label || 'ON THE COMPUTER')}</div><div class="el-q">${u.task.q}</div><details><summary>SHOW THE ANSWER</summary><div class="el-why"><div class="el-why-body">${u.task.a}</div></div></details></article>` : '');
+
   /* ── learn: per unit, every topic's method plus a worked example to try (answers here never change your level) ── */
   const learnEx = {}, learnPick = {};
   const learnUnit = () => { const id = ((data.ui.learn || {})[pack.id]); return pack.units.find((u) => u.id === id) || pack.units[0]; };
@@ -219,6 +224,7 @@
     return `<article class="panel el-lcard" id="lt-${t.id}" data-lt="${t.id}">
       <div class="el-qhead"><strong>${esc(t.name)}</strong><span class="tabular">${s.n ? `YOUR LEVEL ${Math.round(s.r)}` : 'NOT DRILLED YET'}</span><button class="btn btn-sm btn-primary" data-topic="${t.id}">DRILL THIS</button></div>
       <p class="el-idea">${t.lesson.idea}</p>
+      ${walkHtml(t)}
       <ol class="el-steps">${t.lesson.how.map((h) => `<li>${h}</li>`).join('')}</ol>
       <p class="el-trap"><b>TRAP</b> ${t.lesson.trap}</p>
       ${t.anim ? animBlock(t) : ''}
@@ -361,11 +367,12 @@
         <div class="panel el-lhead">
           <div class="eyebrow">${esc(u.week)} · ${tt.length} TOPIC${tt.length === 1 ? '' : 'S'}</div>
           <h2>${esc(u.name)}</h2>
-          <p class="hero-desc">Just what the drills need: the idea, the steps, the trap, and one example in the exam's style. Pick an answer to check yourself; nothing here changes your level.</p>
+          <p class="hero-desc">${u.intro ? esc(u.intro) : "Just what the drills need: the idea, the steps, the trap, and one example in the exam's style."} Pick an answer to check yourself; nothing here changes your level.</p>
           <div class="el-actions"><button class="btn btn-primary" data-drillunit="${u.id}">DRILL THIS UNIT</button>${i < pack.units.length - 1 ? `<button class="btn btn-ghost" data-learn="${pack.units[i + 1].id}">NEXT UNIT →</button>` : ''}</div>
         </div>
         ${demoHtml(u)}
         ${tt.map(learnCard).join('')}
+        ${taskHtml(u)}
       </div>
     </section>`;
   }
@@ -384,6 +391,7 @@
     <div class="el-lesson">
       <div class="hud-label">LESSON · ${esc(unitOf(t).week)} · ${esc(t.name.toUpperCase())}</div>
       <p class="el-idea">${t.lesson.idea}</p>
+      ${walkHtml(t)}
       <ol>${t.lesson.how.map((h) => `<li>${h}</li>`).join('')}</ol>
       <p class="el-trap"><b>TRAP</b> ${t.lesson.trap}</p>
     </div>`;

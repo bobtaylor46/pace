@@ -33,11 +33,12 @@
       ? (w.type === 'circ' ? liveOut(q) : '')
       : done
       ? (r ? `<div class="ew-msg ${r.ok ? 'ok' : 'bad'}">${r.msg}</div>` : '')
-      : `<div class="ew-foot"><span class="ew-hint">${HINT[w.type]}</span>${q.mockMode ? '<span class="ew-hint">MARKED WHEN YOU FINISH</span>' : `<button class="btn btn-primary" data-workcheck="1">CHECK MY WORK</button>`}</div>`;
+      : `<div class="ew-foot"><span class="ew-hint">${w.type === 'tt' && !w.allowX ? HINT.tt01 : HINT[w.type]}</span>${q.mockMode ? '<span class="ew-hint">MARKED WHEN YOU FINISH</span>' : `<button class="btn btn-primary" data-workcheck="1">CHECK MY WORK</button>`}</div>`;
     return `<div class="ew ew-${w.type}${done ? ' done' : ''}" data-wid="${q.ws.id}">${body}${foot}</div>`;
   };
   const HINT = {
     tt: 'Tap a cell to cycle 0 · 1 · X, or select it and type 0, 1 or X',
+    tt01: 'Tap a cell to cycle 0 · 1, or select it and type 0 or 1',
     kmap: 'Select cells, then add group. Groups may wrap around the edges',
     circ: 'Add gates · Drag to move · Tap an output dot, then an input dot, to wire · Tap a wire to remove it'
   };
