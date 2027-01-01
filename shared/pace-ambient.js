@@ -16,7 +16,7 @@
   var voice = function () { var v = get(VKEY, 'theme'); return VOICES.some(function (x) { return x[0] === v; }) ? v : 'theme'; };
   var volume = function () { var v = Number(get(VOLKEY, '30')); return isFinite(v) ? Math.max(0, Math.min(100, v)) : 30; };
 
-  var ctx = null, master = null, cur = null, bufs = {};
+  var ctx = null, master = null, cur = null, bufs = {}, hushed = false;
 
   function unlock() {
     if (!ctx) {
@@ -31,7 +31,7 @@
 
   function applyVolume(fast) {
     if (!master) return;
-    var target = enabled() ? Math.pow(volume() / 100, 1.6) * 0.6 : 0; // curved, and quiet even at 100%
+    var target = enabled() && !hushed ? Math.pow(volume() / 100, 1.6) * 0.6 : 0; // curved, and quiet even at 100%
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(target, ctx.currentTime, fast ? 0.05 : 0.6);
   }
@@ -168,6 +168,7 @@
   window.paceAmbient = {
     VOICES: VOICES, enabled: enabled, voice: voice, volume: volume, unlock: unlock,
     toggle: function () { set(KEY, enabled() ? 'off' : 'on'); if (!ctx) unlock(); else if (enabled()) start(); else stop(); },
+    hush: function (on) { hushed = on; applyVolume(true); }, // silent while a microphone has to hear the room (PIANOLAB)
     setVoice: function (v) { set(VKEY, v); unlock(); if (enabled()) start(); },
     setVolume: function (v) { set(VOLKEY, String(v)); applyVolume(true); }
   };
