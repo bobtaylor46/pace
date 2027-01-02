@@ -36,7 +36,6 @@ Labs are grouped by category on the hub:
 | Category | Lab | Folder | Save key |
 |---|---|---|---|
 | MIND: cognitive training | NEUROPACE: speed & attention | `labs/neuropace` | `neuropace_telemetry_v1` |
-| MIND | LOGICLAB: relational & working memory | `labs/logiclab` | `logiclab_v1` |
 | MIND | MATHLAB: timed mental arithmetic, easy to pro | `labs/mathlab` | `pace_mathlab_v1` |
 | CAREER: career plan | CODEPACE: programming | `labs/codepace` | `codepace.v1` |
 | CAREER | CAREERPACE: portfolio & applications | `labs/careerpace` | `careerpace.v1` |
@@ -54,14 +53,10 @@ audio to the browser's speech service. Without it, use SELF (say it aloud, then 
 `node labs/speakpace/tools/verify.js` checks that every answer uses its pattern and grades as correct,
 and that the vocabulary words and the sentences to arrange match the lab's own sentences.
 
-Answer history: the labs that ask questions (NEUROPACE, LOGICLAB, MATHLAB, CODEPACE, EXAMLAB, SPEAKPACE, TYPELAB, PIANOLAB) keep
+Answer history: the labs that ask questions (NEUROPACE, MATHLAB, CODEPACE, EXAMLAB, SPEAKPACE, TYPELAB, PIANOLAB) keep
 every answer with its date, the question, right or wrong and, where the lab times it, the time taken. It is in the browser's IndexedDB
 (`pace-log`), not localStorage, which all labs share and could fill. `shared/pace-log.js` describes a record; a lab's own reset clears its part.
 The labs' EXPORT files don't include it.
-
-LOGICLAB builder: each exercise has a ladder of levels in `labs/logiclab/js/builder.js`. Right within the target time moves
-up, right but slower stays, wrong moves down; the target follows your own pace and the level is saved.
-`node labs/logiclab/tools/check.js` checks the questions at every level and the moves.
 
 SPEAKPACE lessons: learn, recognize, arrange, produce, sprint. ARRANGE uses the tiles in `labs/speakpace/js/content-order.js`,
 as a step of its own and at the start of every DRILL in LEARN;
