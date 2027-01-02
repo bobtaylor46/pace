@@ -55,17 +55,17 @@
     const catOf = (l) => (cats.some((c) => c.id === l.category) ? l.category : '_other');
     const accentOf = (l) => l.accent || (cats.find((c) => c.id === catOf(l)) || {}).accent || '#a1a1aa';
     const labs = cats.flatMap((c) => all.filter((l) => catOf(l) === c.id)); // display order: by category
-    const rows = labs.map(read);
+    const rows = labs.map(read), old = (window.PACE_OLD_LABS || []).map(read); // old: removed labs, for their days only
     const isToday = (r) => r.last && dayKey(r.last) === dayKey(Date.now());
     const isWeek = (r) => r.last && Date.now() - r.last < 7 * DAY;
     const lastOverall = rows.filter((r) => r.last).sort((a, b) => b.last - a.last)[0];
     return {
-      cats, catOf, accentOf, labs, rows, lastOverall,
+      cats, catOf, accentOf, labs, rows, old, lastOverall,
       today: rows.filter(isToday).length,
       week: rows.filter(isWeek).length,
-      streak: streak(rows.flatMap((r) => r.days || [])),
+      streak: streak(rows.concat(old).flatMap((r) => r.days || [])),
       // days in the last 7 with any session: forgiving (a missed day costs one, not everything)
-      days7: (() => { const s = new Set(rows.flatMap((r) => [...daySet(r)])); return last7().filter((d) => s.has(d.toDateString())).length; })(),
+      days7: (() => { const s = new Set(rows.concat(old).flatMap((r) => [...daySet(r)])); return last7().filter((d) => s.has(d.toDateString())).length; })(),
       inCat: (id) => rows.map((r, i) => [r, i]).filter(([r]) => catOf(r.lab) === id),
       isWeek
     };
@@ -134,7 +134,7 @@
   /* ── Overall heatmap: the last 53 weeks, one cell per day, shaded by how many labs were used that day ── */
   function heatmap(m) {
     const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    const sets = m.rows.map((r) => ({ name: r.lab.name, set: daySet(r), accent: m.accentOf(r.lab), cat: (m.cats.find((c) => c.id === m.catOf(r.lab)) || {}).accent || '#a1a1aa' }));
+    const sets = m.rows.concat(m.old).map((r) => ({ name: r.lab.name, set: daySet(r), accent: m.accentOf(r.lab), cat: (m.cats.find((c) => c.id === m.catOf(r.lab)) || {}).accent || '#a1a1aa' }));
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const start = new Date(today); start.setDate(start.getDate() - 52 * 7 - today.getDay()); // a Sunday, 53 columns back
     const days = [];

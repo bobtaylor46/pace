@@ -124,26 +124,6 @@
       }
     },
     {
-      id: 'logiclab',
-      accent: '#c084fc', // purple: its own shade within the category's color family
-      category: 'mind',
-      name: 'LOGICLAB',
-      sub: 'RELATIONAL & WORKING MEMORY LAB',
-      goal: 'Logic chains, matrices, rule shifts and working-memory span.',
-      key: 'logiclab_v1',
-      summarize(d) {
-        const s = arr(d && d.sessions);
-        const sc = s.map((x) => num(x && x.score)).filter((v) => v != null);
-        const t = times(s);
-        return {
-          score: sc.length ? Math.round(sc.slice(-5).reduce((a, b) => a + b, 0) / sc.slice(-5).length) : null,
-          stats: [['RUNS', s.length], ['BEST SCORE', sc.length ? Math.max(...sc) : '—'], ['LAST SCORE', sc.length ? sc[sc.length - 1] : '—']],
-          last: t.length ? Math.max(...t) : null,
-          days: t
-        };
-      }
-    },
-    {
       id: 'mathlab',
       accent: '#8B5CF6', // deep violet: its own shade within the category's color family
       category: 'mind',
@@ -332,5 +312,11 @@
         };
       }
     }
+  ];
+
+  /* Labs taken out of PACE. They are not shown anywhere, but the days you trained them still count in the hub's streak,
+   * active days and heatmap. Their saved data stays in the browser. */
+  window.PACE_OLD_LABS = [
+    { id: 'logiclab', category: 'mind', name: 'LOGICLAB', key: 'logiclab_v1', summarize: (d) => ({ stats: [], last: null, days: times(d && d.sessions) }) } // 2 Jan 2027
   ];
 })();
